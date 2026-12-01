@@ -486,3 +486,15 @@ fn relative_time_all_languages() {
         }
     }
 }
+
+#[test]
+fn install_guides_assemble() {
+    for lang in ["de", "ru", "es", "fr", "pl", "pt", "en", "xx"] {
+        let html = crate::db::install_guide(lang);
+        assert!(!html.contains("{{IMG"), "{lang}: placeholder left");
+        assert_eq!(html.matches("data:image/png;base64,iVBORw0KGgo").count(), 5, "{lang}");
+        if std::env::var("PP2_GUIDE_DUMP").is_ok() {
+            std::fs::write(std::env::temp_dir().join(format!("guide-{lang}.htm")), &html).unwrap();
+        }
+    }
+}

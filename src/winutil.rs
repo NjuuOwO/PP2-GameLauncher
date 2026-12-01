@@ -62,7 +62,7 @@ pub fn to_local(t: std::time::SystemTime) -> Option<LocalTime> {
 }
 
 /// Local wall-clock time back to a `SystemTime`.
-#[cfg_attr(not(test), allow(dead_code))]
+#[cfg(test)]
 pub fn from_local(lt: &LocalTime) -> Option<std::time::SystemTime> {
     use windows_sys::Win32::Foundation::{FILETIME, SYSTEMTIME};
     use windows_sys::Win32::System::Time::{SystemTimeToFileTime, TzSpecificLocalTimeToSystemTime};
@@ -86,7 +86,7 @@ pub fn from_local(lt: &LocalTime) -> Option<std::time::SystemTime> {
 
 impl LocalTime {
     /// Seconds on a naive (time-zone free) scale, for comparing wall-clock times.
-    #[cfg_attr(not(test), allow(dead_code))]
+    #[cfg(test)]
     pub fn naive_secs(&self) -> i64 {
         let (y, m, d) = (self.year as i64, self.month as i64, self.day as i64);
         // days from civil (Howard Hinnant)

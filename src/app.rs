@@ -123,6 +123,8 @@ pub struct App {
     audio: Option<AudioMode>,
     cjk_loaded: bool,
     prefs: crate::theme::UiPrefs,
+    /// Preferences changed by a drag (colour picker): saved once the mouse is released.
+    prefs_dirty: bool,
     theme_poll: std::time::Instant,
 }
 
@@ -161,6 +163,7 @@ impl App {
             audio: None,
             cjk_loaded: false,
             prefs,
+            prefs_dirty: false,
             theme_poll: std::time::Instant::now(),
         };
         app.sync_fonts(ctx);
@@ -436,6 +439,10 @@ impl eframe::App for App {
             });
         self.toast(ctx);
         resize_edges(ctx);
+        if self.prefs_dirty && !ctx.input(|i| i.pointer.any_down()) {
+            self.prefs_dirty = false;
+            crate::theme::save(&self.prefs);
+        }
         // Keep progress views lively while workers run.
         if lock(&UPDATE_UI).running || lock(&INSTALL).running {
             ctx.request_repaint_after(std::time::Duration::from_millis(250));
@@ -920,12 +927,19 @@ impl App {
                     ui.add_space(6.0);
                     let mut custom = current;
                     egui::color_picker::color_edit_button_srgb(ui, &mut custom).on_hover_text(t(266));
-                    if custom != current {
+                    let dragged = custom != current;
+                    if dragged {
                         chosen = Some(custom);
                     }
                     if let Some(rgb) = chosen.filter(|c| *c != current) {
                         self.prefs.accent = if rgb == ACCENTS[0].1 { None } else { Some(rgb) };
-                        crate::theme::save(&self.prefs);
+                        // The picker changes the colour on every frame of a drag: apply it live,
+                        // write launcher_ui.json once the mouse button is released.
+                        if dragged {
+                            self.prefs_dirty = true;
+                        } else {
+                            crate::theme::save(&self.prefs);
+                        }
                         crate::theme::set_accent(self.prefs.accent);
                         style(ctx);
                     }

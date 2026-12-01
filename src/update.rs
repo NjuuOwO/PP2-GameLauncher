@@ -107,9 +107,6 @@ struct UpdateInfos {
     File: Vec<LiveFile>,
     #[serde(deserialize_with = "str_vec")]
     Directorys: Vec<String>,
-    #[serde(deserialize_with = "nstr")]
-    #[allow(dead_code)]
-    Version: String,
 }
 
 // ---------------------------------------------------------------- hashing + cache

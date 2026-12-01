@@ -156,6 +156,7 @@ src/db.rs          settings (dbData.db)
 src/registry.rs    TDU2 registry keys, VC++ redist detection
 src/hwinfo.rs      WMI system information
 src/lang.rs        translations (assets/lang.json)
+assets/guide/      install guide pages (text per language) + their screenshots, stored once
 src/selfupdate.rs  launcher self-update from GitHub Releases
 src/theme.rs       dark / light palette, text size, launcher_ui.json
 src/tray.rs        tray icon and menu

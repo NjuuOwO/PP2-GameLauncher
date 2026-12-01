@@ -5,7 +5,6 @@ use std::sync::LazyLock;
 
 #[derive(Deserialize)]
 struct Language {
-    name: String,
     text: Vec<String>,
     tooltip: Vec<String>,
     about: String,
@@ -100,11 +99,6 @@ pub fn about() -> String {
         .map(|l| l.about.clone())
         .filter(|s| !s.is_empty())
         .unwrap_or_else(|| LANG.languages[1].about.clone())
-}
-
-#[allow(dead_code)]
-pub fn name(lid: usize) -> &'static str {
-    LANG.languages.get(lid).map(|l| l.name.as_str()).unwrap_or("Debug")
 }
 
 /// "5 minut temu" / "5 minutes ago" / "vor 5 Minuten" (other languages use English).
