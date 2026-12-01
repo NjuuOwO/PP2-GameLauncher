@@ -152,50 +152,32 @@ pub fn save() {
 
 /// New user: write the localized install guide and open it in the browser.
 fn first_install_page() {
-    let locale = crate::winutil::user_locale();
-    let lang = locale.split('-').next().unwrap_or("en").to_ascii_lowercase();
-    crate::info!("Current Language: {lang} new user Install, Call Install File");
+    crate::info!("New user install, writing the install guide");
     let path = DOCUMENTS_FOLDER.join("install.html");
     // Debug builds with a test documents folder: write the page, but do not open a browser.
     if cfg!(debug_assertions) && std::env::var_os("PP2_DOCS_DIR").is_some() {
-        let _ = fs::write(&path, install_guide(&lang));
+        let _ = fs::write(&path, install_guide());
         return;
     }
-    if fs::write(&path, install_guide(&lang)).is_ok() {
+    if fs::write(&path, install_guide()).is_ok() {
         crate::winutil::shell_open(&path.to_string_lossy());
     }
 }
 
-/// The install guides share their screenshots (German has its own set), so the exe embeds
-/// each PNG once and the page text with `{{IMG1}}`..`{{IMG5}}` placeholders; the page is put
-/// together with the images inlined as data URIs (≈5 MB smaller exe than 7 complete pages).
-pub(crate) fn install_guide(lang: &str) -> String {
+/// The install guide: one page with all languages and a language picker (English by default,
+/// `install.html#pl` etc. opens another one). The screenshots are embedded once as PNG and
+/// inlined as data URIs into the `{{IMG1}}`..`{{IMG5}}` placeholders of the page's script.
+pub(crate) fn install_guide() -> String {
     use base64::Engine;
-    const COMMON: [&[u8]; 5] = [
+    const IMAGES: [&[u8]; 5] = [
         include_bytes!("../assets/guide/1.png"),
         include_bytes!("../assets/guide/2.png"),
         include_bytes!("../assets/guide/3.png"),
         include_bytes!("../assets/guide/4.png"),
         include_bytes!("../assets/guide/5.png"),
     ];
-    const GERMAN: [&[u8]; 5] = [
-        include_bytes!("../assets/guide/de-1.png"),
-        include_bytes!("../assets/guide/de-2.png"),
-        include_bytes!("../assets/guide/de-3.png"),
-        include_bytes!("../assets/guide/de-4.png"),
-        include_bytes!("../assets/guide/de-5.png"),
-    ];
-    let (template, images) = match lang {
-        "de" => (include_str!("../assets/guide/de.htm"), &GERMAN),
-        "ru" => (include_str!("../assets/guide/ru.htm"), &COMMON),
-        "es" => (include_str!("../assets/guide/es.htm"), &COMMON),
-        "fr" => (include_str!("../assets/guide/fr.htm"), &COMMON),
-        "pl" => (include_str!("../assets/guide/pl.htm"), &COMMON),
-        "pt" => (include_str!("../assets/guide/pg.htm"), &COMMON),
-        _ => (include_str!("../assets/guide/en.htm"), &COMMON),
-    };
-    let mut html = template.to_string();
-    for (i, png) in images.iter().enumerate() {
+    let mut html = include_str!("../assets/guide/install.htm").to_string();
+    for (i, png) in IMAGES.iter().enumerate() {
         let uri = format!("data:image/png;base64,{}", base64::engine::general_purpose::STANDARD.encode(png));
         html = html.replace(&format!("{{{{IMG{}}}}}", i + 1), &uri);
     }

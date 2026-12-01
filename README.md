@@ -83,6 +83,9 @@ modification time changed.
   (no `dbData.db` yet) and `TestDrive2.exe` is in the launcher's own folder, it asks whether to
   add the game as a profile ("Add profile" with an editable name, "Customize…" opens the
   profile editor prefilled, "Not now"). Not shown when a profile for that exe already exists.
+* **Install guide** (`install.html`, written and opened on the first start): one page with a
+  language picker (English by default, `install.html#pl` etc. opens another language) and
+  screenshots of the current launcher.
 * Local backups can be deleted from the list (trash icon, second click confirms).
 * **Launcher updates from GitHub Releases:** the launcher checks
   <https://github.com/NjuuOwO/PP2-GameLauncher/releases> (latest release; tag like `v1.1.0`,
@@ -162,7 +165,7 @@ src/db.rs          settings (dbData.db)
 src/registry.rs    TDU2 registry keys, VC++ redist detection
 src/hwinfo.rs      WMI system information
 src/lang.rs        translations (assets/lang.json)
-assets/guide/      install guide pages (text per language) + their screenshots, stored once
+assets/guide/      install guide: one page with all languages + language picker, screenshots
 src/selfupdate.rs  launcher self-update from GitHub Releases
 src/theme.rs       dark / light palette, text size, launcher_ui.json
 src/tray.rs        tray icon and menu

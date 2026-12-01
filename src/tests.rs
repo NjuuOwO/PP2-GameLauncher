@@ -491,13 +491,18 @@ fn relative_time_all_languages() {
 }
 
 #[test]
-fn install_guides_assemble() {
-    for lang in ["de", "ru", "es", "fr", "pl", "pt", "en", "xx"] {
-        let html = crate::db::install_guide(lang);
-        assert!(!html.contains("{{IMG"), "{lang}: placeholder left");
-        assert_eq!(html.matches("data:image/png;base64,iVBORw0KGgo").count(), 5, "{lang}");
-        if std::env::var("PP2_GUIDE_DUMP").is_ok() {
-            std::fs::write(std::env::temp_dir().join(format!("guide-{lang}.htm")), &html).unwrap();
-        }
+fn install_guide_assembles() {
+    let html = crate::db::install_guide();
+    assert!(!html.contains("{{IMG"), "placeholder left");
+    // Each screenshot is inlined exactly once, every language block references all five.
+    assert_eq!(html.matches("data:image/png;base64,iVBORw0KGgo").count(), 5);
+    for code in ["en", "de", "es", "fr", "pl", "pt-BR", "ru"] {
+        assert!(html.contains(&format!("id=\"lang-{code}\"")), "{code}");
+        assert!(html.contains(&format!("<option value=\"{code}\">")), "{code}");
+        assert!(html.contains(&format!("id=\"{code}-setup\"")), "{code}");
+    }
+    assert_eq!(html.matches("data-img=").count(), 7 * 5);
+    if std::env::var("PP2_GUIDE_DUMP").is_ok() {
+        std::fs::write(std::env::temp_dir().join("guide-install.html"), &html).unwrap();
     }
 }

@@ -31,7 +31,14 @@ pub fn ensure_loaded() {
         return;
     }
     std::thread::spawn(|| {
-        let info = gather();
+        let mut info = gather();
+        if demo() {
+            info.os = "Microsoft Windows 11 Pro 10.0.26100 (64-bit)".into();
+            info.cpu = "AMD Ryzen 7 5800X 8-Core Processor".into();
+            info.ram = "32 GB".into();
+            info.gpu = "NVIDIA GeForce RTX 3070 (8 GB)".into();
+            info.displays = "1 x 2560 x 1440 @ 144 Hz".into();
+        }
         *lock(&INFO) = Some(info);
         state::repaint();
     });
@@ -211,7 +218,23 @@ pub fn network_text() -> String {
     if !lock(&crate::nat::RESULT).done {
         return crate::lang::t(204);
     }
+    if demo() {
+        return [
+            "Open (203.0.113.25:8889)",
+            "Server -> The server is reachable.",
+            "Player -> The player is reachable",
+            "Forwarding: Used ",
+            "Type: Upnp",
+            "Port 8889 successfully mapped via UPnP Port: 8889",
+        ]
+        .join("\n");
+    }
     nat_text(false)
+}
+
+/// Debug builds only: neutral sample hardware and network data for public screenshots.
+fn demo() -> bool {
+    cfg!(debug_assertions) && std::env::var_os("PP2_DEMO").is_some()
 }
 
 /// Discord-ready support report (`CopytoClipboard`).

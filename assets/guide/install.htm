@@ -1,0 +1,1573 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>PP2 Installation Guide</title>
+<style>
+    /* --- Grundstil --- */
+    body {
+        font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        margin: 0;
+        padding: 0;
+        background-color: #121212;
+        color: #e0e0e0;
+        scroll-behavior: smooth;
+    }
+
+    header {
+        background: linear-gradient(90deg, #1db954, #1ed760);
+        color: #fff;
+        padding: 2em 1em;
+        text-align: center;
+        box-shadow: 0 3px 6px rgba(0,0,0,0.3);
+    }
+
+    header h1 {
+        margin: 0;
+        font-size: 2em;
+    }
+
+    header p {
+        margin-top: 0.5em;
+        font-size: 1em;
+        opacity: 0.85;
+    }
+
+    /* --- Navigation als Buttons --- */
+    nav {
+        display: flex;
+        justify-content: center;
+        flex-wrap: wrap;
+        background-color: #1f1f1f;
+        padding: 1em 0;
+        gap: 15px;
+        position: sticky;
+        top: 0;
+        z-index: 100;
+    }
+
+    nav button {
+        background-color: #333;
+        border: none;
+        color: #e0e0e0;
+        padding: 12px 25px;
+        font-size: 1em;
+        border-radius: 8px;
+        cursor: pointer;
+        transition: all 0.3s ease;
+    }
+
+    nav button:hover {
+        background-color: #1db954;
+        color: #fff;
+        transform: scale(1.05);
+    }
+
+    section {
+        max-width: 900px;
+        margin: 2em auto;
+        padding: 2em;
+        background-color: #1e1e1e;
+        border-radius: 10px;
+        box-shadow: 0 0 15px rgba(0,0,0,0.4);
+    }
+
+    h2 {
+        color: #1db954;
+        margin-top: 0;
+    }
+
+    ul, ol {
+        padding-left: 20px;
+        margin-top: 1em;
+    }
+
+    li {
+        margin-bottom: 10px;
+    }
+
+    code {
+        background-color: #333;
+        padding: 2px 5px;
+        border-radius: 4px;
+        font-family: monospace;
+    }
+
+    pre {
+        background-color: #2a2a2a;
+        padding: 10px;
+        border-radius: 5px;
+        overflow-x: auto;
+    }
+
+    a {
+        color: #1db954;
+        text-decoration: none;
+    }
+
+    a:hover {
+        text-decoration: underline;
+    }
+
+    /* --- Language picker --- */
+    .langbar {
+        display: flex;
+        justify-content: flex-end;
+        align-items: center;
+        gap: 8px;
+        padding: 8px 16px;
+        background-color: #1f1f1f;
+        font-size: 0.95em;
+    }
+    .langbar select {
+        background-color: #333;
+        color: #e0e0e0;
+        border: 1px solid #555;
+        border-radius: 6px;
+        padding: 6px 10px;
+        font-size: 1em;
+        cursor: pointer;
+    }
+    .langbar select:focus { outline: 2px solid #1db954; }
+    img { height: auto; border-radius: 6px; }
+</style>
+</head>
+<body>
+
+<div class="langbar">
+    <label for="lang">🌐 Language</label>
+    <select id="lang">
+        <option value="en">English</option>
+        <option value="de">Deutsch</option>
+        <option value="es">Español</option>
+        <option value="fr">Français</option>
+        <option value="pl">Polski</option>
+        <option value="pt-BR">Português (Brasil)</option>
+        <option value="ru">Русский</option>
+    </select>
+</div>
+
+<div class="lang" id="lang-en" lang="en" hidden>
+<header>
+    <h1>Project Paradise 2 – Installation Guide</h1>
+    <p>Quick start and help</p>
+</header>
+
+<nav>
+    <button onclick="document.getElementById('en-general').scrollIntoView()">General</button>
+    <button onclick="document.getElementById('en-setup').scrollIntoView()">Setup</button>
+    <button onclick="document.getElementById('en-optional').scrollIntoView()">Optional</button>
+    <button onclick="document.getElementById('en-troubleshooting').scrollIntoView()">Help/Troubleshooting</button>
+</nav>
+
+<section id="en-general">
+<h2>General</h2>
+
+<p>Before you begin with the installation, please note the following instructions:</p>
+
+<ul>
+    <li>Supported Windows versions: Windows 7, 8, 10, 11</li>
+    <li>Memory: at least 4 GB RAM</li>
+    <li>Free disk space: at least 18 GB</li>
+    <li>Recommended graphics cards: NVIDIA GeForce 8800 GTX / ATI Radeon HD 3870 or faster (at least 512 MB VRAM)</li>
+    <li>Processor: Intel Core 2 Duo 2.2 GHz or AMD Athlon X2 4400+</li>
+    <li>Microsoft Visual C++ Runtime 2005/2008 (32-Bit)</li>
+</ul>
+
+<p>
+    The game should be a clean installation. Please do not use repacked,
+    manipulated, or otherwise modified game versions.
+</p>
+
+<p>
+    Project Paradise 2 does not change any of your game files by default.
+    Changes only occur if they are explicitly triggered by the user
+    (e.g., via profile settings or updates).
+</p>
+
+<p>
+    Project Paradise 2 **does not provide game copies**, **no game downloads**
+    and **no copyrighted content**.
+    A legal version of the respective game is required to play.
+</p>
+
+<p>
+    The launcher **does not distribute viruses, malware, or spyware**.
+    The full launcher code is publicly available on GitHub and can be
+    inspected at any time.
+</p>
+
+<p>
+    Use of the launcher is at your own risk.
+    We assume **no liability** for data loss,
+    game corruption, system problems, or any other damage
+    resulting from the use of the launcher or related functions.
+</p>
+
+<p>
+    By using Project Paradise 2, you agree to these terms.
+</p>
+</section>
+
+<section id="en-setup">
+<h2>Launcher Setup</h2>
+<ul>
+    <li>First launch of the launcher</li>
+        <img data-img="1"  style="max-width: 80%;" alt="launcher">
+  
+<p>You will find the navigation menu on the left side. At the bottom right, next to the games, you will see your created game profiles.</p>
+<p>If you have played the game before, you will be asked if a profile should be created automatically.</p>
+<p>If you select "Yes", the launcher will try to do this for you. If "No", you must create the profile yourself. To do this, click on "Profiles".</p>
+
+        <img data-img="2"  style="max-width: 80%;" alt="launcher">
+
+ 
+<p>Click "Create New Profile", enter a profile name, and click "Select Game". You then need to select the game EXE. The launcher supports TDU1 as well as TDU2. Once you have selected a game, further options will be available.</p>
+
+        <img data-img="3"  style="max-width: 80%;" alt="launcher">
+
+<p>The Settings:</p>
+<ol>
+    <li>Magic RAM → <code>Allows the game to use more RAM dynamically.</code></li>
+    <li>Magic Cores → <code>Attempts to assign more CPU cores to the game.</code></li>
+    <li>Magic Prio → <code>Sets the process priority of the game higher than normal.</code></li>
+    <li>Vehicle Dirt → <code>Toggles vehicle dirt on or off.</code></li>
+    <li>Vehicle Damage → <code>Toggles vehicle damage on or off.</code></li>
+    <li>Online Mode → <code>Starts the game in online or offline mode.</code></li>
+    <li>Start Args → <code>Startup parameters passed to the game (e.g., for TDU1: -w for windowed mode).</code></li>
+</ol>
+
+<p>Please note: Toggle switches are **OFF** on the left and **ON** on the right.</p>
+
+<p>
+    Save the profile. Depending on your game version, you may be informed if an update is required.
+</p>
+
+<p>
+    If you receive the message "Is that okay?", click "Profiles" again, then click "Edit" to modify the current profile instance.
+</p>
+
+<p>
+    Now, new buttons are available.
+    First, click on "Game Update" and let it finish completely.
+    This will update your game.
+</p>
+
+<p>
+    <strong>*IMPORTANT*</strong> To play online, you need the latest version (marked green in the profile). Red game profiles are not online-capable!
+</p>
+
+<p>
+    Once everything is done, click "Start", select the created profile, and click "Play".
+</p>
+
+<p><strong>Connection / Lobby Connectivity</strong></p>
+
+
+        <img data-img="4"  style="max-width: 80%;" alt="launcher">
+
+<p>Click on "Information". Here you will find info about your hardware and network connection. An important point is the Network tab:</p>
+
+<ol>
+    <li>
+        State →
+        <code>
+            Result of the network test (Open, Moderate, Blocked).
+            This test is unfortunately not always reliable.
+        </code>
+    </li>
+    <li>
+        Server →
+        <code>
+            The launcher establishes a connection to the server.
+            Here it shows whether the server is reachable.
+        </code>
+    </li>
+    <li>
+        Player →
+        <code>
+            If successful, the server tries to ping the launcher
+            with a small packet. If received, the connection is open.
+        </code>
+    </li>
+</ol>
+
+<p>
+    To host lobbies, an "Open" or "Player Reachable" status is usually required.
+    However, it can work without it if you have been in a lobby with that person before.
+</p>
+
+<p>
+    The launcher supports UPnP/PnP. This means it tries to set up port forwarding automatically for you.
+    To do this, the option must be activated (found in the settings).
+</p>
+
+    </ul>
+</section>
+
+<section id="en-optional">
+<h2>Optional</h2>
+<p>We have tried to make it as easy as possible for the user.</p>
+<p>Therefore, there is a "Services" tab.</p>
+<p>Here you will find optional settings for handling savegames.</p>
+<p>Options include the Cloud function and the local backup function.</p>
+
+
+    <img data-img="5"  style="max-width: 80%;" alt="launcher">
+
+<p>The local savegame backup function:</p>
+<p>Save points can be automatically created by the launcher.</p>
+<p>There are two options: before and after the game starts. This means a backup point is created either before starting the game or when exiting.</p>
+<p>"Save points" (Speicherpunkte) is the maximum number of backups the launcher is allowed to create. If this number is reached, the oldest backup is always overwritten (4 is recommended).</p>
+<p>If you get a message in the game about a corrupted savegame, do not continue the game. Go to Services and open the backup folder.</p>
+<p>Open an older backup and overwrite your existing savegame. If this is intact, the game will continue from the last save point.</p>
+<h2>Cloud Savegame</h2>
+<p>We provide free storage space for users to upload their savegames. An online profile is required for this.</p>
+<p>You must log in with your credentials. Attention: The launcher does not upload saves automatically because we cannot check if they are corrupted.</p>
+<p>Therefore, the upload must be performed manually from time to time.</p>
+
+</section>
+
+<section id="en-troubleshooting">
+<h2>Help / Troubleshooting</h2>
+<ul>
+    <li>Launcher has an update, but the updater does nothing → Open the game folder and start the updater manually.</li>
+    <li>Using a PlayStation controller → Emulation software is required to emulate the controller as an Xbox controller.</li>
+    <li>Switch to fullscreen mode → Press ALT + ENTER.</li>
+    <li>AMD Graphics Card Timeout → Unfortunately, AMD drivers from March 2025 onwards have issues. Downgrading to the February driver helps (if available).</li>
+    <li>No sound in-game → Check your Windows default audio device. Bluetooth headphones and speakers are not supported.</li>
+    <li>Seeing players on the map but not in-game → This can happen if the server cannot establish a connection (no hostable players).</li>
+    <li>Modded game crashes → We recommend using an original game. We can only provide limited help for self-modded games.</li>
+    <li>Where are the launcher logs → These are located in the Project Paradise 2 folder within "My Documents".</li>
+    <li>Where is the savegame → Under "My Documents" in the Eden Games folder.</li>
+    <li><strong>Game Activation error:</strong> Activation tool: <a href="https://github.com/Blaukovitch/80_PA/releases">Download here</a></li>
+    <li><strong>Black screens / Crashes:</strong> Nvidia cards → Go to "Profiles" and edit the desired profile. There you will find the "Mod Browser" with two GPU/Blackscreen fixes (DxVoodoo recommended, Vulkan fix for TI cards). Install a fix and check if the situation improves.</li>
+    <li><strong>"Connection to server failed":</strong> Update the game, check ports, and set the connection via the launcher. To do this, click on "Profile", "Edit" and "Patch Connection".</li>
+    <li><strong>Other Multiplayer Mods:</strong> A clean installation is recommended; do not update a Repack-EXE.</li>
+</ul>
+</section>
+</div>
+<div class="lang" id="lang-de" lang="de" hidden>
+<header>
+    <h1>Project Paradise 2 – Installationshilfe</h1>
+    <p>Schnell einstieg und Hilfe</p>
+</header>
+
+<nav>
+    <button onclick="document.getElementById('de-general').scrollIntoView()">Allgemein</button>
+    <button onclick="document.getElementById('de-setup').scrollIntoView()">Setup</button>
+    <button onclick="document.getElementById('de-optional').scrollIntoView()">Optional</button>
+    <button onclick="document.getElementById('de-troubleshooting').scrollIntoView()">Hilfe/Troubleshooting</button>
+</nav>
+
+<section id="de-general">
+<h2>Allgemein</h2>
+
+<p>Bevor Sie mit der Installation beginnen, beachten Sie bitte die folgenden Hinweise:</p>
+
+<ul>
+    <li>Unterstützte Windows-Versionen: Windows 7, 8, 10, 11</li>
+    <li>Arbeitsspeicher: mindestens 4 GB RAM</li>
+    <li>Freier Festplattenspeicher: mindestens 18 GB</li>
+    <li>Empfohlene Grafikkarten: NVIDIA GeForce 8800 GTX / ATI Radeon HD 3870 oder schneller (mindestens 512 MB VRAM)</li>
+    <li>Prozessor: Intel Core 2 Duo 2,2 GHz oder AMD Athlon X2 4400+</li>
+    <li>Microsoft Visual C++ Runtime 2005/2008 (32-Bit)</li>
+</ul>
+
+<p>
+    Das Spiel sollte sauber installiert sein. Bitte verwenden Sie keine Repacked-,
+    manipulierten oder anderweitig veränderten Spielversionen.
+</p>
+
+<p>
+    Project Paradise 2 verändert standardmäßig keine Dateien Ihres Spiels.
+    Änderungen erfolgen nur, wenn diese explizit durch den Nutzer ausgelöst werden
+    (z. B. über Profileinstellungen oder Updates).
+</p>
+
+<p>
+    Project Paradise 2 stellt <strong>keine Spielkopien</strong>, <strong>keine Spiel-Downloads</strong>
+    und <strong>keine urheberrechtlich geschützten Inhalte</strong> zur Verfügung.
+    Für das Spielen wird eine eigene, legale Version des jeweiligen Spiels benötigt.
+</p>
+
+<p>
+    Der Launcher verbreitet <strong>keine Viren, Malware oder Spyware</strong>.
+    Der vollständige Launchercode ist öffentlich auf GitHub einsehbar und kann
+    jederzeit überprüft werden.
+</p>
+
+<p>
+    Die Nutzung des Launchers erfolgt auf eigene Verantwortung.
+    Wir übernehmen <strong>keine Haftung</strong> für Datenverluste,
+    Spielbeschädigungen, Systemprobleme oder sonstige Schäden,
+    die durch die Nutzung des Launchers oder verbundener Funktionen entstehen.
+</p>
+
+<p>
+    Durch die Nutzung von Project Paradise 2 erklären Sie sich mit diesen
+    Hinweisen einverstanden.
+</p>
+</section>
+
+<section id="de-setup">
+<h2>Launcher Setup</h2>
+<ul>
+    <li>Erster Start des Launchers</li>
+        <img data-img="1" style="max-width: 80%;" alt="launcher">
+
+<p>Auf der linken Seite finden Sie das Navigationsmenü. Unten rechts neben den Spielen sehen Sie Ihre angelegten Spielprofile.</p>
+<p>Haben Sie das Spiel zuvor bereits gespielt, werden Sie gefragt, ob automatisch ein Profil angelegt werden soll.</p>
+<p>Wählen Sie „Ja“, versucht der Launcher dies für Sie zu erledigen. Bei „Nein“ müssen Sie das Profil selbst anlegen. Klicken Sie dazu auf „Profile“.</p>
+
+        
+        <img data-img="2"  style="max-width: 80%;" alt="launcher">
+ 
+ 
+<p>Klicken Sie auf „Neues Profil anlegen“, geben Sie einen Profilnamen ein und klicken Sie auf „Select Game“. Anschließend müssen Sie die Spiele-EXE auswählen.</p>
+<p>Der Launcher unterstützt TDU1 sowie TDU2. Sobald Sie ein Spiel ausgewählt haben, stehen Ihnen weitere Optionen zur Verfügung.</p>
+
+
+                
+        <img data-img="3"  style="max-width: 80%;" alt="launcher">
+ 
+<p>Die Einstellungen:</p>
+<ol>
+    <li>Magic RAM → <code>Erlaubt dem Spiel, dynamisch mehr RAM zu nutzen.</code></li>
+    <li>Magic Cores → <code>Versucht, dem Spiel mehr CPU-Kerne zuzuweisen.</code></li>
+    <li>Magic Prio → <code>Setzt die Priorität des Prozesses (des Spiels) höher als normal.</code></li>
+    <li>Vehicle Dirt → <code>Schaltet Fahrzeugverschmutzung ein oder aus.</code></li>
+    <li>Vehicle Damage → <code>Schaltet Fahrzeugschäden ein oder aus.</code></li>
+    <li>Online Mode → <code>Startet das Spiel im Online- oder Offline-Modus.</code></li>
+    <li>Start Args → <code>Startparameter, die dem Spiel übergeben werden (z. B. bei TDU1: -w für den Fenstermodus).</code></li>
+</ol>
+
+<p>Beachten Sie: Toggle-Schalter sind links <strong>AUS</strong> und rechts <strong>AN</strong>.</p>
+
+<p>
+    Speichern Sie das Profil. Je nach Spielversion wird Ihnen mitgeteilt,
+    ob ein Update erforderlich ist oder nicht.
+</p>
+
+<p>
+    Erhalten Sie die Meldung „Ist nicht die Letzte Version“, klicken Sie erneut auf „Profile“
+    und anschließend auf „Edit“, um die aktuelle Profilinstanz zu bearbeiten.
+</p>
+
+<p>
+    Nun stehen Ihnen neue Buttons zur Verfügung.
+    Klicken Sie zuerst auf „Spiel-Update“ und lassen Sie dieses vollständig
+    durchlaufen. Dadurch wird Ihr Spiel aktualisiert.
+</p>
+
+<p>
+    <strong>*WICHTIG*</strong> Um online spielen zu können, benötigen Sie die
+    neueste Version (im Profil grün markiert).
+    Rote Spielprofile sind nicht onlinefähig!
+</p>
+
+<p>
+    Haben Sie alles erledigt, klicken Sie auf „Start“, wählen das erstellte
+    Profil aus und anschließend auf „Spielen“.
+</p>
+
+<p><strong>Verbindung / Lobby-Konnektivität</strong></p>
+
+
+        <img data-img="4"  style="max-width: 80%;" alt="launcher">
+
+<p>Klicken Sie auf „Informationen“.</p>
+<p>Hier finden Sie Informationen zu Ihrer Hardware sowie zur Netzwerkverbindung.</p>
+<p>Ein wichtiger Punkt ist hierbei der Netzwerk-Reiter:</p>
+
+<ol>
+    <li>
+        State →
+        <code>
+            Ergebnis des Netzwerktests (Open, Moderate, Blocked).
+            Dieser Test ist leider nicht immer zuverlässig.
+        </code>
+    </li>
+    <li>
+        Server →
+        <code>
+            Der Launcher baut eine Verbindung zum Server auf.
+            Hier wird angezeigt, ob der Server erreichbar ist.
+        </code>
+    </li>
+    <li>
+        Player →
+        <code>
+            War die Verbindung erfolgreich, versucht der Server den Launcher
+            mit einem kleinen Paket anzupingen.
+            Wird dieses empfangen, ist die Verbindung offen.
+        </code>
+    </li>
+</ol>
+
+<p>
+    Um Lobbys hosten zu können, wird meist ein offener bzw. „Player erreichbar“-Status benötigt.
+    Es kann jedoch auch ohne funktionieren, allerdings nur, wenn Sie zuvor bereits mit dieser
+    Person in einer Lobby waren.
+</p>
+
+<p>
+    Der Launcher unterstützt UPnP/PnP. Das bedeutet, er versucht automatisch,
+    das Port-Forwarding für Sie einzurichten.
+    Dazu muss die Option aktiviert werden (Einstellung finden Sie in den Einstellungen).
+</p>
+
+    </ul>
+</section>
+
+<section id="de-optional">
+<h2>Optional</h2>
+<p>Wir haben versucht, es für den Nutzer so einfach wie möglich zu gestalten.</p>
+<p>Daher gibt es den Tab „Services“.</p>
+<p>Hier finden Sie optionale Einstellungen, die den Umgang mit Savegames erleichtern.</p>
+<p>Zu den Optionen gehören unter anderem die Cloud-Funktion sowie die lokale Backup-Funktion.</p>
+
+
+    <img data-img="5"  style="max-width: 80%;" alt="launcher">
+
+<p>Die lokale Savegame-Backup-Funktion:</p>
+<p>Es können automatisch Speicherpunkte vom Launcher angelegt werden.</p>
+<p>Es gibt zwei Möglichkeiten: vor und nach dem Spielstart. Das bedeutet, ein Backup-Punkt wird entweder vor dem Start des Spiels oder beim Beenden erstellt.</p>
+<p>„Speicherpunkte“ ist die maximale Anzahl an Backups, die der Launcher erstellen darf. Wird diese Anzahl erreicht, wird immer das älteste Backup überschrieben (empfohlen sind 4).</p>
+<p>Erhalten Sie im Spiel die Meldung über ein beschädigtes Savegame, starten Sie das Spiel nicht weiter. Gehen Sie in die Services und öffnen Sie den Backup-Ordner.</p>
+<p>Öffnen Sie ein älteres Backup und überschreiben Sie Ihr vorhandenes Savegame. Ist dieses intakt, wird das Spiel vom letzten Speicherpunkt aus fortgesetzt.</p>
+<h2>Cloud-Savegame</h2>
+<p>Wir stellen den Nutzern kostenlosen Speicherplatz zur Verfügung, um ihr Savegame hochzuladen. Dafür wird ein Online-Profil benötigt.</p>
+<p>Sie müssen sich dazu mit Ihren Daten einloggen. Achtung: Der Launcher lädt Savegames nicht automatisch hoch, da wir nicht prüfen können, ob diese beschädigt sind.</p>
+<p>Daher muss der Upload von Zeit zu Zeit manuell durchgeführt werden.</p>
+
+</section>
+
+<section id="de-troubleshooting">
+<h2>Hilfe / Troubleshooting</h2>
+<ul>
+    <li>Launcher hat ein Update, aber der Updater tut nichts → Öffnen Sie den Spieleordner und starten Sie den Updater manuell.</li>
+    <li>Verwendung eines PlayStation-Controllers → Hier wird eine Emulationssoftware benötigt, die den Controller als Xbox-Controller emuliert.</li>
+    <li>Spiel in den Vollbildmodus wechseln → Drücken Sie ALT + ENTER.</li>
+    <li>AMD-Grafikkarten-Timeout → Leider haben AMD-Treiber ab März 2025 Probleme. Hier hilft ein Downgrade auf den Februar-Treiber (sofern verfügbar).</li>
+    <li>Kein Sound im Spiel → Prüfen Sie Ihr Windows-Standard-Audiogerät. Bluetooth-Kopfhörer und -Lautsprecher werden nicht unterstützt.</li>
+    <li>Sehe Spieler auf der Karte, aber nicht im Spiel → Das kann passieren, wenn der Server keine Verbindung herstellen kann (keine hostbaren Spieler).</li>
+    <li>Mein gemoddetes Spiel crasht → Hier können wir nur empfehlen, ein originales Spiel zu nutzen. Bei selbst gemoddeten Spielen können wir nur sehr eingeschränkt helfen.</li>
+    <li>Wo finde ich die Launcher-Logs → Diese liegen im Project Paradise 2-Ordner unter „Eigene Dateien“.</li>
+    <li>Wo finde ich das Savegame → Unter „Eigene Dateien“ im Eden-Games-Ordner.</li>
+    <li><strong>Fehler bei der Spielaktivierung:</strong> Aktivierungstool: <a href="https://github.com/Blaukovitch/80_PA/releases">Hier herunterladen</a></li>
+    <li><strong>Schwarze Bildschirme, Abstürze:</strong> Nvidia-Karten → Gehen Sie auf „Profile“ und bearbeiten Sie das gewünschte Profil. Dort finden Sie den „Mod Browser“ mit zwei GPU-/Blackscreen-Fixes (DxVoodoo empfohlen, Vulkan-Fix für TI-Karten). Installieren Sie einen Fix und prüfen Sie, ob sich die Situation verbessert.</li>
+    <li><strong>„Verbindung zum Server fehlgeschlagen“:</strong> Spiel updaten, Ports prüfen, Verbindung über den Launcher setzen. Dazu auf „Profile“, „Edit“ und „Patch Connection“ klicken.</li>
+    <li><strong>Andere Multiplayer-Mods:</strong> Saubere Installation empfohlen, keine Repack-EXE aktualisieren.</li>
+</ul>
+</section>
+</div>
+<div class="lang" id="lang-es" lang="es" hidden>
+<header>
+    <h1>Project Paradise 2 – Guía de Instalación</h1>
+    <p>Inicio rápido y ayuda</p>
+</header>
+
+<nav>
+    <button onclick="document.getElementById('es-general').scrollIntoView()">General</button>
+    <button onclick="document.getElementById('es-setup').scrollIntoView()">Configuración</button>
+    <button onclick="document.getElementById('es-optional').scrollIntoView()">Opcional</button>
+    <button onclick="document.getElementById('es-troubleshooting').scrollIntoView()">Ayuda</button>
+</nav>
+
+<section id="es-general">
+<h2>General</h2>
+
+<p>Antes de comenzar con la instalación, tenga en cuenta las siguientes instrucciones:</p>
+
+<ul>
+    <li>Versiones de Windows compatibles: Windows 7, 8, 10, 11</li>
+    <li>Memoria RAM: al menos 4 GB</li>
+    <li>Espacio libre en disco: al menos 18 GB</li>
+    <li>Tarjetas gráficas recomendadas: NVIDIA GeForce 8800 GTX / ATI Radeon HD 3870 o superior (mínimo 512 MB de VRAM)</li>
+    <li>Procesador: Intel Core 2 Duo 2,2 GHz o AMD Athlon X2 4400+</li>
+    <li>Microsoft Visual C++ Runtime 2005/2008 (32 bits)</li>
+</ul>
+
+<p>
+    El juego debe estar instalado de forma limpia. Por favor, no utilice versiones "repack", 
+    manipuladas o modificadas de cualquier otra forma.
+</p>
+
+<p>
+    Project Paradise 2 no modifica los archivos de su juego por defecto. 
+    Los cambios solo ocurren si el usuario los activa explícitamente 
+    (por ejemplo, mediante la configuración del perfil o actualizaciones).
+</p>
+
+<p>
+    Project Paradise 2 <strong>no proporciona copias de juegos</strong>, <strong>ni descargas de juegos</strong> 
+    ni <strong>ningún contenido protegido por derechos de autor</strong>. 
+    Para jugar, se requiere una versión legal y propia del juego correspondiente.
+</p>
+
+<p>
+    El Launcher <strong>no distribuye virus, malware o spyware</strong>. 
+    El código completo del launcher es público en GitHub y puede ser 
+    revisado en cualquier momento.
+</p>
+
+<p>
+    El uso del launcher es bajo su propia responsabilidad. 
+    No asumimos <strong>ninguna responsabilidad</strong> por pérdida de datos, 
+    daños al juego, problemas en el sistema u otros daños 
+    derivados del uso del launcher o de sus funciones asociadas.
+</p>
+
+<p>
+    Al utilizar Project Paradise 2, usted acepta estos términos.
+</p>
+</section>
+
+<section id="es-setup">
+<h2>Configuración del Launcher</h2>
+<ul>
+    <li>Primer inicio del Launcher</li>
+        <img data-img="1"  style="max-width: 80%;" alt="launcher">
+
+<p>En el lado izquierdo encontrará el menú de navegación. En la parte inferior derecha, junto a los juegos, verá sus perfiles de juego creados.</p>
+<p>Si ya ha jugado al juego anteriormente, se le preguntará si desea crear un perfil automáticamente.</p>
+<p>Si selecciona "Sí" (Ja), el launcher intentará hacerlo por usted. Si elige "No" (Nein), deberá crear el perfil manualmente. Para ello, haga clic en "Profile".</p>
+
+        <img data-img="2"  style="max-width: 80%;" alt="launcher">
+
+ 
+<p>Haga clic en "Create New Profile", introduzca un nombre para el perfil y haga clic en "Select Game". A continuación, seleccione el ejecutable (.exe) del juego. El launcher es compatible con TDU1 y TDU2. Una vez seleccionado el juego, habrá más opciones disponibles.</p>
+
+        <img data-img="3"  style="max-width: 80%;" alt="launcher">
+ 
+<p>Ajustes:</p>
+<ol>
+    <li>Magic RAM → <code>Permite que el juego use más RAM de forma dinámica.</code></li>
+    <li>Magic Cores → <code>Intenta asignar más núcleos de CPU al juego.</code></li>
+    <li>Magic Prio → <code>Establece la prioridad del proceso del juego por encima de lo normal.</code></li>
+    <li>Vehicle Dirt → <code>Activa o desactiva la suciedad en los vehículos.</code></li>
+    <li>Vehicle Damage → <code>Activa o desactiva los daños en los vehículos.</code></li>
+    <li>Online Mode → <code>Inicia el juego en modo online u offline.</code></li>
+    <li>Start Args → <code>Parámetros de inicio que se pasan al juego (ej: en TDU1: -w para modo ventana).</code></li>
+</ol>
+
+<p>Nota: Los interruptores (Toggle) están en posición <strong>APAGADO</strong> a la izquierda y <strong>ENCENDIDO</strong> a la derecha.</p>
+
+<p>
+    Guarde el perfil. Dependiendo de la versión del juego, se le informará si se requiere una actualización.
+</p>
+
+<p>
+    Si recibe el mensaje "¿Is that okay?", haga clic de nuevo en "Profile" y luego en "Edit" para editar la instancia del perfil actual.
+</p>
+
+<p>
+    Ahora hay nuevos botones disponibles. 
+    Primero haga clic en "Spiel-Update" (Actualizar juego) y deje que se complete. Esto actualizará su juego.
+</p>
+
+<p>
+    <strong>*IMPORTANTE*</strong> Para jugar online, necesita la versión más reciente (marcada en verde en el perfil). ¡Los perfiles rojos no son aptos para el modo online!
+</p>
+
+<p>
+    Una vez que todo esté listo, haga clic en "Start", seleccione el perfil creado y haga clic en "Spielen" (Jugar).
+</p>
+
+<p><strong>Conexión / Conectividad de la sala (Lobby)</strong></p>
+
+         <img data-img="4"  style="max-width: 80%;" alt="launcher">
+
+<p>Haga clic en "Informationen".</p>
+<p>Aquí encontrará información sobre su hardware y su conexión de red. Un punto importante es la pestaña de Red (Network):</p>
+
+<ol>
+    <li>
+        State → 
+        <code>
+            Resultado de la prueba de red (Abierto, Moderado, Bloqueado). 
+            Lamentablemente, esta prueba no siempre es fiable al 100%.
+        </code>
+    </li>
+    <li>
+        Server → 
+        <code>
+            El launcher establece conexión con el servidor e indica si es alcanzable.
+        </code>
+    </li>
+    <li>
+        Player → 
+        <code>
+            Si la conexión es exitosa, el servidor intenta enviar un pequeño paquete (ping) al launcher. 
+            Si se recibe, la conexión está abierta.
+        </code>
+    </li>
+</ol>
+
+<p>
+    Para poder ser anfitrión de salas, normalmente se requiere un estado "Abierto" o "Player alcanzable". 
+    Sin embargo, puede funcionar sin ello si ya ha estado en una sala con esa persona anteriormente.
+</p>
+
+<p>
+    El launcher es compatible con UPnP/PnP. Esto significa que intenta configurar automáticamente el redireccionamiento de puertos por usted. 
+    Para ello, la opción debe estar activada (se encuentra en los ajustes).
+</p>
+
+    </ul>
+</section>
+
+<section id="es-optional">
+<h2>Opcional</h2>
+<p>Hemos intentado que el uso sea lo más sencillo posible para el usuario.</p>
+<p>Para ello existe la pestaña "Services" (Servicios).</p>
+<p>Aquí encontrará ajustes opcionales que facilitan el manejo de las partidas guardadas (Savegames).</p>
+<p>Las opciones incluyen la función de la nube y la función de copia de seguridad local.</p>
+
+    <img data-img="5"  style="max-width: 80%;" alt="launcher">
+
+<p>Función de copia de seguridad local de partidas guardadas:</p>
+<p>El launcher puede crear puntos de restauración automáticamente.</p>
+<p>Hay dos opciones: antes y después del inicio del juego. Esto significa que se crea una copia de seguridad antes de empezar o al cerrar el juego.</p>
+<p>"Speicherpunkte" es el número máximo de copias de seguridad. Al alcanzar este límite, siempre se sobrescribirá la copia más antigua (se recomienda 4).</p>
+<p>Si recibe un mensaje en el juego sobre una partida guardada dañada, no continúe. Vaya a Services y abra la carpeta de copias de seguridad (Backup-Ordner).</p>
+<p>Tome una copia de seguridad antigua y sobrescriba su archivo de guardado actual. Si está intacto, el juego continuará desde ese punto.</p>
+<h2>Partida guardada en la nube (Cloud-Savegame)</h2>
+<p>Ponemos a disposición de los usuarios espacio de almacenamiento gratuito para subir su partida guardada. Se requiere un perfil online para ello.</p>
+<p>Debe iniciar sesión con sus datos. Atención: El launcher no sube las partidas automáticamente porque no podemos comprobar si están dañadas.</p>
+<p>Por lo tanto, la subida (Upload) debe realizarse manualmente de vez en cuando.</p>
+
+</section>
+
+<section id="es-troubleshooting">
+<h2>Ayuda / Resolución de problemas</h2>
+<ul>
+    <li>El launcher tiene una actualización, pero el actualizador no hace nada → Abra la carpeta del juego e inicie el Updater manualmente.</li>
+    <li>Uso de un mando de PlayStation → Se requiere un software de emulación que emule el mando como uno de Xbox (ej: DS4Windows).</li>
+    <li>Cambiar el juego a modo pantalla completa → Presione ALT + ENTER.</li>
+    <li>Tiempo de espera (Timeout) de tarjetas gráficas AMD → Lamentablemente, los controladores de AMD posteriores a marzo de 2025 tienen problemas. Ayuda volver a la versión de febrero.</li>
+    <li>No hay sonido en el juego → Compruebe su dispositivo de audio predeterminado en Windows. Los auriculares y altavoces Bluetooth no son compatibles.</li>
+    <li>Veo jugadores en el mapa, pero no en el mundo → Esto sucede si el servidor no puede establecer una conexión directa (no hay jugadores disponibles para conectar).</li>
+    <li>Mi juego con mods se cierra → Recomendamos usar un juego original. Con juegos modificados por el usuario, nuestra ayuda es muy limitada.</li>
+    <li>Dónde encontrar los logs del launcher → Se encuentran en la carpeta Project Paradise 2 dentro de "Mis documentos".</li>
+    <li>Dónde encontrar la partida guardada → En "Mis documentos", dentro de la carpeta Eden Games.</li>
+    <li><strong>Error en la activación del juego:</strong> Herramienta de activación: <a href="https://github.com/Blaukovitch/80_PA/releases">Descargar aquí</a></li>
+    <li><strong>Pantallas negras, cierres:</strong> Tarjetas Nvidia → Vaya a "Profile" y edite el perfil deseado. Allí encontrará el "Mod Browser" con dos parches para GPU/pantalla negra (se recomienda DxVoodoo, o Vulkan-Fix para tarjetas TI). Instale uno y compruebe si mejora.</li>
+    <li><strong>"Conexión al servidor fallida":</strong> Actualice el juego, compruebe los puertos y aplique el parche de conexión en el launcher: "Profile" -> "Edit" -> "Patch Connection".</li>
+    <li><strong>Otros mods multijugador:</strong> Se recomienda una instalación limpia, no intente actualizar un EXE de un repack.</li>
+</ul>
+</section>
+</div>
+<div class="lang" id="lang-fr" lang="fr" hidden>
+<header>
+    <h1>Project Paradise 2 – Guide d'installation</h1>
+    <p>Démarrage rapide et aide</p>
+</header>
+
+<nav>
+    <button onclick="document.getElementById('fr-general').scrollIntoView()">Général</button>
+    <button onclick="document.getElementById('fr-setup').scrollIntoView()">Installation</button>
+    <button onclick="document.getElementById('fr-optional').scrollIntoView()">Options</button>
+    <button onclick="document.getElementById('fr-troubleshooting').scrollIntoView()">Aide / Dépannage</button>
+</nav>
+
+<section id="fr-general">
+<h2>Généralités</h2>
+
+<p>Avant de commencer l'installation, veuillez lire attentivement les instructions suivantes :</p>
+
+<ul>
+    <li>Versions de Windows supportées : Windows 7, 8, 10, 11</li>
+    <li>Mémoire vive (RAM) : au moins 4 Go</li>
+    <li>Espace disque libre : au moins 18 Go</li>
+    <li>Cartes graphiques recommandées : NVIDIA GeForce 8800 GTX / ATI Radeon HD 3870 ou plus rapide (au moins 512 Mo de VRAM)</li>
+    <li>Processeur : Intel Core 2 Duo 2,2 GHz ou AMD Athlon X2 4400+</li>
+    <li>Microsoft Visual C++ Runtime 2005/2008 (32 bits)</li>
+</ul>
+
+<p>
+    Le jeu doit être installé proprement. Veuillez ne pas utiliser de versions "Repack", 
+    manipulées ou modifiées du jeu original.
+</p>
+
+<p>
+    Par défaut, Project Paradise 2 ne modifie aucun fichier de votre jeu. 
+    Les modifications n'ont lieu que si elles sont explicitement déclenchées par l'utilisateur 
+    (par exemple, via les paramètres de profil ou les mises à jour).
+</p>
+
+<p>
+    Project Paradise 2 <strong>ne fournit aucune copie de jeu</strong>, <strong>aucun téléchargement de jeu</strong> 
+    ni <strong>aucun contenu protégé par le droit d'auteur</strong>. 
+    Une version légale du jeu respectif est requise pour jouer.
+</p>
+
+<p>
+    Le lanceur (launcher) <strong>ne propage aucun virus, logiciel malveillant ou espion</strong>. 
+    Le code complet du launcher est public sur GitHub et peut être vérifié à tout moment.
+</p>
+
+<p>
+    L'utilisation du launcher se fait sous votre propre responsabilité. 
+    Nous déclinons <strong>toute responsabilité</strong> en cas de perte de données, 
+    de corruption du jeu, de problèmes système ou de tout autre dommage résultant 
+    de l'utilisation du launcher ou de ses fonctions associées.
+</p>
+
+<p>
+    En utilisant Project Paradise 2, vous acceptez ces conditions.
+</p>
+</section>
+
+<section id="fr-setup">
+<h2>Installation du Launcher</h2>
+<ul>
+    <li>Premier démarrage du launcher</li>
+        <img data-img="1"  style="max-width: 80%;" alt="launcher">
+
+<p>Le menu de navigation se trouve sur le côté gauche. En bas à droite, à côté des jeux, vous verrez vos profils de jeu créés.</p>
+<p>Si vous avez déjà joué au jeu auparavant, il vous sera demandé si un profil doit être créé automatiquement.</p>
+<p>Si vous choisissez « Oui », le launcher tentera de le faire pour vous. Si « Non », vous devrez créer le profil vous-même. Cliquez pour cela sur « Profile ».</p>
+
+        <img data-img="2"  style="max-width: 80%;" alt="launcher">
+
+
+<p>Cliquez sur « Create New Profile », entrez un nom de profil et cliquez sur « Select Game ». Ensuite, vous devez sélectionner l'exécutable (.exe) du jeu. Le launcher supporte TDU1 ainsi que TDU2. Une fois le jeu sélectionné, d'autres options seront disponibles.</p>
+
+        <img data-img="3"  style="max-width: 80%;" alt="launcher">
+
+<p>Les paramètres :</p>
+<ol>
+    <li>Magic RAM → <code>Permet au jeu d'utiliser dynamiquement plus de RAM.</code></li>
+    <li>Magic Cores → <code>Tente d'allouer plus de cœurs de processeur au jeu.</code></li>
+    <li>Magic Prio → <code>Définit une priorité plus élevée pour le processus du jeu.</code></li>
+    <li>Vehicle Dirt → <code>Active ou désactive la saleté sur les véhicules.</code></li>
+    <li>Vehicle Damage → <code>Active ou désactive les dégâts sur les véhicules.</code></li>
+    <li>Online Mode → <code>Lance le jeu en mode en ligne ou hors ligne.</code></li>
+    <li>Start Args → <code>Paramètres de démarrage transmis au jeu (ex: -w pour le mode fenêtre dans TDU1).</code></li>
+</ol>
+
+<p>Note : Les commutateurs à bascule sont à <strong>GAUCHE pour DÉSACTIVÉ</strong> et à <strong>DROITE pour ACTIVÉ</strong>.</p>
+
+<p>
+    Enregistrez le profil. Selon la version du jeu, il vous sera indiqué si une mise à jour est nécessaire.
+</p>
+
+<p>
+    Si vous recevez le message « Is that okay? », cliquez à nouveau sur « Profile » puis sur « Edit » pour modifier l'instance du profil actuel.
+</p>
+
+<p>
+    De nouveaux boutons sont maintenant disponibles. 
+    Cliquez d'abord sur « Game Update » et laissez-le se terminer complètement. Cela mettra votre jeu à jour.
+</p>
+
+<p>
+    <strong>*IMPORTANT*</strong> Pour jouer en ligne, vous avez besoin de la version la plus récente (marquée en vert dans le profil). Les profils rouges ne sont pas compatibles avec le jeu en ligne !
+</p>
+
+<p>
+    Une fois que tout est prêt, cliquez sur « Start », sélectionnez le profil créé, puis cliquez sur « Play ».
+</p>
+
+<p><strong>Connexion / Connectivité du Lobby</strong></p>
+
+         <img data-img="4"  style="max-width: 80%;" alt="launcher">
+
+<p>Cliquez sur « Information ».</p>
+<p>Vous trouverez ici des informations sur votre matériel ainsi que sur la connexion réseau. Un point important est l'onglet Réseau (Network) :</p>
+
+<ol>
+    <li>
+        State → 
+        <code>
+            Résultat du test réseau (Open, Moderate, Blocked). 
+            Ce test n'est malheureusement pas toujours fiable à 100%.
+        </code>
+    </li>
+    <li>
+        Server → 
+        <code>
+            Le launcher établit une connexion avec le serveur. Indique si le serveur est joignable.
+        </code>
+    </li>
+    <li>
+        Player → 
+        <code>
+            Si la connexion réussit, le serveur tente d'envoyer un petit paquet (ping) au launcher. 
+            S'il est reçu, la connexion est ouverte.
+        </code>
+    </li>
+</ol>
+
+<p>
+    Pour pouvoir héberger (host) des lobbies, un statut « Open » ou « Player joignable » est généralement requis. 
+    Cependant, cela peut fonctionner sans, si vous avez déjà été dans un lobby avec cette personne auparavant.
+</p>
+
+<p>
+    Le launcher supporte l'UPnP/PnP. Cela signifie qu'il tente automatiquement de configurer la redirection de ports pour vous. 
+    L'option doit être activée (dans les paramètres).
+</p>
+
+    </ul>
+</section>
+
+<section id="fr-optional">
+<h2>Options facultatives</h2>
+<p>Nous avons essayé de rendre l'utilisation aussi simple que possible pour l'utilisateur.</p>
+<p>C'est pourquoi il existe l'onglet « Services ».</p>
+<p>Vous y trouverez des paramètres optionnels pour faciliter la gestion des sauvegardes (Savegames).</p>
+<p>Les options incluent la fonction Cloud ainsi que la fonction de sauvegarde (Backup) locale.</p>
+
+    <img data-img="5"  style="max-width: 80%;" alt="launcher">
+
+<p>La fonction de sauvegarde locale (Savegame Backup) :</p>
+<p>Des points de sauvegarde peuvent être créés automatiquement par le launcher.</p>
+<p>Il existe deux options : avant et après le démarrage du jeu. Cela signifie qu'un point de sauvegarde est créé soit avant le lancement, soit à la fermeture.</p>
+<p>« Points de sauvegarde » est le nombre maximum de sauvegardes que le launcher est autorisé à créer. Une fois ce nombre atteint, la plus ancienne est écrasée (4 est recommandé).</p>
+<p>Si vous recevez un message en jeu indiquant une sauvegarde corrompue, ne continuez pas. Allez dans Services et ouvrez le dossier Backup.</p>
+<p>Ouvrez une ancienne sauvegarde et remplacez votre sauvegarde actuelle. Si celle-ci est intacte, le jeu reprendra à partir du dernier point de sauvegarde.</p>
+<h2>Sauvegarde Cloud (Cloud Savegame)</h2>
+<p>Nous mettons à disposition des utilisateurs un espace de stockage gratuit pour télécharger leur sauvegarde. Un profil en ligne est nécessaire pour cela.</p>
+<p>Vous devez vous connecter avec vos identifiants. Attention : le launcher ne télécharge pas les sauvegardes automatiquement car nous ne pouvons pas vérifier si elles sont corrompues.</p>
+<p>Par conséquent, le téléchargement (Upload) doit être effectué manuellement de temps en temps.</p>
+
+</section>
+
+<section id="fr-troubleshooting">
+<h2>Aide / Dépannage</h2>
+<ul>
+    <li>Le launcher a une mise à jour, mais l'utilitaire ne fait rien → Ouvrez le dossier du jeu et lancez l'Updater manuellement.</li>
+    <li>Utilisation d'une manette PlayStation → Un logiciel d'émulation est nécessaire pour émuler la manette en tant que manette Xbox (ex: DS4Windows).</li>
+    <li>Passer le jeu en mode plein écran → Appuyez sur ALT + ENTRÉE.</li>
+    <li>Temps d'arrêt (Timeout) carte graphique AMD → Malheureusement, les pilotes AMD à partir de mars 2025 posent problème. Un retour au pilote de février peut aider.</li>
+    <li>Pas de son en jeu → Vérifiez votre périphérique audio par défaut dans Windows. Les casques et enceintes Bluetooth ne sont pas supportés.</li>
+    <li>Je vois les joueurs sur la carte, mais pas en jeu → Cela peut arriver si le serveur ne parvient pas à établir la connexion (pas de joueurs hébergeables).</li>
+    <li>Mon jeu moddé plante → Nous recommandons d'utiliser un jeu original. Pour les jeux moddés par l'utilisateur, notre aide est très limitée.</li>
+    <li>Où trouver les logs du launcher → Ils se trouvent dans le dossier Project Paradise 2 sous « Documents ».</li>
+    <li>Où trouver la sauvegarde → Sous « Documents » dans le dossier Eden Games.</li>
+    <li><strong>Erreur lors de l'activation du jeu :</strong> Outil d'activation : <a href="https://github.com/Blaukovitch/80_PA/releases">Télécharger ici</a></li>
+    <li><strong>Écrans noirs, crashs :</strong> Cartes Nvidia → Allez dans « Profile » et éditez le profil souhaité. Vous y trouverez le « Mod Browser » avec deux correctifs GPU (DxVoodoo recommandé, Vulkan-Fix pour les cartes TI). Installez un fix et vérifiez si la situation s'améliore.</li>
+    <li><strong>« Échec de la connexion au serveur » :</strong> Mettez le jeu à jour, vérifiez les ports, et réinitialisez la connexion via le launcher. Cliquez sur « Profile », « Edit » et « Patch Connection ».</li>
+    <li><strong>Autres mods multijoueurs :</strong> Installation propre recommandée, ne pas mettre à jour un exécutable issu d'un Repack.</li>
+</ul>
+</section>
+</div>
+<div class="lang" id="lang-pl" lang="pl" hidden>
+<header>
+    <h1>Project Paradise 2 – Instrukcja instalacji</h1>
+    <p>Szybki start i pomoc</p>
+</header>
+
+<nav>
+    <button onclick="document.getElementById('pl-general').scrollIntoView()">Ogólne</button>
+    <button onclick="document.getElementById('pl-setup').scrollIntoView()">Konfiguracja</button>
+    <button onclick="document.getElementById('pl-optional').scrollIntoView()">Opcjonalne</button>
+    <button onclick="document.getElementById('pl-troubleshooting').scrollIntoView()">Pomoc</button>
+</nav>
+
+<section id="pl-general">
+<h2>Ogólne</h2>
+
+<p>Przed rozpoczęciem instalacji prosimy o zapoznanie się z poniższymi wskazówkami:</p>
+
+<ul>
+    <li>Obsługiwane wersje Windows: Windows 7, 8, 10, 11</li>
+    <li>Pamięć RAM: co najmniej 4 GB</li>
+    <li>Wolne miejsce na dysku: co najmniej 18 GB</li>
+    <li>Zalecane karty graficzne: NVIDIA GeForce 8800 GTX / ATI Radeon HD 3870 lub szybsza (min. 512 MB VRAM)</li>
+    <li>Procesor: Intel Core 2 Duo 2,2 GHz lub AMD Athlon X2 4400+</li>
+    <li>Microsoft Visual C++ Runtime 2005/2008 (32-bit)</li>
+</ul>
+
+<p>
+    Gra powinna być czysto zainstalowana. Prosimy nie używać wersji typu "Repack", 
+    zmanipulowanych lub w inny sposób zmodyfikowanych.
+</p>
+
+<p>
+    Project Paradise 2 domyślnie nie zmienia plików gry. 
+    Zmiany zachodzą tylko wtedy, gdy zostaną jawnie wywołane przez użytkownika 
+    (np. poprzez ustawienia profilu lub aktualizacje).
+</p>
+
+<p>
+    Project Paradise 2 <strong>nie udostępnia kopii gier</strong>, <strong>nie oferuje pobierania gier</strong> 
+    ani <strong>treści chronionych prawem autorskim</strong>. 
+    Do gry wymagana jest własna, legalna wersja danego tytułu.
+</p>
+
+<p>
+    Launcher <strong>nie rozprzestrzenia wirusów, złośliwego oprogramowania ani spyware</strong>. 
+    Pełny kod launchera jest publicznie dostępny na GitHubie i może być w każdej chwili sprawdzony.
+</p>
+
+<p>
+    Korzystanie z launchera odbywa się na własną odpowiedzialność. 
+    Nie ponosimy <strong>żadnej odpowiedzialności</strong> za utratę danych, 
+    uszkodzenia gry, problemy z systemem lub inne szkody wynikające z używania launchera.
+</p>
+
+<p>
+    Korzystając z Project Paradise 2, akceptujesz powyższe warunki.
+</p>
+</section>
+
+<section id="pl-setup">
+<h2>Konfiguracja Launchera</h2>
+<ul>
+    <li>Pierwsze uruchomienie launchera</li>
+        <img data-img="1"  style="max-width: 80%;" alt="launcher">
+
+<p>Po lewej stronie znajduje się menu nawigacyjne. Na dole po prawej, obok gier, zobaczysz swoje utworzone profile gier.</p>
+<p>Jeśli grałeś już wcześniej w tę grę, zostaniesz zapytany, czy profil ma zostać utworzony automatycznie.</p>
+<p>Wybierz „Tak” (Ja), aby launcher spróbował zrobić to za Ciebie. Wybierz „Nie” (Nein), jeśli chcesz utworzyć profil samodzielnie. W tym celu kliknij „Profile”.</p>
+
+        <img data-img="2"  style="max-width: 80%;" alt="launcher">
+
+
+<p>Kliknij „Create New Profile”, wprowadź nazwę profilu i kliknij „Select Game”. Następnie wybierz plik EXE gry. Launcher obsługuje zarówno TDU1, jak i TDU2. Po wybraniu gry pojawią się dodatkowe opcje.</p>
+
+        <img data-img="3"  style="max-width: 80%;" alt="launcher">
+ 
+<p>Ustawienia:</p>
+<ol>
+    <li>Magic RAM → <code>Pozwala grze dynamicznie wykorzystywać więcej pamięci RAM.</code></li>
+    <li>Magic Cores → <code>Próbuje przypisać grze więcej rdzeni procesora.</code></li>
+    <li>Magic Prio → <code>Ustawia priorytet procesu gry na wyższy niż normalny.</code></li>
+    <li>Vehicle Dirt → <code>Włącza lub wyłącza brudzenie się pojazdów.</code></li>
+    <li>Vehicle Damage → <code>Włącza lub wyłącza uszkodzenia pojazdów.</code></li>
+    <li>Online Mode → <code>Uruchamia grę w trybie online lub offline.</code></li>
+    <li>Start Args → <code>Parametry startowe przekazywane do gry (np. w TDU1: -w dla trybu w oknie).</code></li>
+</ol>
+
+<p>Uwaga: Przełączniki typu "Toggle" są ustawione na <strong>WYŁ</strong> po lewej stronie i <strong>WŁ</strong> po prawej.</p>
+
+<p>
+    Zapisz profil. W zależności od wersji gry możesz otrzymać informację, czy wymagana jest aktualizacja.
+</p>
+
+<p>
+    Jeśli otrzymasz komunikat „Is that okay?”, kliknij ponownie „Profile”, a następnie „Edit”, aby edytować bieżący profil.
+</p>
+
+<p>
+    Teraz dostępne są nowe przyciski. 
+    Najpierw kliknij „Spiel-Update” (Aktualizacja gry) i pozwól jej przejść do końca. To zaktualizuje Twoją grę.
+</p>
+
+<p>
+    <strong>*WAŻNE*</strong> Aby grać online, potrzebujesz najnowszej wersji (oznaczonej w profilu na zielono). Czerwone profile nie obsługują trybu online!
+</p>
+
+<p>
+    Gdy wszystko gotowe, kliknij „Start”, wybierz utworzony profil i kliknij „Spielen” (Graj).
+</p>
+
+<p><strong>Połączenie / Dostępność lobby</strong></p>
+
+        <img data-img="4"  style="max-width: 80%;" alt="launcher">
+
+<p>Kliknij „Informationen”.</p>
+<p>Tutaj znajdziesz informacje o sprzęcie oraz połączeniu sieciowym. Ważnym punktem jest zakładka Sieć (Network):</p>
+
+<ol>
+    <li>
+        State → 
+        <code>
+            Wynik testu sieci (Open, Moderate, Blocked). 
+            Niestety ten test nie zawsze jest w 100% wiarygodny.
+        </code>
+    </li>
+    <li>
+        Server → 
+        <code>
+            Launcher nawiązuje połączenie z serwerem. Pokazuje, czy serwer jest osiągalny.
+        </code>
+    </li>
+    <li>
+        Player → 
+        <code>
+            Jeśli połączenie się powiedzie, serwer spróbuje "pingować" launcher małym pakietem. 
+            Jeśli zostanie odebrany, połączenie jest otwarte.
+        </code>
+    </li>
+</ol>
+
+<p>
+    Aby móc hostować lobby, zazwyczaj wymagany jest status „Open” lub „Player osiągalny”. 
+    Może to jednak działać bez tego, jeśli byłeś już wcześniej w lobby z tą osobą.
+</p>
+
+<p>
+    Launcher obsługuje UPnP/PnP. Oznacza to, że próbuje automatycznie skonfigurować przekierowanie portów. 
+    W tym celu opcja musi być aktywowana (znajdziesz ją w ustawieniach).
+</p>
+
+    </ul>
+</section>
+
+<section id="pl-optional">
+<h2>Opcjonalne</h2>
+<p>Staraliśmy się, aby obsługa była jak najprostsza dla użytkownika.</p>
+<p>Dlatego przygotowaliśmy zakładkę „Services” (Usługi).</p>
+<p>Znajdziesz tu opcjonalne ustawienia ułatwiające zarządzanie zapisami gier (Savegames).</p>
+<p>Dostępne funkcje to m.in. chmura (Cloud) oraz lokalna kopia zapasowa (Backup).</p>
+
+    <img data-img="5"  style="max-width: 80%;" alt="launcher">
+
+<p>Funkcja lokalnej kopii zapasowej zapisów:</p>
+<p>Launcher może automatycznie tworzyć punkty przywracania.</p>
+<p>Istnieją dwie opcje: przed i po uruchomieniu gry. Oznacza to, że kopia jest tworzona przed startem lub przy zamykaniu gry.</p>
+<p>„Speicherpunkte” to maksymalna liczba kopii zapasowych. Po jej osiągnięciu najstarsza kopia jest nadpisywana (zalecamy ustawienie 4).</p>
+<p>Jeśli w grze otrzymasz komunikat o uszkodzonym zapisie, nie kontynuuj gry. Przejdź do Services i otwórz folder kopii zapasowych (Backup-Ordner).</p>
+<p>Otwórz starszą kopię i nadpisz istniejący plik zapisu. Jeśli jest on sprawny, gra zostanie wznowiona od ostatniego punktu zapisu.</p>
+<h2>Zapisy w chmurze (Cloud Savegame)</h2>
+<p>Udostępniamy darmowe miejsce na serwerze do przesyłania zapisów. Wymagany jest do tego profil online.</p>
+<p>Musisz zalogować się swoimi danymi. Uwaga: Launcher nie przesyła zapisów automatycznie, ponieważ nie możemy sprawdzić, czy nie są one uszkodzone.</p>
+<p>Dlatego przesyłanie (Upload) należy wykonywać ręcznie co jakiś czas.</p>
+
+</section>
+
+<section id="pl-troubleshooting">
+<h2>Pomoc / Rozwiązywanie problemów</h2>
+<ul>
+    <li>Launcher wymaga aktualizacji, ale updater nic nie robi → Otwórz folder z grą i uruchom ręcznie plik Updater.exe.</li>
+    <li>Używanie kontrolera PlayStation → Wymagany jest program emulujący, który przedstawi kontroler jako pad od Xboxa (np. DS4Windows).</li>
+    <li>Przełączenie gry w tryb pełnoekranowy → Naciśnij ALT + ENTER.</li>
+    <li>Timeout kart graficznych AMD → Niestety sterowniki AMD od marca 2025 mają problemy. Pomaga powrót do sterownika z lutego.</li>
+    <li>Brak dźwięku w grze → Sprawdź domyślne urządzenie audio w systemie Windows. Słuchawki i głośniki Bluetooth nie są obsługiwane.</li>
+    <li>Widzę graczy na mapie, ale nie w samej grze → Może się tak dziać, gdy serwer nie może nawiązać połączenia (brak graczy, u których można hostować).</li>
+    <li>Zmodowana gra wywala do pulpitu → Zalecamy korzystanie z oryginalnej, czystej gry. Przy własnych modyfikacjach nasza pomoc jest ograniczona.</li>
+    <li>Gdzie znajdę logi launchera → Znajdują się w folderze Project Paradise 2 w „Moich dokumentach”.</li>
+    <li>Gdzie znajdę savegame → W folderze „Moje dokumenty” w podfolderze Eden Games.</li>
+    <li><strong>Błąd aktywacji gry:</strong> Narzędzie aktywacyjne: <a href="https://github.com/Blaukovitch/80_PA/releases">Pobierz tutaj</a></li>
+    <li><strong>Czarne ekrany, crashe:</strong> Karty Nvidia → Przejdź do „Profile” i edytuj wybrany profil. Tam znajdziesz „Mod Browser” z poprawkami GPU/Blackscreen (zalecany DxVoodoo, lub Vulkan-Fix dla kart TI). Zainstaluj poprawkę i sprawdź czy pomogło.</li>
+    <li><strong>„Połączenie z serwerem nieudane”:</strong> Zaktualizuj grę, sprawdź porty, ustaw połączenie przez launcher: „Profile” -> „Edit” -> „Patch Connection”.</li>
+    <li><strong>Inne mody multiplayer:</strong> Zalecana czysta instalacja, nie aktualizuj plików EXE pochodzących z repacków.</li>
+</ul>
+</section>
+</div>
+<div class="lang" id="lang-pt-BR" lang="pt-BR" hidden>
+<header>
+    <h1>Project Paradise 2 – Guia de Instalação</h1>
+    <p>Início rápido e ajuda</p>
+</header>
+
+<nav>
+    <button onclick="document.getElementById('pt-BR-general').scrollIntoView()">Geral</button>
+    <button onclick="document.getElementById('pt-BR-setup').scrollIntoView()">Configuração</button>
+    <button onclick="document.getElementById('pt-BR-optional').scrollIntoView()">Opcional</button>
+    <button onclick="document.getElementById('pt-BR-troubleshooting').scrollIntoView()">Ajuda/Suporte</button>
+</nav>
+
+<section id="pt-BR-general">
+<h2>Geral</h2>
+
+<p>Antes de iniciar a instalação, observe as seguintes instruções:</p>
+
+<ul>
+    <li>Versões do Windows suportadas: Windows 7, 8, 10, 11</li>
+    <li>Memória RAM: pelo menos 4 GB</li>
+    <li>Espaço livre em disco: pelo menos 18 GB</li>
+    <li>Placas de vídeo recomendadas: NVIDIA GeForce 8800 GTX / ATI Radeon HD 3870 ou superior (mínimo de 512 MB VRAM)</li>
+    <li>Processador: Intel Core 2 Duo 2,2 GHz ou AMD Athlon X2 4400+</li>
+    <li>Microsoft Visual C++ Runtime 2005/2008 (32-Bit)</li>
+</ul>
+
+<p>
+    O jogo deve estar instalado de forma limpa. Por favor, não use versões de jogo repacked,
+    manipuladas ou alteradas de qualquer outra forma.
+</p>
+
+<p>
+    O Project Paradise 2 não altera os arquivos do seu jogo por padrão.
+    As alterações ocorrem apenas quando solicitadas explicitamente pelo usuário
+    (por exemplo, através de configurações de perfil ou atualizações).
+</p>
+
+<p>
+    O Project Paradise 2 <strong>não fornece cópias de jogos</strong>, <strong>downloads de jogos</strong>
+    ou <strong>qualquer conteúdo protegido por direitos autorais</strong>.
+    Para jogar, é necessária uma versão legal e própria do respectivo jogo.
+</p>
+
+<p>
+    O Launcher <strong>não distribui vírus, malware ou spyware</strong>.
+    O código completo do launcher é público no GitHub e pode ser
+    verificado a qualquer momento.
+</p>
+
+<p>
+    O uso do launcher é de sua inteira responsabilidade.
+    Não assumimos <strong>nenhuma responsabilidade</strong> por perda de dados,
+    danos ao jogo, problemas no sistema ou outros danos
+    decorrentes do uso do launcher ou de funções associadas.
+</p>
+
+<p>
+    Ao usar o Project Paradise 2, você concorda com estes termos.
+</p>
+</section>
+
+<section id="pt-BR-setup">
+<h2>Configuração do Launcher</h2>
+<ul>
+    <li>Primeira inicialização do Launcher</li>
+        <img data-img="1"  style="max-width: 80%;" alt="launcher">
+
+<p>No lado esquerdo, você encontrará o menu de navegação. No canto inferior direito, ao lado dos jogos, você verá os perfis de jogo criados.</p>
+<p>Se você já jogou o jogo anteriormente, será perguntado se deseja que um perfil seja criado automaticamente.</p>
+<p>Se selecionar "Sim" (Ja), o launcher tentará fazer isso por você. Se "Não" (Nein), você mesmo deverá criar o perfil. Para isso, clique em "Profile".</p>
+
+         <img data-img="2"  style="max-width: 80%;" alt="launcher">
+
+
+<p>Clique em "Create New Profile", digite um nome para o perfil e clique em "Select Game". Em seguida, selecione o executável (.exe) do jogo. O launcher suporta TDU1 e TDU2. Assim que um jogo for selecionado, mais opções estarão disponíveis.</p>
+
+        <img data-img="3"  style="max-width: 80%;" alt="launcher">
+ 
+<p>As configurações:</p>
+<ol>
+    <li>Magic RAM → <code>Permite que o jogo use mais RAM dinamicamente.</code></li>
+    <li>Magic Cores → <code>Tenta atribuir mais núcleos de CPU ao jogo.</code></li>
+    <li>Magic Prio → <code>Define a prioridade do processo do jogo como superior ao normal.</code></li>
+    <li>Vehicle Dirt → <code>Ativa ou desativa o acúmulo de sujeira nos veículos.</code></li>
+    <li>Vehicle Damage → <code>Ativa ou desativa danos nos veículos.</code></li>
+    <li>Online Mode → <code>Inicia o jogo no modo online ou offline.</code></li>
+    <li>Start Args → <code>Parâmetros de inicialização passados ao jogo (ex: no TDU1: -w para modo janela).</code></li>
+</ol>
+
+<p>Observação: Os interruptores (Toggle) funcionam como <strong>DESLIGADO</strong> à esquerda e <strong>LIGADO</strong> à direita.</p>
+
+<p>
+    Salve o perfil. Dependendo da versão do jogo, você será informado se uma atualização é necessária.
+</p>
+
+<p>
+    Se receber a mensagem "Is that okay?", clique novamente em "Profile" e depois em "Edit" para editar a instância do perfil atual.
+</p>
+
+<p>
+    Agora, novos botões estão disponíveis.
+    Primeiro, clique em "Spiel-Update" (Atualizar Jogo) e deixe-o rodar completamente. Isso atualizará seu jogo.
+</p>
+
+<p>
+    <strong>*IMPORTANTE*</strong> Para jogar online, você precisa da versão mais recente (marcada em verde no perfil). Perfis de jogo vermelhos não são compatíveis com o modo online!
+</p>
+
+<p>
+    Assim que tudo estiver pronto, clique em "Start", selecione o perfil criado e clique em "Spielen" (Jogar).
+</p>
+
+<p><strong>Conexão / Conectividade do Lobby</strong></p>
+
+
+        <img data-img="4"  style="max-width: 80%;" alt="launcher">
+
+<p>Clique em "Informationen".</p>
+<p>Aqui você encontrará informações sobre seu hardware e conexão de rede. Um ponto importante é a aba de rede (Network):</p>
+
+<ol>
+    <li>
+        State →
+        <code>
+            Resultado do teste de rede (Aberto, Moderado, Bloqueado).
+            Infelizmente, este teste nem sempre é confiável.
+        </code>
+    </li>
+    <li>
+        Server →
+        <code>
+            O launcher estabelece uma conexão com o servidor.
+            Indica se o servidor está acessível.
+        </code>
+    </li>
+    <li>
+        Player →
+        <code>
+            Se a conexão for bem-sucedida, o servidor tentará dar um "ping" no launcher
+            com um pequeno pacote. Se for recebido, a conexão está aberta.
+        </code>
+    </li>
+</ol>
+
+<p>
+    Para poder hospedar lobbies, geralmente é necessário um status "Aberto" ou "Player acessível".
+    No entanto, pode funcionar sem isso se você já esteve em um lobby com essa pessoa antes.
+</p>
+
+<p>
+    O launcher suporta UPnP/PnP. Isso significa que ele tenta configurar automaticamente o redirecionamento de portas para você.
+    Para isso, a opção deve estar ativada (encontrada nas configurações).
+</p>
+
+    </ul>
+</section>
+
+<section id="pt-BR-optional">
+<h2>Opcional</h2>
+<p>Tentamos tornar tudo o mais simples possível para o usuário.</p>
+<p>Para isso, existe a aba "Services" (Serviços).</p>
+<p>Aqui você encontrará configurações opcionais para facilitar o manuseio de Savegames.</p>
+<p>As opções incluem a função de nuvem (Cloud) e a função de backup local.</p>
+
+
+     <img data-img="5"  style="max-width: 80%;" alt="launcher">
+
+<p>Função de backup de savegame local:</p>
+<p>Pontos de salvamento podem ser criados automaticamente pelo launcher.</p>
+<p>Existem duas opções: antes e depois do início do jogo. Isso significa que um ponto de backup é criado antes do início do jogo ou ao fechá-lo.</p>
+<p>"Speicherpunkte" é o número máximo de backups que o launcher pode criar. Quando esse número é atingido, o backup mais antigo é sempre substituído (recomendado: 4).</p>
+<p>Se você receber uma mensagem no jogo sobre um savegame corrompido, não continue. Vá em Services e abra a pasta de backup (Backup-Ordner).</p>
+<p>Abra um backup antigo e substitua o seu savegame atual. Se estiver intacto, o jogo continuará do último ponto de salvamento.</p>
+<h2>Savegame na Nuvem (Cloud)</h2>
+<p>Disponibilizamos espaço de armazenamento gratuito para os usuários fazerem o upload de seus savegames. Um perfil online é necessário para isso.</p>
+<p>Você deve fazer login com seus dados. Atenção: O launcher não faz upload automático de savegames, pois não podemos verificar se eles estão corrompidos.</p>
+<p>Portanto, o upload deve ser feito manualmente de tempos em tempos.</p>
+
+</section>
+
+<section id="pt-BR-troubleshooting">
+<h2>Ajuda / Solução de Problemas</h2>
+<ul>
+    <li>O launcher tem uma atualização, mas o atualizador não faz nada → Abra a pasta do jogo e inicie o Updater manualmente.</li>
+    <li>Uso de um controle de PlayStation → É necessário um software de emulação que emule o controle como um controle de Xbox (ex: DS4Windows).</li>
+    <li>Alternar o jogo para o modo tela cheia → Pressione ALT + ENTER.</li>
+    <li>Timeout da placa de vídeo AMD → Infelizmente, os drivers AMD a partir de março de 2025 apresentam problemas. Fazer um downgrade para o driver de fevereiro (se disponível) pode ajudar.</li>
+    <li>Sem som no jogo → Verifique o dispositivo de áudio padrão do Windows. Fones de ouvido e alto-falantes Bluetooth não são suportados pelo jogo.</li>
+    <li>Vejo jogadores no mapa, mas não no jogo → Isso pode acontecer se o servidor não conseguir estabelecer uma conexão (sem jogadores hospedáveis).</li>
+    <li>Meu jogo modificado trava → Recomendamos o uso de um jogo original. Em jogos modificados pelo próprio usuário, nosso suporte é limitado.</li>
+    <li>Onde encontro os logs do launcher → Eles estão na pasta Project Paradise 2 em "Meus Documentos".</li>
+    <li>Onde encontro o savegame → Em "Meus Documentos", na pasta Eden Games.</li>
+    <li><strong>Erro na ativação do jogo:</strong> Ferramenta de ativação: <a href="https://github.com/Blaukovitch/80_PA/releases">Baixar aqui</a></li>
+    <li><strong>Telas pretas, travamentos:</strong> Placas Nvidia → Vá em "Profile" e edite o perfil desejado. Lá você encontrará o "Mod Browser" com dois fixes de GPU/Tela preta (DxVoodoo recomendado, Vulkan-fix para placas TI). Instale um fix e veja se a situação melhora.</li>
+    <li><strong>"Conexão com o servidor falhou":</strong> Atualize o jogo, verifique as portas e aplique o patch de conexão via launcher. Para isso, clique em "Profile", "Edit" e "Patch Connection".</li>
+    <li><strong>Outros mods multiplayer:</strong> Instalação limpa recomendada, não atualize EXEs de repacks.</li>
+</ul>
+</section>
+</div>
+<div class="lang" id="lang-ru" lang="ru" hidden>
+<header>
+    <h1>Project Paradise 2 – Руководство по установке</h1>
+    <p>Быстрый старт и помощь</p>
+</header>
+
+<nav>
+    <button onclick="document.getElementById('ru-general').scrollIntoView()">Общее</button>
+    <button onclick="document.getElementById('ru-setup').scrollIntoView()">Настройка</button>
+    <button onclick="document.getElementById('ru-optional').scrollIntoView()">Дополнительно</button>
+    <button onclick="document.getElementById('ru-troubleshooting').scrollIntoView()">Помощь</button>
+</nav>
+
+<section id="ru-general">
+<h2>Общая информация</h2>
+
+<p>Перед началом установки, пожалуйста, обратите внимание на следующие требования:</p>
+
+<ul>
+    <li>Поддерживаемые версии Windows: Windows 7, 8, 10, 11</li>
+    <li>Оперативная память: минимум 4 ГБ RAM</li>
+    <li>Свободное место на диске: минимум 18 ГБ</li>
+    <li>Рекомендуемые видеокарты: NVIDIA GeForce 8800 GTX / ATI Radeon HD 3870 или быстрее (минимум 512 МБ видеопамяти)</li>
+    <li>Процессор: Intel Core 2 Duo 2,2 ГГц или AMD Athlon X2 4400+</li>
+    <li>Microsoft Visual C++ Runtime 2005/2008 (32-бит)</li>
+</ul>
+
+<p>
+    Игра должна быть «чистой». Пожалуйста, не используйте репаки, 
+    модифицированные или иным образом измененные версии игры.
+</p>
+
+<p>
+    Project Paradise 2 по умолчанию не изменяет файлы вашей игры. 
+    Изменения происходят только при явном действии пользователя 
+    (например, через настройки профиля или обновления).
+</p>
+
+<p>
+    Project Paradise 2 <strong>не предоставляет копии игры</strong>, <strong>ссылки на скачивание игры</strong> 
+    или любой другой <strong>контент, защищенный авторским правом</strong>. 
+    Для игры вам необходима собственная легальная копия соответствующей игры.
+</p>
+
+<p>
+    Лаунчер <strong>не содержит вирусов, вредоносного или шпионского ПО</strong>. 
+    Полный исходный код лаунчера открыт на GitHub и может быть проверен в любое время.
+</p>
+
+<p>
+    Вы используете лаунчер на свой страх и риск. 
+    Мы <strong>не несем ответственности</strong> за потерю данных, повреждение игры, 
+    проблемы с системой или любой другой ущерб, возникший в результате использования лаунчера.
+</p>
+
+<p>
+    Используя Project Paradise 2, вы соглашаетесь с этими условиями.
+</p>
+</section>
+
+<section id="ru-setup">
+<h2>Настройка лаунчера</h2>
+<ul>
+    <li>Первый запуск лаунчера</li>
+        <img data-img="1"  style="max-width: 80%;" alt="launcher">
+
+<p>В левой части находится меню навигации. Справа внизу рядом с играми вы увидите созданные игровые профили.</p>
+<p>Если вы уже запускали игру ранее, лаунчер спросит, нужно ли создать профиль автоматически.</p>
+<p>Если вы выберете «Да» (Ja), лаунчер попытается сделать это сам. Если «Нет» (Nein), вам нужно будет создать профиль вручную. Для этого нажмите на «Profile».</p>
+
+        <img data-img="2"  style="max-width: 80%;" alt="launcher">
+
+ 
+<p>Нажмите «Create New Profile», введите имя профиля и нажмите «Select Game». После этого выберите исполняемый файл игры (.exe). Лаунчер поддерживает как TDU1, так и TDU2. После выбора игры станут доступны дополнительные опции.</p>
+
+        <img data-img="3"  style="max-width: 80%;" alt="launcher">
+ 
+<p>Настройки:</p>
+<ol>
+    <li>Magic RAM → <code>Позволяет игре динамически использовать больше оперативной памяти.</code></li>
+    <li>Magic Cores → <code>Попытка выделить игре больше ядер процессора.</code></li>
+    <li>Magic Prio → <code>Устанавливает приоритет процесса игры выше стандартного.</code></li>
+    <li>Vehicle Dirt → <code>Включить или выключить загрязнение машин.</code></li>
+    <li>Vehicle Damage → <code>Включить или выключить повреждения машин.</code></li>
+    <li>Online Mode → <code>Запуск игры в онлайн или офлайн режиме.</code></li>
+    <li>Start Args → <code>Параметры запуска (например, для TDU1: -w для оконного режима).</code></li>
+</ol>
+
+<p>Примечание: Переключатели (Toggle) находятся слева в положении <strong>ВЫКЛ</strong> и справа в положении <strong>ВКЛ</strong>.</p>
+
+<p>
+    Сохраните профиль. В зависимости от версии игры вам может быть сообщено, что требуется обновление.
+</p>
+
+<p>
+    Если появится сообщение «Is that okay?», снова зайдите в «Profile» и нажмите «Edit», чтобы отредактировать текущий профиль.
+</p>
+
+<p>
+    Теперь станут доступны новые кнопки. 
+    Сначала нажмите «Spiel-Update» (Обновление игры) и дождитесь завершения процесса. Это обновит вашу игру.
+</p>
+
+<p>
+    <strong>*ВАЖНО*</strong> Для игры в онлайн-режиме вам необходима последняя версия (в профиле отмечена зеленым). Красные профили не поддерживают онлайн!
+</p>
+
+<p>
+    Когда всё будет готово, нажмите «Start», выберите созданный профиль и нажмите «Spielen» (Играть).
+</p>
+
+<p><strong>Соединение / Доступность лобби</strong></p>
+
+        <img data-img="4"  style="max-width: 80%;" alt="launcher">
+
+<p>Нажмите «Informationen».</p>
+<p>Здесь вы найдете информацию о вашем оборудовании и сетевом соединении. Важный пункт — вкладка Сеть (Network):</p>
+
+<ol>
+    <li>
+        State → 
+        <code>
+            Результат сетевого теста (Open, Moderate, Blocked). 
+            К сожалению, этот тест не всегда точен на 100%.
+        </code>
+    </li>
+    <li>
+        Server → 
+        <code>
+            Лаунчер устанавливает связь с сервером. Показывает, доступен ли сервер.
+        </code>
+    </li>
+    <li>
+        Player → 
+        <code>
+            Если соединение успешно, сервер пытается отправить лаунчеру короткий пакет (пинг). 
+            Если он получен, значит соединение открыто.
+        </code>
+    </li>
+</ol>
+
+<p>
+    Для того чтобы быть хостом лобби, обычно требуется статус «Open» или доступность «Player». 
+    Однако это может работать и без этого, если вы уже были в лобби с этим человеком ранее.
+</p>
+
+<p>
+    Лаунчер поддерживает UPnP/PnP. Это означает, что он автоматически пытается настроить проброс портов. 
+    Для этого опция должна быть включена (находится в настройках лаунчера).
+</p>
+
+    </ul>
+</section>
+
+<section id="ru-optional">
+<h2>Дополнительно</h2>
+<p>Мы постарались сделать использование максимально простым.</p>
+<p>Для этого существует вкладка «Services» (Сервисы).</p>
+<p>Здесь вы найдете настройки, облегчающие работу с сохранениями (Savegames).</p>
+<p>К ним относятся облачная синхронизация и функция локального резервного копирования.</p>
+
+    <img data-img="5"  style="max-width: 80%;" alt="launcher">
+
+<p>Функция локального бэкапа сохранений:</p>
+<p>Лаунчер может автоматически создавать точки восстановления.</p>
+<p>Есть два варианта: перед запуском и после выхода из игры. Это значит, что бэкап будет создан либо в начале сессии, либо в конце.</p>
+<p>«Speicherpunkte» — это максимальное количество бэкапов. При достижении этого лимита самое старое сохранение будет перезаписано (рекомендуется значение 4).</p>
+<p>Если в игре появилось сообщение о поврежденном сохранении, не продолжайте игру. Перейдите в Services и откройте папку бэкапа (Backup-Ordner).</p>
+<p>Возьмите более старый бэкап и замените им текущий файл сохранения. Если он цел, игра продолжится с того момента.</p>
+<h2>Облачные сохранения (Cloud-Savegame)</h2>
+<p>Мы предоставляем бесплатное место для загрузки ваших сохранений. Для этого требуется онлайн-профиль.</p>
+<p>Вам нужно войти под своими данными. Внимание: Лаунчер не загружает сохранения автоматически, так как мы не можем проверить, не повреждены ли они.</p>
+<p>Поэтому загрузку (Upload) нужно периодически выполнять вручную.</p>
+
+</section>
+
+<section id="ru-troubleshooting">
+<h2>Помощь / Решение проблем</h2>
+<ul>
+    <li>Лаунчер требует обновления, но апдейтер не запускается → Откройте папку с игрой и запустите Updater.exe вручную.</li>
+    <li>Использование контроллера PlayStation → Требуется стороннее ПО для эмуляции контроллера Xbox (например, DS4Windows).</li>
+    <li>Переход в полноэкранный режим → Нажмите ALT + ENTER.</li>
+    <li>Тайм-аут видеокарт AMD → У драйверов AMD, выпущенных после марта 2025 года, есть проблемы. Помогает откат на февральский драйвер.</li>
+    <li>Нет звука в игре → Проверьте устройство вывода звука по умолчанию в Windows. Bluetooth-наушники и колонки часто не поддерживаются игрой.</li>
+    <li>Вижу игроков на карте, но не в мире → Это случается, если сервер не может установить прямое соединение (нет доступных для хостинга игроков).</li>
+    <li>Модифицированная игра вылетает → Мы рекомендуем использовать чистую версию. Мы не можем помогать с проблемами сторонних модов.</li>
+    <li>Где найти логи лаунчера → В папке Project Paradise 2 в «Моих документах».</li>
+    <li>Где найти файлы сохранений → В папке Eden Games в «Моих документах».</li>
+    <li><strong>Ошибка активации игры:</strong> Инструмент для активации: <a href="https://github.com/Blaukovitch/80_PA/releases">Скачать здесь</a></li>
+    <li><strong>Черные экраны, вылеты:</strong> Карты Nvidia → Зайдите в «Profile» -> «Edit». Там в «Mod Browser» найдите фиксы GPU/Blackscreen (DxVoodoo рекомендуется, Vulkan-Fix для карт TI).</li>
+    <li><strong>«Соединение с сервером разорвано»:</strong> Обновите игру, проверьте порты, примените патч соединения в лаунчере: «Profile» -> «Edit» -> «Patch Connection».</li>
+    <li><strong>Другие мультиплеерные моды:</strong> Рекомендуется чистая установка, не пытайтесь обновлять EXE от репаков.</li>
+</ul>
+</section>
+</div>
+
+<script>
+// Screenshots are shared by all languages and stored once.
+const IMG = {1: "{{IMG1}}", 2: "{{IMG2}}", 3: "{{IMG3}}", 4: "{{IMG4}}", 5: "{{IMG5}}"};
+document.querySelectorAll("img[data-img]").forEach(img => { img.src = IMG[img.dataset.img]; });
+
+const TITLES = {"en": "PP2 Installation Guide", "de": "PP2 Installationshilfe", "es": "PP2 Guía de Instalación", "fr": "PP2 Guide d'installation", "pl": "PP2 Instrukcja Instalacji", "pt-BR": "Guia de Instalação PP2", "ru": "PP2 Руководство по установке"};
+const picker = document.getElementById("lang");
+function show(code) {
+    if (!TITLES[code]) code = "en";
+    document.querySelectorAll(".lang").forEach(d => { d.hidden = d.id !== "lang-" + code; });
+    document.documentElement.lang = code;
+    document.title = TITLES[code];
+    picker.value = code;
+}
+picker.addEventListener("change", () => {
+    show(picker.value);
+    history.replaceState(null, "", "#" + picker.value);
+    window.scrollTo(0, 0);
+});
+// English by default; "install.html#pl" opens another language directly.
+show(location.hash.slice(1) || "en");
+</script>
+</body>
+</html>
