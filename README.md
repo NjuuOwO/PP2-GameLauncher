@@ -85,11 +85,14 @@ modification time changed.
   `<name>.old.exe` and removed on the next start) and restarts. "Check for updates" in the
   settings checks on demand.
 * **Resizable window:** drag any edge or corner, maximise with the title-bar button or a
-  double-click; minimum size 960 x 620. Pages scroll when they do not fit, and below 1100 px
-  the sidebar collapses to icons (the name shows on hover).
+  double-click; minimum size 960 x 620. Pages scroll when they do not fit; the sidebar
+  categories scroll between the logo and the footer (avatar, version stay in place).
+* **Collapsible sidebar:** the « / » button folds the sidebar to icons with an animation
+  (names show on hover); the choice is remembered.
 * **Appearance** (settings, stored in `Documents/Project-Paradise 2/launcher_ui.json`):
-  theme System / Dark / Light (System follows the Windows app theme live) and text size
-  90 – 150 %.
+  theme System / Dark / Light (System follows the Windows app theme live), text size
+  90 – 150 % and accent colour (8 presets or any colour; it is lightened or darkened
+  automatically so it stays readable on the theme).
 * Sidebar categories have icons and a hover highlight; checkboxes are larger, filled with
   the accent colour and ticked when on.
 

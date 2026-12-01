@@ -1,11 +1,14 @@
-//! Colour palettes (dark / light) and the appearance preferences (theme, text size).
+//! Colour palettes (dark / light) and the appearance preferences (theme, text size, accent
+//! colour, collapsed sidebar).
 //! Preferences live in `Documents/Project-Paradise 2/launcher_ui.json` – not in `dbData.db`,
 //! which the C# launcher rewrites without unknown keys.
 
 use eframe::egui::Color32;
 use serde::{Deserialize, Serialize};
 use std::sync::atomic::{AtomicBool, Ordering};
+use std::sync::RwLock;
 
+#[derive(Clone, Copy)]
 pub struct Palette {
     pub bg: Color32,
     pub sidebar: Color32,
@@ -74,13 +77,87 @@ pub static LIGHT: Palette = Palette {
 
 static LIGHT_ACTIVE: AtomicBool = AtomicBool::new(false);
 
+/// Dark and light palettes with a user accent colour applied (None = built-in accent).
+static CUSTOM: RwLock<Option<(Palette, Palette)>> = RwLock::new(None);
+
 /// The active palette.
-pub fn p() -> &'static Palette {
-    if LIGHT_ACTIVE.load(Ordering::Relaxed) {
-        &LIGHT
-    } else {
-        &DARK
+pub fn p() -> Palette {
+    let light = LIGHT_ACTIVE.load(Ordering::Relaxed);
+    if let Some((d, l)) = *CUSTOM.read().unwrap_or_else(|e| e.into_inner()) {
+        return if light { l } else { d };
     }
+    if light {
+        LIGHT
+    } else {
+        DARK
+    }
+}
+
+// ---------------------------------------------------------------- accent colour
+
+/// Accent presets (name text id, colour as shown on the dark theme). The first one is the
+/// built-in accent and is stored as "no custom accent".
+pub const ACCENTS: [(usize, [u8; 3]); 8] = [
+    (267, [0x27, 0xF5, 0xE0]),
+    (268, [0x4D, 0xA3, 0xFF]),
+    (269, [0xA7, 0x8B, 0xFA]),
+    (270, [0xFF, 0x6F, 0xB5]),
+    (271, [0xFF, 0x5A, 0x5A]),
+    (272, [0xFF, 0x9F, 0x43]),
+    (273, [0xF5, 0xC5, 0x42]),
+    (274, [0x4A, 0xDE, 0x80]),
+];
+
+fn lin(c: u8) -> f32 {
+    let c = c as f32 / 255.0;
+    if c <= 0.04045 {
+        c / 12.92
+    } else {
+        ((c + 0.055) / 1.055).powf(2.4)
+    }
+}
+
+fn luminance(c: Color32) -> f32 {
+    0.2126 * lin(c.r()) + 0.7152 * lin(c.g()) + 0.0722 * lin(c.b())
+}
+
+/// WCAG contrast ratio.
+pub fn contrast(a: Color32, b: Color32) -> f32 {
+    let (x, y) = (luminance(a), luminance(b));
+    (x.max(y) + 0.05) / (x.min(y) + 0.05)
+}
+
+fn mix(a: Color32, b: Color32, t: f32) -> Color32 {
+    let m = |x: u8, y: u8| (x as f32 + (y as f32 - x as f32) * t).round() as u8;
+    rgb(m(a.r(), b.r()), m(a.g(), b.g()), m(a.b(), b.b()))
+}
+
+/// The accent adjusted so text in it stays readable on the theme's background: lightened on
+/// the dark theme, darkened on the light one (contrast ≥ 4.5 : 1).
+pub fn adjust_accent(base: [u8; 3], light: bool) -> Color32 {
+    let base = rgb(base[0], base[1], base[2]);
+    let (bg, toward) = if light { (LIGHT.bg, Color32::BLACK) } else { (DARK.bg, Color32::WHITE) };
+    let mut t = 0.0;
+    let mut c = base;
+    while contrast(c, bg) < 4.5 && t < 1.0 {
+        t += 0.04;
+        c = mix(base, toward, t);
+    }
+    c
+}
+
+fn with_accent(mut pal: Palette, base: [u8; 3], light: bool) -> Palette {
+    let a = adjust_accent(base, light);
+    pal.accent = a;
+    pal.on_accent = if contrast(a, Color32::BLACK) >= contrast(a, Color32::WHITE) { Color32::BLACK } else { Color32::WHITE };
+    pal.selection = if light { mix(a, Color32::WHITE, 0.68) } else { mix(a, DARK.bg, 0.45) };
+    pal
+}
+
+/// Use `accent` (None = the built-in accent) for both themes.
+pub fn set_accent(accent: Option<[u8; 3]>) {
+    let v = accent.map(|a| (with_accent(DARK, a, false), with_accent(LIGHT, a, true)));
+    *CUSTOM.write().unwrap_or_else(|e| e.into_inner()) = v;
 }
 
 pub fn is_light() -> bool {
@@ -105,11 +182,14 @@ pub const TEXT_SCALES: [f32; 5] = [0.9, 1.0, 1.1, 1.25, 1.5];
 pub struct UiPrefs {
     pub theme: u8,
     pub text_scale: f32,
+    /// Custom accent colour (RGB); None = built-in turquoise.
+    pub accent: Option<[u8; 3]>,
+    pub sidebar_collapsed: bool,
 }
 
 impl Default for UiPrefs {
     fn default() -> Self {
-        Self { theme: THEME_SYSTEM, text_scale: 1.0 }
+        Self { theme: THEME_SYSTEM, text_scale: 1.0, accent: None, sidebar_collapsed: false }
     }
 }
 
@@ -124,6 +204,9 @@ pub fn load() -> UiPrefs {
     }
     if p.theme > THEME_LIGHT {
         p.theme = THEME_SYSTEM;
+    }
+    if p.accent == Some(ACCENTS[0].1) {
+        p.accent = None;
     }
     p
 }

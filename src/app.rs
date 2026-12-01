@@ -132,6 +132,7 @@ impl App {
         state::set_ctx(ctx.clone());
         let prefs = crate::theme::load();
         crate::theme::set_light(crate::theme::resolve_light(prefs.theme));
+        crate::theme::set_accent(prefs.accent);
         style(ctx);
         ctx.set_zoom_factor(prefs.text_scale);
         let logo_img = state::decode_image(LOGO_PNG, 256).unwrap_or_else(|| egui::ColorImage::new([1, 1], Color32::TRANSPARENT));
@@ -499,16 +500,32 @@ impl App {
     }
 
     fn sidebar(&mut self, ctx: &egui::Context) {
-        // Narrow window (or a large text size) → icon-only sidebar with tooltips.
-        let collapsed = ctx.screen_rect().width() < 1100.0;
-        let width = if collapsed { 76.0 } else { 232.0 };
+        // k: 1 = expanded, 0 = collapsed to icons; animated when the user toggles it.
+        let k = ctx.animate_bool_with_time(egui::Id::new("sidebar_expanded"), !self.prefs.sidebar_collapsed, 0.22);
+        let compact = k < 0.5;
+        let width = 76.0 + (232.0 - 76.0) * k;
         egui::SidePanel::left("nav")
             .exact_width(width)
             .resizable(false)
-            .frame(egui::Frame::none().fill(pal().sidebar).inner_margin(Margin::symmetric(if collapsed { 8.0 } else { 16.0 }, 14.0)))
+            .frame(egui::Frame::none().fill(pal().sidebar).inner_margin(Margin::symmetric(8.0 + 8.0 * k, 10.0)))
             .show(ctx, |ui| {
-                let logo_side = if collapsed { 54.0 } else { 160.0 };
-                let (r, drag) = ui.allocate_exact_size(Vec2::new(ui.available_width(), logo_side + 10.0), Sense::click_and_drag());
+                // Collapse / expand toggle.
+                let (row, _) = ui.allocate_exact_size(Vec2::new(ui.available_width(), 30.0), Sense::hover());
+                let x = row.center().x + (row.right() - 15.0 - row.center().x) * k;
+                let btn = egui::Rect::from_center_size(egui::pos2(x, row.center().y), Vec2::splat(30.0));
+                let resp = ui.interact(btn, egui::Id::new("sidebar_toggle"), Sense::click()).on_hover_cursor(egui::CursorIcon::PointingHand);
+                if resp.hovered() {
+                    ui.painter().rect_filled(btn, 6.0, pal().hover);
+                }
+                let fg = if resp.hovered() { pal().accent } else { pal().muted };
+                ui.painter().text(btn.center(), egui::Align2::CENTER_CENTER, if self.prefs.sidebar_collapsed { "»" } else { "«" }, FontId::proportional(22.0), fg);
+                if resp.on_hover_text(t(if self.prefs.sidebar_collapsed { 264 } else { 263 })).clicked() {
+                    self.prefs.sidebar_collapsed = !self.prefs.sidebar_collapsed;
+                    crate::theme::save(&self.prefs);
+                }
+
+                let logo_side = 54.0 + (160.0 - 54.0) * k;
+                let (r, drag) = ui.allocate_exact_size(Vec2::new(ui.available_width(), logo_side + 6.0), Sense::click_and_drag());
                 if drag.drag_started() {
                     ctx.send_viewport_cmd(egui::ViewportCommand::StartDrag);
                 }
@@ -519,40 +536,57 @@ impl App {
                 }
                 egui::Image::from_texture(egui::load::SizedTexture::from_handle(&self.logo)).paint_at(ui, logo_rect);
                 ui.add_space(8.0);
-                let items: [(&str, usize, View); 6] = [
-                    ("🏠", 1, View::Home),
-                    ("⚙", 2, View::Settings),
-                    ("🎮", 3, View::Profiles),
-                    ("☁", 4, View::Service),
-                    ("ℹ", 5, View::Info),
-                    ("👥", 6, View::About),
-                ];
-                for (icon, text, v) in items {
-                    let selected = self.view == v
-                        || (v == View::Profiles && self.view == View::ProfileEdit)
-                        || (v == View::Profiles
-                            && matches!(self.view, View::ModBrowser | View::ModDetail(_) | View::InstalledMods | View::GameUpdate));
-                    if nav_item(ui, icon, &t(text), selected, collapsed, pal().accent).clicked() {
-                        self.go(v);
-                    }
-                }
-                if nav_item(ui, "🚪", &t(7), false, collapsed, pal().red).clicked() {
-                    crate::game::close_launcher();
-                }
 
-                ui.with_layout(egui::Layout::bottom_up(egui::Align::Min), |ui| {
+                // Footer (avatar, version) keeps a fixed place at the bottom; the categories
+                // between logo and footer scroll when the window is too low for them.
+                let (name, rev, working) = {
+                    let s = state::status();
+                    (s.discord_name.clone(), s.discord_avatar_rev, s.working)
+                };
+                let footer_h = 8.0
+                    + if compact { 18.0 } else { 40.0 }
+                    + if working { 30.0 } else { 0.0 }
+                    + if name.is_empty() { 0.0 } else { 70.0 };
+                let avail = ui.available_rect_before_wrap();
+                let split = (avail.bottom() - footer_h).max(avail.top());
+                let nav_rect = egui::Rect::from_min_max(avail.min, egui::pos2(avail.right(), split));
+                let foot_rect = egui::Rect::from_min_max(egui::pos2(avail.left(), split), avail.max);
+
+                ui.allocate_new_ui(egui::UiBuilder::new().max_rect(nav_rect), |ui| {
+                    egui::ScrollArea::vertical().id_salt("nav_scroll").auto_shrink([false, false]).show(ui, |ui| {
+                        let items: [(&str, usize, View); 6] = [
+                            ("🏠", 1, View::Home),
+                            ("⚙", 2, View::Settings),
+                            ("🎮", 3, View::Profiles),
+                            ("☁", 4, View::Service),
+                            ("ℹ", 5, View::Info),
+                            ("👥", 6, View::About),
+                        ];
+                        for (icon, text, v) in items {
+                            let selected = self.view == v
+                                || (v == View::Profiles && self.view == View::ProfileEdit)
+                                || (v == View::Profiles
+                                    && matches!(self.view, View::ModBrowser | View::ModDetail(_) | View::InstalledMods | View::GameUpdate));
+                            if nav_item(ui, icon, &t(text), selected, k, pal().accent).clicked() {
+                                self.go(v);
+                            }
+                        }
+                        if nav_item(ui, "🚪", &t(7), false, k, pal().red).clicked() {
+                            crate::game::close_launcher();
+                        }
+                    });
+                });
+
+                ui.allocate_new_ui(egui::UiBuilder::new().max_rect(foot_rect).layout(egui::Layout::bottom_up(egui::Align::Min)), |ui| {
+                    ui.set_clip_rect(foot_rect.intersect(ui.clip_rect()));
                     let year = winutil::local_time().year;
-                    if collapsed {
+                    if compact {
                         ui.label(RichText::new(format!("v{LAUNCHER_VERSION}")).size(10.0).color(pal().muted));
                     } else {
-                        ui.label(RichText::new(format!("v{LAUNCHER_VERSION} (Rust)")).size(11.0).color(pal().muted));
-                        ui.label(RichText::new(format!("© 2022 - {year} Project Paradise 2")).size(11.0).color(pal().muted));
+                        ui.add(egui::Label::new(RichText::new(format!("v{LAUNCHER_VERSION} (Rust)")).size(11.0).color(pal().muted)).truncate());
+                        ui.add(egui::Label::new(RichText::new(format!("© 2022 - {year} Project Paradise 2")).size(11.0).color(pal().muted)).truncate());
                     }
-                    ui.add_space(12.0);
-                    let (name, rev, working) = {
-                        let s = state::status();
-                        (s.discord_name.clone(), s.discord_avatar_rev, s.working)
-                    };
+                    ui.add_space(8.0);
                     if working {
                         ui.spinner();
                     }
@@ -562,21 +596,24 @@ impl App {
                                 self.avatar = Some((rev, ctx.load_texture("avatar", img, egui::TextureOptions::LINEAR)));
                             }
                         }
-                        ui.separator();
                         ui.add_space(4.0);
                         // Own fixed-height row: `horizontal` inside a bottom-up layout overlapped the footer.
                         ui.allocate_ui_with_layout(Vec2::new(ui.available_width(), 40.0), egui::Layout::left_to_right(egui::Align::Center), |ui| {
+                            if compact {
+                                ui.add_space(((ui.available_width() - 36.0) / 2.0).max(0.0));
+                            }
                             if let Some((_, tex)) = &self.avatar {
                                 let r = ui.add(egui::Image::from_texture(egui::load::SizedTexture::from_handle(tex)).fit_to_exact_size(Vec2::splat(36.0)).rounding(18.0));
-                                if collapsed {
+                                if compact {
                                     r.on_hover_text(&name);
                                 }
                             }
-                            if !collapsed {
-                                ui.label(RichText::new(&name).size(15.0).strong());
+                            if !compact {
+                                ui.add(egui::Label::new(RichText::new(&name).size(15.0).strong()).truncate());
                             }
                         });
                         ui.add_space(4.0);
+                        ui.separator();
                     }
                 });
             });
@@ -584,8 +621,10 @@ impl App {
 }
 
 /// Sidebar entry: icon + label. Hover lights the row and shows an accent bar so it is clear
-/// which category will open; in the collapsed sidebar the label is shown as a tooltip.
-fn nav_item(ui: &mut egui::Ui, icon: &str, label: &str, selected: bool, collapsed: bool, color: Color32) -> egui::Response {
+/// which category will open. `k` is the sidebar expansion (0 = icons only, 1 = full width):
+/// the icon slides from the centre to the left and the label fades in; collapsed, the label
+/// is shown as a tooltip.
+fn nav_item(ui: &mut egui::Ui, icon: &str, label: &str, selected: bool, k: f32, color: Color32) -> egui::Response {
     let c = pal();
     let (rect, resp) = ui.allocate_exact_size(Vec2::new(ui.available_width(), 42.0), Sense::click());
     let hovered = resp.hovered();
@@ -603,15 +642,21 @@ fn nav_item(ui: &mut egui::Ui, icon: &str, label: &str, selected: bool, collapse
         painter.rect_filled(bar, 2.0, if selected { color } else { color.gamma_multiply(0.6) });
     }
     let fg = if selected || hovered { color } else { c.text };
-    if collapsed {
-        painter.text(rect.center(), egui::Align2::CENTER_CENTER, icon, FontId::proportional(20.0), fg);
-    } else {
-        painter.text(egui::pos2(rect.left() + 26.0, rect.center().y), egui::Align2::CENTER_CENTER, icon, FontId::proportional(19.0), fg);
-        let text_color = if selected || hovered { color } else { if color == c.red { c.red } else { c.text } };
-        painter.text(egui::pos2(rect.left() + 48.0, rect.center().y), egui::Align2::LEFT_CENTER, label, FontId::proportional(17.0), text_color);
+    let icon_x = rect.center().x + (rect.left() + 26.0 - rect.center().x) * k;
+    painter.text(egui::pos2(icon_x, rect.center().y), egui::Align2::CENTER_CENTER, icon, FontId::proportional(20.0 - k), fg);
+    let fade = ((k - 0.4) / 0.6).clamp(0.0, 1.0);
+    if fade > 0.0 {
+        let text_color = if selected || hovered || color == c.red { color } else { c.text };
+        painter.with_clip_rect(rect.intersect(painter.clip_rect())).text(
+            egui::pos2(rect.left() + 48.0, rect.center().y),
+            egui::Align2::LEFT_CENTER,
+            label,
+            FontId::proportional(17.0),
+            text_color.gamma_multiply(fade),
+        );
     }
     let resp = resp.on_hover_cursor(egui::CursorIcon::PointingHand);
-    if collapsed {
+    if k < 0.5 {
         resp.on_hover_text(label)
     } else {
         resp
@@ -853,6 +898,38 @@ impl App {
                     crate::theme::save(&self.prefs);
                     ctx.set_zoom_factor(scale);
                 }
+                ui.end_row();
+                ui.label(t(265));
+                ui.horizontal_wrapped(|ui| {
+                    use crate::theme::ACCENTS;
+                    let current = self.prefs.accent.unwrap_or(ACCENTS[0].1);
+                    let mut chosen: Option<[u8; 3]> = None;
+                    for (name, rgb) in ACCENTS {
+                        let shown = crate::theme::adjust_accent(rgb, crate::theme::is_light());
+                        let (r, resp) = ui.allocate_exact_size(Vec2::splat(28.0), Sense::click());
+                        if current == rgb {
+                            ui.painter().circle_stroke(r.center(), 13.0, Stroke::new(2.5_f32, pal().text));
+                        } else if resp.hovered() {
+                            ui.painter().circle_stroke(r.center(), 13.0, Stroke::new(1.5_f32, pal().muted));
+                        }
+                        ui.painter().circle_filled(r.center(), 10.0, shown);
+                        if resp.on_hover_cursor(egui::CursorIcon::PointingHand).on_hover_text(t(name)).clicked() {
+                            chosen = Some(rgb);
+                        }
+                    }
+                    ui.add_space(6.0);
+                    let mut custom = current;
+                    egui::color_picker::color_edit_button_srgb(ui, &mut custom).on_hover_text(t(266));
+                    if custom != current {
+                        chosen = Some(custom);
+                    }
+                    if let Some(rgb) = chosen.filter(|c| *c != current) {
+                        self.prefs.accent = if rgb == ACCENTS[0].1 { None } else { Some(rgb) };
+                        crate::theme::save(&self.prefs);
+                        crate::theme::set_accent(self.prefs.accent);
+                        style(ctx);
+                    }
+                });
                 ui.end_row();
             });
         });

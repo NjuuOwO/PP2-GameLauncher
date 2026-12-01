@@ -50,7 +50,7 @@ fn main() -> eframe::Result {
     let mut viewport = egui::ViewportBuilder::default()
         .with_title("Project Paradise 2")
         .with_inner_size([1280.0, 760.0])
-        // Safe minimum: everything stays usable (the sidebar collapses to icons below 1100 px).
+        // Safe minimum: everything stays usable (pages and the sidebar scroll when needed).
         .with_min_inner_size([960.0, 620.0])
         .with_decorations(false)
         .with_resizable(true);
