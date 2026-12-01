@@ -190,8 +190,9 @@ impl App {
                     std::thread::spawn(|| {
                         for _ in 0..100 {
                             std::thread::sleep(std::time::Duration::from_millis(200));
-                            let e: Vec<_> = lock(&BROWSER).entries.iter().flatten().take(2).cloned().collect();
-                            if e.len() == 2 {
+                            let n: usize = std::env::var("PP2_QUEUE_N").ok().and_then(|v| v.parse().ok()).unwrap_or(2);
+                            let e: Vec<_> = lock(&BROWSER).entries.iter().flatten().take(n).cloned().collect();
+                            if e.len() == n {
                                 e.iter().for_each(mods::queue_toggle);
                                 state::repaint();
                                 return;
@@ -1503,18 +1504,27 @@ impl App {
                 });
             });
             if !queue.is_empty() {
-                ui.horizontal_wrapped(|ui| {
-                    for e in &queue {
-                        egui::Frame::none().fill(BG).rounding(6.0).inner_margin(Margin::symmetric(8.0, 4.0)).show(ui, |ui| {
+                // One mod per row in a fixed-height scrollable list (~4 rows): the panel never
+                // grows, long names are truncated instead of widening the page.
+                let width = ui.available_width();
+                egui::ScrollArea::vertical().id_salt("mod_queue").max_height(112.0).scroll_bar_visibility(egui::scroll_area::ScrollBarVisibility::AlwaysVisible).auto_shrink([false, true]).show(ui, |ui| {
+                    ui.set_max_width(width);
+                    for (n, e) in queue.iter().enumerate() {
+                        egui::Frame::none().fill(if n % 2 == 0 { BG } else { PANEL }).rounding(4.0).inner_margin(Margin::symmetric(8.0, 2.0)).show(ui, |ui| {
+                            ui.set_width(width - 30.0);
                             ui.horizontal(|ui| {
-                                ui.label(RichText::new(format!("{} {}", e.data.Modname, e.data.Modversion)).size(13.0));
                                 if ui.add_enabled(!busy, egui::Button::new(RichText::new("×").color(RED)).frame(false)).on_hover_text(t(197)).clicked() {
                                     mods::queue_toggle(e);
                                 }
+                                ui.label(RichText::new(&e.data.Modversion).size(12.0).color(MUTED));
+                                ui.add(egui::Label::new(RichText::new(&e.data.Modname).size(13.0)).truncate());
                             });
                         });
                     }
                 });
+                if queue.len() > 4 {
+                    ui.label(RichText::new(format!("⬇ {}", fmt(&t(200), &[&(queue.len() - 4)]))).size(12.0).color(MUTED));
+                }
             }
             if busy {
                 ui.label(RichText::new(inst_title).strong());

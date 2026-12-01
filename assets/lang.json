@@ -202,7 +202,8 @@
     "Zur Warteschlange hinzufügen",
     "Aus der Warteschlange entfernen",
     "Mods ankreuzen, um mehrere Downloads einzureihen.",
-    "Mods werden installiert: {0} von {1}"
+    "Mods werden installiert: {0} von {1}",
+    "{0} weitere – Liste scrollen"
    ],
    "tooltip": [
     "Discord-Spielintegration\nDeaktiv | Aktiv – Zeigt oder versteckt den Status",
@@ -438,7 +439,8 @@
     "Add to queue",
     "Remove from queue",
     "Tick mods to queue several downloads.",
-    "Installing mods: {0} of {1}"
+    "Installing mods: {0} of {1}",
+    "{0} more – scroll the list"
    ],
    "tooltip": [
     "Discord game integration\nOff | On – Shows or hides the status",
@@ -1743,7 +1745,8 @@
     "Dodaj do kolejki",
     "Usuń z kolejki",
     "Zaznacz mody, aby zakolejkować kilka pobrań.",
-    "Instalowanie modów: {0} z {1}"
+    "Instalowanie modów: {0} z {1}",
+    "jeszcze {0} – przewiń listę"
    ],
    "tooltip": [
     "Integracja gry z Discordem\nWyłączone | Włączone – Pokazuje lub ukrywa status",
@@ -2335,7 +2338,8 @@
     "Add to queue",
     "Remove from queue",
     "Tick mods to queue several downloads.",
-    "Installing mods: {0} of {1}"
+    "Installing mods: {0} of {1}",
+    "{0} more – scroll the list"
    ],
    "tooltip": [
     "Discord game integration\nOff | On – Shows or hides the status",
