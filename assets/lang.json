@@ -193,7 +193,7 @@
     "Mods werden aktualisiert: {0} von {1}",
     "Alle Mods sind aktuell",
     "Aktualisieren",
-    "Das Schließen des Launchers beendet auch das Spiel. Fortfahren?",
+    "Das Spiel läuft weiter, aber ohne Launcher gibt es beim Beenden des Spiels kein Backup und keine Cloud-Synchronisierung. Launcher beenden?",
     "Löschen bestätigen",
     "Sicherung gelöscht: {0}",
     "Download-Warteschlange ({0})",
@@ -284,7 +284,13 @@
     "Profilname:",
     "Profil hinzufügen",
     "Anpassen…",
-    "Nicht jetzt"
+    "Nicht jetzt",
+    "Der Launcher ist im Infobereich",
+    "Das Spiel läuft weiter. Klicke auf das Symbol im Infobereich, um den Launcher zu öffnen.",
+    "Beenden erzwingen",
+    "Spiel wirklich zwangsweise beenden? Der Fortschritt seit dem letzten Speichern geht verloren.",
+    "Spiel läuft · {0}",
+    "Neuigkeiten"
    ],
    "tooltip": [
     "Discord-Spielintegration\nDeaktiv | Aktiv – Zeigt oder versteckt den Status",
@@ -511,7 +517,7 @@
     "Updating mods: {0} of {1}",
     "All mods are up to date",
     "Update",
-    "Closing the launcher also closes the game. Continue?",
+    "The game keeps running, but without the launcher there is no backup or cloud sync when it closes. Exit the launcher?",
     "Confirm delete",
     "Backup deleted: {0}",
     "Download queue ({0})",
@@ -602,7 +608,13 @@
     "Profile name:",
     "Add profile",
     "Customize…",
-    "Not now"
+    "Not now",
+    "The launcher is in the system tray",
+    "The game keeps running. Click the tray icon to open the launcher.",
+    "Force Quit",
+    "Force quit the game? Progress since your last save will be lost.",
+    "Game running · {0}",
+    "News"
    ],
    "tooltip": [
     "Discord game integration\nOff | On – Shows or hides the status",
@@ -829,7 +841,7 @@
     "Aktualizace modů: {0} z {1}",
     "Všechny mody jsou aktuální",
     "Aktualizovat",
-    "Zavřením launcheru se zavře i hra. Pokračovat?",
+    "Hra poběží dál, ale bez launcheru se po jejím ukončení neprovede záloha ani synchronizace s cloudem. Ukončit launcher?",
     "Potvrdit smazání",
     "Záloha smazána: {0}",
     "Fronta stahování ({0})",
@@ -920,7 +932,13 @@
     "Název profilu:",
     "Přidat profil",
     "Upravit…",
-    "Teď ne"
+    "Teď ne",
+    "Launcher je v oznamovací oblasti",
+    "Hra běží dál. Kliknutím na ikonu v oznamovací oblasti launcher znovu otevřete.",
+    "Vynutit ukončení",
+    "Opravdu vynutit ukončení hry? Postup od posledního uložení bude ztracen.",
+    "Hra běží · {0}",
+    "Novinky"
    ],
    "tooltip": [
     "Integrace hry s Discordem\nVypnuto | Zapnuto – Zobrazuje nebo skrývá stav",
@@ -1147,7 +1165,7 @@
     "Actualizando mods: {0} de {1}",
     "Todos los mods están actualizados",
     "Actualizar",
-    "Cerrar el launcher también cierra el juego. ¿Continuar?",
+    "El juego seguirá en ejecución, pero sin el launcher no habrá copia de seguridad ni sincronización con la nube al cerrarlo. ¿Salir del launcher?",
     "Confirmar eliminación",
     "Copia eliminada: {0}",
     "Cola de descargas ({0})",
@@ -1238,7 +1256,13 @@
     "Nombre del perfil:",
     "Añadir perfil",
     "Personalizar…",
-    "Ahora no"
+    "Ahora no",
+    "El launcher está en la bandeja del sistema",
+    "El juego sigue en ejecución. Haz clic en el icono de la bandeja para abrir el launcher.",
+    "Forzar cierre",
+    "¿Forzar el cierre del juego? Se perderá el progreso desde el último guardado.",
+    "Juego en ejecución · {0}",
+    "Noticias"
    ],
    "tooltip": [
     "Integración del juego con Discord\nOff | On – Muestra u oculta el estado",
@@ -1465,7 +1489,7 @@
     "Mise à jour des mods : {0} sur {1}",
     "Tous les mods sont à jour",
     "Mettre à jour",
-    "Fermer le launcher ferme aussi le jeu. Continuer ?",
+    "Le jeu continue de tourner, mais sans le launcher il n'y aura ni sauvegarde ni synchronisation cloud à sa fermeture. Quitter le launcher ?",
     "Confirmer la suppression",
     "Sauvegarde supprimée : {0}",
     "File de téléchargement ({0})",
@@ -1556,7 +1580,13 @@
     "Nom du profil :",
     "Ajouter le profil",
     "Personnaliser…",
-    "Pas maintenant"
+    "Pas maintenant",
+    "Le launcher est dans la zone de notification",
+    "Le jeu continue de tourner. Cliquez sur l'icône de la zone de notification pour rouvrir le launcher.",
+    "Forcer l'arrêt",
+    "Forcer l'arrêt du jeu ? La progression depuis la dernière sauvegarde sera perdue.",
+    "Jeu en cours · {0}",
+    "Actualités"
    ],
    "tooltip": [
     "Intégration du jeu avec Discord\nOff | On – Affiche ou masque le statut",
@@ -1783,7 +1813,7 @@
     "Memperbarui mod: {0} dari {1}",
     "Semua mod sudah terbaru",
     "Perbarui",
-    "Menutup launcher juga akan menutup game. Lanjutkan?",
+    "Game tetap berjalan, tetapi tanpa launcher tidak ada cadangan atau sinkronisasi cloud saat game ditutup. Keluar dari launcher?",
     "Konfirmasi hapus",
     "Cadangan dihapus: {0}",
     "Antrean unduhan ({0})",
@@ -1874,7 +1904,13 @@
     "Nama profil:",
     "Tambah profil",
     "Sesuaikan…",
-    "Nanti saja"
+    "Nanti saja",
+    "Launcher ada di area notifikasi",
+    "Game tetap berjalan. Klik ikon di area notifikasi untuk membuka launcher.",
+    "Paksa keluar",
+    "Paksa keluar dari game? Progres sejak penyimpanan terakhir akan hilang.",
+    "Game berjalan · {0}",
+    "Berita"
    ],
    "tooltip": [
     "Integrasi game dengan Discord\nOff | On – Menampilkan atau menyembunyikan status",
@@ -2101,7 +2137,7 @@
     "Aggiornamento mod: {0} di {1}",
     "Tutte le mod sono aggiornate",
     "Aggiorna",
-    "Chiudere il launcher chiude anche il gioco. Continuare?",
+    "Il gioco continua a funzionare, ma senza il launcher non ci saranno backup né sincronizzazione cloud alla sua chiusura. Uscire dal launcher?",
     "Conferma eliminazione",
     "Backup eliminato: {0}",
     "Coda di download ({0})",
@@ -2192,7 +2228,13 @@
     "Nome del profilo:",
     "Aggiungi profilo",
     "Personalizza…",
-    "Non ora"
+    "Non ora",
+    "Il launcher è nell'area di notifica",
+    "Il gioco continua a funzionare. Fai clic sull'icona nell'area di notifica per riaprire il launcher.",
+    "Forza chiusura",
+    "Forzare la chiusura del gioco? I progressi dall'ultimo salvataggio andranno persi.",
+    "Gioco in esecuzione · {0}",
+    "Notizie"
    ],
    "tooltip": [
     "Integrazione del gioco con Discord\nOff | On – Mostra o nasconde lo stato",
@@ -2419,7 +2461,7 @@
     "Atnaujinami modai: {0} iš {1}",
     "Visi modai atnaujinti",
     "Atnaujinti",
-    "Uždarius paleidyklę, užsidarys ir žaidimas. Tęsti?",
+    "Žaidimas veiks toliau, tačiau be paleidyklės jį uždarius nebus atsarginės kopijos ir debesies sinchronizavimo. Išeiti iš paleidyklės?",
     "Patvirtinti ištrynimą",
     "Atsarginė kopija ištrinta: {0}",
     "Atsisiuntimų eilė ({0})",
@@ -2510,7 +2552,13 @@
     "Profilio pavadinimas:",
     "Pridėti profilį",
     "Tinkinti…",
-    "Ne dabar"
+    "Ne dabar",
+    "Paleidyklė yra pranešimų srityje",
+    "Žaidimas veikia toliau. Spustelėkite piktogramą pranešimų srityje, kad atidarytumėte paleidyklę.",
+    "Priverstinai uždaryti",
+    "Priverstinai uždaryti žaidimą? Pažanga nuo paskutinio išsaugojimo bus prarasta.",
+    "Žaidimas veikia · {0}",
+    "Naujienos"
    ],
    "tooltip": [
     "Discord žaidimo integracija\nOff | On – Rodo arba slepia būseną",
@@ -2737,7 +2785,7 @@
     "Aktualizowanie modów: {0} z {1}",
     "Wszystkie mody są aktualne",
     "Aktualizuj",
-    "Zamknięcie launchera zamknie też grę. Kontynuować?",
+    "Gra będzie działać dalej, ale bez launchera po jej zamknięciu nie powstanie kopia zapasowa ani synchronizacja z chmurą. Zamknąć launcher?",
     "Potwierdź usunięcie",
     "Usunięto kopię: {0}",
     "Kolejka pobierania ({0})",
@@ -2828,7 +2876,13 @@
     "Nazwa profilu:",
     "Dodaj profil",
     "Dostosuj…",
-    "Nie teraz"
+    "Nie teraz",
+    "Launcher jest w zasobniku systemowym",
+    "Gra działa dalej. Kliknij ikonę w zasobniku, aby otworzyć launcher.",
+    "Wymuś zamknięcie",
+    "Wymusić zamknięcie gry? Postęp od ostatniego zapisu zostanie utracony.",
+    "Gra działa · {0}",
+    "Aktualności"
    ],
    "tooltip": [
     "Integracja gry z Discordem\nWyłączone | Włączone – Pokazuje lub ukrywa status",
@@ -3055,7 +3109,7 @@
     "Обновление модов: {0} из {1}",
     "Все моды актуальны",
     "Обновить",
-    "Закрытие лаунчера закроет и игру. Продолжить?",
+    "Игра продолжит работать, но без лаунчера после её закрытия не будет резервной копии и синхронизации с облаком. Выйти из лаунчера?",
     "Подтвердить удаление",
     "Резервная копия удалена: {0}",
     "Очередь загрузки ({0})",
@@ -3146,7 +3200,13 @@
     "Имя профиля:",
     "Добавить профиль",
     "Настроить…",
-    "Не сейчас"
+    "Не сейчас",
+    "Лаунчер свёрнут в область уведомлений",
+    "Игра продолжает работать. Нажмите на значок в области уведомлений, чтобы открыть лаунчер.",
+    "Принудительно закрыть",
+    "Принудительно закрыть игру? Прогресс с последнего сохранения будет потерян.",
+    "Игра запущена · {0}",
+    "Новости"
    ],
    "tooltip": [
     "Интеграция игры с Discord\nВыкл | Вкл – Показывает или скрывает статус",
@@ -3373,7 +3433,7 @@
     "Atualizando mods: {0} de {1}",
     "Todos os mods estão atualizados",
     "Atualizar",
-    "Fechar o launcher também fecha o jogo. Continuar?",
+    "O jogo continua rodando, mas sem o launcher não haverá backup nem sincronização com a nuvem quando ele fechar. Sair do launcher?",
     "Confirmar exclusão",
     "Backup excluído: {0}",
     "Fila de downloads ({0})",
@@ -3464,7 +3524,13 @@
     "Nome do perfil:",
     "Adicionar perfil",
     "Personalizar…",
-    "Agora não"
+    "Agora não",
+    "O launcher está na bandeja do sistema",
+    "O jogo continua rodando. Clique no ícone da bandeja para abrir o launcher.",
+    "Forçar encerramento",
+    "Forçar o encerramento do jogo? O progresso desde o último save será perdido.",
+    "Jogo em execução · {0}",
+    "Notícias"
    ],
    "tooltip": [
     "Integração do jogo com Discord\nOff | On – Mostra ou oculta o status",
@@ -3691,7 +3757,7 @@
     "Updating mods: {0} of {1}",
     "All mods are up to date",
     "Update",
-    "Closing the launcher also closes the game. Continue?",
+    "The game keeps running, but without the launcher there is no backup or cloud sync when it closes. Exit the launcher?",
     "Confirm delete",
     "Backup deleted: {0}",
     "Download queue ({0})",
@@ -3782,7 +3848,13 @@
     "Profile name:",
     "Add profile",
     "Customise…",
-    "Not now"
+    "Not now",
+    "The launcher is in the system tray",
+    "The game keeps running. Click the tray icon to open the launcher.",
+    "Force Quit",
+    "Force quit the game? Progress since your last save will be lost.",
+    "Game running · {0}",
+    "News"
    ],
    "tooltip": [
     "Discord game integration\nOff | On – Shows or hides the status",
@@ -4009,7 +4081,7 @@
     "Mods bijwerken: {0} van {1}",
     "Alle mods zijn up-to-date",
     "Bijwerken",
-    "Het sluiten van de launcher sluit ook het spel. Doorgaan?",
+    "Het spel blijft draaien, maar zonder de launcher is er geen back-up of cloudsynchronisatie wanneer het wordt afgesloten. Launcher afsluiten?",
     "Verwijderen bevestigen",
     "Back-up verwijderd: {0}",
     "Downloadwachtrij ({0})",
@@ -4100,7 +4172,13 @@
     "Profielnaam:",
     "Profiel toevoegen",
     "Aanpassen…",
-    "Niet nu"
+    "Niet nu",
+    "De launcher staat in het systeemvak",
+    "Het spel blijft draaien. Klik op het pictogram in het systeemvak om de launcher te openen.",
+    "Geforceerd afsluiten",
+    "Het spel geforceerd afsluiten? Voortgang sinds de laatste save gaat verloren.",
+    "Spel draait · {0}",
+    "Nieuws"
    ],
    "tooltip": [
     "Discord-game-integratie\nUit | Aan – Toont of verbergt de status",
@@ -4327,7 +4405,7 @@
     "Se actualizează modurile: {0} din {1}",
     "Toate modurile sunt la zi",
     "Actualizează",
-    "Închiderea launcherului închide și jocul. Continui?",
+    "Jocul continuă să ruleze, dar fără launcher nu se face backup sau sincronizare în cloud la închiderea lui. Închizi launcherul?",
     "Confirmă ștergerea",
     "Copie ștearsă: {0}",
     "Coadă de descărcare ({0})",
@@ -4418,7 +4496,13 @@
     "Numele profilului:",
     "Adaugă profil",
     "Personalizează…",
-    "Nu acum"
+    "Nu acum",
+    "Launcherul este în zona de notificare",
+    "Jocul continuă să ruleze. Fă clic pe pictograma din zona de notificare pentru a deschide launcherul.",
+    "Forțează închiderea",
+    "Forțezi închiderea jocului? Progresul de la ultima salvare se va pierde.",
+    "Jocul rulează · {0}",
+    "Noutăți"
    ],
    "tooltip": [
     "Integrare joc cu Discord\nOff | On – Afișează sau ascunde statusul",
@@ -4645,7 +4729,7 @@
     "Modlar güncelleniyor: {0} / {1}",
     "Tüm modlar güncel",
     "Güncelle",
-    "Launcher'ı kapatmak oyunu da kapatır. Devam edilsin mi?",
+    "Oyun çalışmaya devam eder, ancak launcher olmadan oyun kapandığında yedekleme veya bulut eşitlemesi yapılmaz. Launcher'dan çıkılsın mı?",
     "Silmeyi onayla",
     "Yedek silindi: {0}",
     "İndirme kuyruğu ({0})",
@@ -4736,7 +4820,13 @@
     "Profil adı:",
     "Profil ekle",
     "Özelleştir…",
-    "Şimdi değil"
+    "Şimdi değil",
+    "Launcher sistem tepsisinde",
+    "Oyun çalışmaya devam ediyor. Launcher'ı açmak için tepsideki simgeye tıklayın.",
+    "Zorla kapat",
+    "Oyun zorla kapatılsın mı? Son kayıttan sonraki ilerleme kaybolacak.",
+    "Oyun çalışıyor · {0}",
+    "Haberler"
    ],
    "tooltip": [
     "Discord oyun entegrasyonu\nKapalı | Açık – Durumu gösterir veya gizler",
@@ -4963,7 +5053,7 @@
     "正在更新模组：第 {0} 个，共 {1} 个",
     "所有模组均为最新",
     "更新",
-    "关闭启动器也会关闭游戏。是否继续？",
+    "游戏会继续运行，但没有启动器时，游戏关闭后不会进行备份或云同步。要退出启动器吗？",
     "确认删除",
     "已删除备份：{0}",
     "下载队列（{0}）",
@@ -5054,7 +5144,13 @@
     "配置文件名称：",
     "添加配置文件",
     "自定义…",
-    "以后再说"
+    "以后再说",
+    "启动器已最小化到系统托盘",
+    "游戏仍在运行。点击托盘图标即可打开启动器。",
+    "强制退出",
+    "确定要强制退出游戏吗？自上次存档以来的进度将会丢失。",
+    "游戏运行中 · {0}",
+    "新闻"
    ],
    "tooltip": [
     "Discord 游戏集成\n关闭 | 开启 – 显示或隐藏状态",

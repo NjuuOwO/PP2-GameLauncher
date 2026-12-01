@@ -19,6 +19,7 @@ mod logger;
 mod markdown;
 mod mods;
 mod nat;
+mod notify;
 mod net;
 mod profile;
 mod registry;

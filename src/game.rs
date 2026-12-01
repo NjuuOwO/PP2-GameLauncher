@@ -32,7 +32,11 @@ pub fn run_game() {
         .name("game".into())
         .spawn(|| {
             let ok = run_game_blocking();
-            state::status().game_running = false;
+            {
+                let mut s = state::status();
+                s.game_running = false;
+                s.game_started = None;
+            }
             if !ok {
                 crate::info!("Game start aborted");
             }
@@ -101,11 +105,15 @@ fn run_game_blocking() -> bool {
     };
     let pid = child.id();
     *lock(&CHILD) = Some(child);
+    state::status().game_started = Some(std::time::Instant::now());
     crate::anticheat::start_monitoring();
     crate::info!("Game ({}) started, -> {} args: {}", profile.Profilename, profile.Gamepath, profile.Arguments);
 
     if crate::args::get().hide_on_start {
         state::set_minimized(true);
+        if crate::tray::active() {
+            crate::notify::tray_hidden();
+        }
     } else {
         crate::warn!("Stop hiding launcher, flag is active");
     }
@@ -146,7 +154,7 @@ fn run_game_blocking() -> bool {
     true
 }
 
-/// Kills the game if it is running.
+/// Kills the game if it is running ("Force Quit").
 pub fn kill_game() {
     if let Some(mut c) = lock(&CHILD).take() {
         if matches!(c.try_wait(), Ok(None)) {
@@ -159,11 +167,28 @@ pub fn kill_game() {
     }
 }
 
-/// `BackgroundWorker.CloseLauncher`
+/// `BackgroundWorker.CloseLauncher`. A running game is never closed with the launcher; its
+/// UPnP port mapping is kept too, so online play keeps working.
 pub fn close_launcher() -> ! {
+    let game_running = state::status().game_running;
     discord::stop();
     crate::db::save();
-    crate::nat::remove_mapping();
-    kill_game();
+    if game_running {
+        crate::info!("Launcher closed while the game runs, the game keeps running");
+    } else {
+        crate::nat::remove_mapping();
+    }
     std::process::exit(0);
+}
+
+/// Window close (X, Alt+F4): while the game runs the launcher only goes to the tray.
+pub fn close_or_hide() {
+    if state::status().game_running {
+        state::set_minimized(true);
+        if crate::tray::active() {
+            crate::notify::tray_hidden();
+        }
+    } else {
+        close_launcher();
+    }
 }

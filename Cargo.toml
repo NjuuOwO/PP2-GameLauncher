@@ -26,6 +26,7 @@ igd-next = { version = "0.15", default-features = false }
 winreg = "0.52"
 wmi = "0.14"
 tray-icon = { version = "0.19", default-features = false }
+tauri-winrt-notification = "0.8"
 rfd = { version = "0.15", default-features = false }
 windows-sys = { version = "0.59", features = [
     "Win32_Foundation",

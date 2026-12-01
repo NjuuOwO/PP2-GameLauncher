@@ -1,5 +1,5 @@
 //! Notification-area (tray) icon with a small menu. While the game runs the launcher window is
-//! hidden completely and can be brought back from here.
+//! hidden completely and can be brought back from here. "Exit" never closes the game.
 
 use crate::lang::t;
 use crate::winutil;

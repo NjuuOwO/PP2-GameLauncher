@@ -58,6 +58,8 @@ pub struct Status {
     /// NAT/UDP test finished – the play button may be shown.
     pub can_run: bool,
     pub game_running: bool,
+    /// When the game process was started (for the running time on the Start page).
+    pub game_started: Option<std::time::Instant>,
     pub server: Fetch<ServerState>,
     pub news: Fetch<Vec<NewsEntry>>,
     pub nat_type: String,
@@ -72,6 +74,7 @@ pub static STATUS: LazyLock<Mutex<Status>> = LazyLock::new(|| {
     Mutex::new(Status {
         can_run: false,
         game_running: false,
+        game_started: None,
         server: Fetch::Loading,
         news: Fetch::Loading,
         nat_type: "Strict:UdpBlocked".into(),

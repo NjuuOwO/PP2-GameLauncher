@@ -427,11 +427,12 @@ impl eframe::App for App {
     fn update(&mut self, ctx: &egui::Context, _frame: &mut eframe::Frame) {
         // Window close / Alt+F4 (the borderless window has no system menu, so handle the keys too).
         let alt_f4 = ctx.input(|i| i.modifiers.alt && i.key_pressed(egui::Key::F4));
-        if ctx.input(|i| i.viewport().close_requested()) || alt_f4 {
-            if alt_f4 && state::status().game_running && !winutil::ask(&t(190), "Project Paradise 2") {
-                return;
+        let close_requested = ctx.input(|i| i.viewport().close_requested());
+        if close_requested || alt_f4 {
+            if close_requested && state::status().game_running {
+                ctx.send_viewport_cmd(egui::ViewportCommand::CancelClose);
             }
-            crate::game::close_launcher();
+            crate::game::close_or_hide();
         }
         if let Some(req) = lock(&state::NAV).take() {
             match req {
@@ -615,7 +616,7 @@ impl App {
             ctx.send_viewport_cmd(egui::ViewportCommand::Maximized(!maximized));
         }
         if ui.put(close_rect, egui::Button::new(RichText::new("×").size(22.0).color(pal().red)).frame(false)).on_hover_text(t(7)).clicked() {
-            crate::game::close_launcher();
+            crate::game::close_or_hide();
         }
     }
 
@@ -816,32 +817,143 @@ fn resize_edges(ctx: &egui::Context) {
 
 impl App {
     fn home(&mut self, ui: &mut egui::Ui) {
-        heading(ui, t(1));
-        // Server status (click to refresh)
+        // Title with the server status on the right (click to refresh).
         let (lamp, text) = match &state::status().server {
             Fetch::Ready(s) => (pal().green, format!("{}{}", t(115), s.playercount)),
             Fetch::Failed => (pal().red, t(116)),
             Fetch::Loading => (pal().muted, "…".to_string()),
         };
-        let r = ui
-            .horizontal(|ui| {
-                let (dot, _) = ui.allocate_exact_size(Vec2::splat(14.0), Sense::hover());
-                ui.painter().circle_filled(dot.center(), 6.0, lamp);
-                ui.add(egui::Label::new(RichText::new(text).size(16.0)).sense(Sense::click()))
-            })
-            .inner;
-        if r.on_hover_text(t(8)).clicked() {
-            crate::startup::refresh_home();
-            crate::startup::reload_profiles();
-        }
-        ui.add_space(8.0);
+        ui.horizontal(|ui| {
+            ui.label(RichText::new(t(1)).size(24.0).strong().color(pal().text));
+            ui.with_layout(egui::Layout::right_to_left(egui::Align::Center), |ui| {
+                let pill = egui::Frame::none()
+                    .fill(pal().panel)
+                    .rounding(16.0)
+                    .inner_margin(Margin::symmetric(12.0, 6.0))
+                    .show(ui, |ui| {
+                        ui.with_layout(egui::Layout::left_to_right(egui::Align::Center), |ui| {
+                            let (dot, _) = ui.allocate_exact_size(Vec2::splat(12.0), Sense::hover());
+                            ui.painter().circle_filled(dot.center(), 5.0, lamp);
+                            ui.add_space(4.0);
+                            ui.add(egui::Label::new(RichText::new(text).size(14.0)).selectable(false));
+                        });
+                    })
+                    .response
+                    .interact(Sense::click())
+                    .on_hover_cursor(egui::CursorIcon::PointingHand);
+                if pill.on_hover_text(t(8)).clicked() {
+                    crate::startup::refresh_home();
+                    crate::startup::reload_profiles();
+                }
+            });
+        });
+        ui.add_space(10.0);
+        self.play_card(ui);
+        ui.add_space(12.0);
+        self.news_card(ui);
+    }
 
-        // News
+    /// Profile choice, game info and Play / Force Quit – the main action, at the top.
+    fn play_card(&mut self, ui: &mut egui::Ui) {
+        let profiles: Vec<GameProfile> = state::profiles().clone();
         card(ui, |ui| {
-            let news = match &state::status().news {
-                Fetch::Ready(n) => Some(n.clone()),
-                _ => None,
+            if profiles.is_empty() {
+                ui.label(t(140));
+                if ui.button(t(18)).clicked() {
+                    self.edit = ProfileEdit::new();
+                    self.go(View::ProfileEdit);
+                }
+                return;
+            }
+            let (can_run, running, started) = {
+                let s = state::status();
+                (s.can_run, s.game_running, s.game_started)
             };
+            let mut sel = crate::db::get(|d| d.Usersettings.SelectedProfile).clamp(0, profiles.len() as i32 - 1) as usize;
+            ui.horizontal(|ui| {
+                ui.vertical(|ui| {
+                    ui.label(RichText::new(t(3)).size(12.0).color(pal().muted));
+                    let before = sel;
+                    ui.add_enabled_ui(!running, |ui| {
+                        egui::ComboBox::from_id_salt("profile").width(300.0).selected_text(&profiles[sel].Profilename).show_ui(ui, |ui| {
+                            for (i, p) in profiles.iter().enumerate() {
+                                ui.selectable_value(&mut sel, i, &p.Profilename);
+                            }
+                        });
+                    });
+                    if sel != before || crate::db::get(|d| d.Usersettings.SelectedProfile) as usize != sel {
+                        crate::db::update(|d| d.Usersettings.SelectedProfile = sel as i32);
+                        if let Some(p) = state::current_profile() {
+                            apply_profile_paths(&p);
+                        }
+                    }
+                    let p = &profiles[sel];
+                    ui.horizontal(|ui| {
+                        ui.spacing_mut().item_spacing.x = 0.0;
+                        if running {
+                            let secs = started.map(|s| s.elapsed().as_secs()).unwrap_or(0);
+                            let time = if secs >= 3600 {
+                                format!("{}:{:02}:{:02}", secs / 3600, secs / 60 % 60, secs % 60)
+                            } else {
+                                format!("{:02}:{:02}", secs / 60, secs % 60)
+                            };
+                            let (dot, _) = ui.allocate_exact_size(Vec2::splat(12.0), Sense::hover());
+                            ui.painter().circle_filled(dot.center(), 4.0, pal().green);
+                            ui.add_space(4.0);
+                            ui.label(RichText::new(fmt(&t(286), &[&time])).size(13.0).color(pal().green));
+                            ui.ctx().request_repaint_after(std::time::Duration::from_secs(1));
+                        } else {
+                            let expected = if p.Gametype == profile::GT_TDU1 { "MC 1.66 A" } else { "TDU2 DLC2 v034" };
+                            ui.label(RichText::new(format!("{} · {} · ", profile::gametype_name(p.Gametype), profile::build_name(p.Build))).size(13.0).color(pal().muted));
+                            let version = if p.Version.is_empty() { "?" } else { p.Version.as_str() };
+                            ui.label(RichText::new(version).size(13.0).color(if p.Version == expected { pal().green } else { pal().orange }));
+                        }
+                    });
+                });
+                ui.with_layout(egui::Layout::right_to_left(egui::Align::Center), |ui| {
+                    if running {
+                        ui.add_enabled(false, egui::Button::new(RichText::new(t(0)).size(18.0)).min_size(Vec2::new(180.0, 48.0)));
+                        let quit = egui::Button::new(RichText::new(t(284)).size(16.0).strong().color(Color32::WHITE)).fill(pal().red).min_size(Vec2::new(150.0, 48.0));
+                        if ui.add(quit).on_hover_text(t(285)).clicked() && winutil::ask(&t(285), "Project Paradise 2") {
+                            crate::game::kill_game();
+                        }
+                    } else if can_run {
+                        if primary_button(ui, t(0), Vec2::new(200.0, 48.0)).clicked() {
+                            crate::game::run_game();
+                        }
+                    } else {
+                        ui.spinner();
+                        ui.label(RichText::new(t(204)).color(pal().muted));
+                    }
+                });
+            });
+        });
+    }
+
+    /// News with its navigation in the header; the text fills the rest of the page.
+    fn news_card(&mut self, ui: &mut egui::Ui) {
+        let news = match &state::status().news {
+            Fetch::Ready(n) => Some(n.clone()),
+            _ => None,
+        };
+        card(ui, |ui| {
+            let count = news.as_ref().map_or(0, |n| n.len());
+            ui.horizontal(|ui| {
+                ui.label(RichText::new(t(287)).size(13.0).strong().color(pal().muted));
+                if count > 1 {
+                    self.news_index = self.news_index.min(count - 1);
+                    ui.with_layout(egui::Layout::right_to_left(egui::Align::Center), |ui| {
+                        if ui.add_enabled(self.news_index + 1 < count, egui::Button::new("▶")).clicked() {
+                            self.news_index += 1;
+                        }
+                        ui.label(RichText::new(format!("{} / {}", self.news_index + 1, count)).color(pal().muted));
+                        if ui.add_enabled(self.news_index > 0, egui::Button::new("◀")).clicked() {
+                            self.news_index -= 1;
+                        }
+                    });
+                }
+            });
+            ui.add_space(2.0);
             match news {
                 None => {
                     ui.spinner();
@@ -854,70 +966,16 @@ impl App {
                     self.news_index = self.news_index.min(n.len() - 1);
                     let cur = &n[self.news_index];
                     let date = cur.Date.get(..10).unwrap_or(&cur.Date);
-                    ui.label(RichText::new(format!("{} - {date}", cur.Title)).size(20.0).strong().color(pal().accent));
-                    ui.add_space(4.0);
-                    egui::ScrollArea::vertical().max_height(300.0).id_salt("news").show(ui, |ui| {
+                    ui.add(egui::Label::new(RichText::new(&cur.Title).size(20.0).strong().color(pal().accent)).wrap());
+                    ui.label(RichText::new(date).size(12.0).color(pal().muted));
+                    ui.add_space(6.0);
+                    let h = (ui.ctx().screen_rect().height() - 380.0).max(140.0);
+                    egui::ScrollArea::vertical().max_height(h).id_salt("news").show(ui, |ui| {
+                        ui.set_width(ui.available_width());
                         ui.label(RichText::new(cur.Content.replace("\r\n", "\n")).size(15.0));
                     });
-                    if n.len() > 1 {
-                        ui.horizontal(|ui| {
-                            if ui.add_enabled(self.news_index > 0, egui::Button::new("◀")).clicked() {
-                                self.news_index -= 1;
-                            }
-                            ui.label(format!("{} / {}", self.news_index + 1, n.len()));
-                            if ui.add_enabled(self.news_index + 1 < n.len(), egui::Button::new("▶")).clicked() {
-                                self.news_index += 1;
-                            }
-                        });
-                    }
                 }
             }
-        });
-        ui.add_space(12.0);
-
-        // Profile + play
-        let profiles: Vec<String> = state::profiles().iter().map(|p| p.Profilename.clone()).collect();
-        card(ui, |ui| {
-            if profiles.is_empty() {
-                ui.label(t(140));
-                if ui.button(t(18)).clicked() {
-                    self.edit = ProfileEdit::new();
-                    self.go(View::ProfileEdit);
-                }
-                return;
-            }
-            ui.horizontal(|ui| {
-                let mut sel = crate::db::get(|d| d.Usersettings.SelectedProfile).clamp(0, profiles.len() as i32 - 1) as usize;
-                let before = sel;
-                egui::ComboBox::from_id_salt("profile").width(320.0).selected_text(&profiles[sel]).show_ui(ui, |ui| {
-                    for (i, p) in profiles.iter().enumerate() {
-                        ui.selectable_value(&mut sel, i, p);
-                    }
-                });
-                if sel != before || crate::db::get(|d| d.Usersettings.SelectedProfile) as usize != sel {
-                    crate::db::update(|d| d.Usersettings.SelectedProfile = sel as i32);
-                    if let Some(p) = state::current_profile() {
-                        apply_profile_paths(&p);
-                    }
-                }
-                ui.with_layout(egui::Layout::right_to_left(egui::Align::Center), |ui| {
-                    let (can_run, running) = {
-                        let s = state::status();
-                        (s.can_run, s.game_running)
-                    };
-                    if running {
-                        ui.add_enabled(false, egui::Button::new(RichText::new(t(0)).size(18.0)).min_size(Vec2::new(200.0, 48.0)));
-                        ui.spinner();
-                    } else if can_run {
-                        if primary_button(ui, t(0), Vec2::new(200.0, 48.0)).clicked() {
-                            crate::game::run_game();
-                        }
-                    } else {
-                        ui.spinner();
-                        ui.label(RichText::new(t(204)).color(pal().muted));
-                    }
-                });
-            });
         });
     }
 
