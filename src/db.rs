@@ -3,7 +3,7 @@
 //! Rust launcher can read the settings written by the C# launcher and vice versa.
 #![allow(non_snake_case)]
 
-use crate::constants::{DOCUMENTS_FOLDER, LAUNCHER_VERSION};
+use crate::constants::{COMPAT_VERSION, DOCUMENTS_FOLDER};
 use crate::jsonx::nstr;
 use serde::{Deserialize, Serialize};
 use std::fs;
@@ -50,7 +50,7 @@ pub struct Usersettings {
 impl Default for Usersettings {
     fn default() -> Self {
         Self {
-            Launcherverion: LAUNCHER_VERSION.into(),
+            Launcherverion: COMPAT_VERSION.into(),
             Ingamename: String::new(),
             Mutexlivetime: 30,
             Acountname: None,
@@ -139,7 +139,7 @@ pub fn read() {
         get(|d| d.DatabaseVersion.clone()),
         before
     );
-    set(|d| d.Usersettings.Launcherverion = LAUNCHER_VERSION.into());
+    set(|d| d.Usersettings.Launcherverion = COMPAT_VERSION.into());
 }
 
 pub fn save() {

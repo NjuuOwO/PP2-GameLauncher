@@ -2,6 +2,8 @@
 
 A rewrite of [Project-Paradise-2/Gamelauncher](https://github.com/Project-Paradise-2/Gamelauncher)
 (C# / WPF / .NET Core 3.1, launcher version 3.1.8) in Rust, using `egui` for the UI.
+The Rust launcher has its own version (starting at 1.0.0); where the game or the server read a
+launcher version (TDU2 registry key, `dbData.db`), it still writes 3.1.8 for compatibility.
 It is a single native `Uplauncher.exe` with no .NET runtime dependency.
 
 The data formats are unchanged, so it works side by side with the C# launcher:
@@ -83,7 +85,7 @@ modification time changed.
   profile editor prefilled, "Not now"). Not shown when a profile for that exe already exists.
 * Local backups can be deleted from the list (trash icon, second click confirms).
 * **Launcher updates from GitHub Releases:** the launcher checks
-  <https://github.com/NjuuOwO/PP2-GameLauncher/releases> (latest release; tag like `v3.2.0`,
+  <https://github.com/NjuuOwO/PP2-GameLauncher/releases> (latest release; tag like `v1.1.0`,
   must be newer than the running version). If the release has an `.exe` attached, "Install and
   restart" downloads it, swaps it with the running exe (the old one is kept as
   `<name>.old.exe` and removed on the next start) and restarts. "Check for updates" in the

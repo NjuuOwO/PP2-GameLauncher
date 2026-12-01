@@ -6,7 +6,12 @@ use std::sync::LazyLock;
 pub const CDN: &str = "https://cdn.project-paradise2.de";
 pub const MODLOADER: &str = "https://mods.project-paradise2.de/TDU2Mods";
 pub const SERVER: &str = "proxy.project-paradise2.de";
+/// Version of this (Rust) launcher: shown in the UI and compared with GitHub release tags.
 pub const LAUNCHER_VERSION: &str = env!("CARGO_PKG_VERSION");
+/// Version of the C# launcher this one replaces. Still written where the game, the server or
+/// the C# launcher read a launcher version (TDU2 registry key, `dbData.db`), so nothing that
+/// checks it sees a "1.0" launcher as outdated.
+pub const COMPAT_VERSION: &str = "3.1.8";
 pub const SERVER_STATE_URL: &str = "http://194.164.199.240:8890/getwebsite";
 
 

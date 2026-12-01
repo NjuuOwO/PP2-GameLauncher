@@ -2,7 +2,7 @@
 //! Stored as `Documents/Project-Paradise 2/GameProfiles/<name>.profile` in the same JSON shape.
 #![allow(non_snake_case)]
 
-use crate::constants::{profiles_dir, LAUNCHER_VERSION};
+use crate::constants::{profiles_dir, COMPAT_VERSION};
 use crate::jsonx::{any_i64, nstr, nvec};
 use crate::lang::t;
 use crate::registry;
@@ -288,7 +288,7 @@ impl GameProfile {
         registry::update_key("GameProductVersion", &self.ProductVersion, steam);
         registry::update_key("languagePack", region_from_country(&region), steam);
         registry::update_key("language", &lang, steam);
-        registry::update_key("Project-Paradise2", LAUNCHER_VERSION, steam);
+        registry::update_key("Project-Paradise2", COMPAT_VERSION, steam);
         if let Ok(serial) = fs::read_to_string(Path::new(&self.Basedir).join("key.txt")) {
             registry::update_key("Serial", &serial, steam);
         }

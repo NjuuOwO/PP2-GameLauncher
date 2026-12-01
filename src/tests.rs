@@ -86,6 +86,9 @@ fn version_compare_and_formatting() {
     assert_eq!(net::version_cmp("3.1.10", "3.1.9"), Greater);
     assert_eq!(net::version_cmp("3.1", "3.1.0"), Equal);
     assert_eq!(net::version_cmp("3.0.9", "3.1.8"), Less);
+    // Release tags may omit trailing zeros ("v1.0" is the same release as 1.0.0).
+    assert_eq!(net::version_cmp(&crate::selfupdate::version_from_tag("v1.0"), "1.0.0"), std::cmp::Ordering::Equal);
+    assert_eq!(net::version_cmp(&crate::selfupdate::version_from_tag("v1.1"), "1.0.0"), Greater);
     assert_eq!(net::format_bytes(512), "512 B");
     assert_eq!(net::format_bytes(1536), "1.5 KB");
     assert_eq!(net::format_bytes(4472846), "4.27 MB");

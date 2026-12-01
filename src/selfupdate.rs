@@ -1,7 +1,7 @@
 //! Launcher self-update from GitHub Releases (`NjuuOwO/PP2-GameLauncher`).
 //!
 //! The newest published (non-draft, non-prerelease) release is compared with the running
-//! version by its tag (`v3.2.0` / `3.2.0`). Updating downloads the release's `.exe` asset next to
+//! version by its tag (`v1.1` / `v1.1.0` / `1.1.0`). Updating downloads the release's `.exe` asset next to
 //! the running launcher, renames the running exe to `*.old.exe` (Windows allows renaming a
 //! running exe, not overwriting it), moves the new one into place and restarts. The old file is
 //! removed on the next start.
@@ -46,7 +46,7 @@ impl Release {
     }
 }
 
-/// "v3.2.0" / "V3.2.0" / "3.2.0" / "release-3.2.0" → "3.2.0"
+/// "v1.1.0" / "V1.1.0" / "1.1.0" / "release-1.1.0" → "1.1.0"
 pub fn version_from_tag(tag: &str) -> String {
     let start = tag.find(|c: char| c.is_ascii_digit()).unwrap_or(0);
     tag[start..].trim().to_string()
