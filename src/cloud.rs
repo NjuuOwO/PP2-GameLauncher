@@ -351,10 +351,10 @@ fn upload_blocking() -> Result<(), String> {
     let zip = folder.join("Upload.zip");
     fs::create_dir_all(&folder).map_err(|e| e.to_string())?;
     if zip.exists() {
-        set_progress(t(88));
+        set_progress(t(231));
         let _ = fs::remove_file(&zip);
     }
-    set_progress(t(89));
+    set_progress(t(232));
     crate::backup::zip_dir(&SAVE_FOLDER, &zip)?;
     crate::info!("Start Upload");
     let url = format!("{CDN}/Requests/Fileupload.php?u={}", query_escape(&user));

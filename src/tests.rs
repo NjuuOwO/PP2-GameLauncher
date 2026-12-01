@@ -408,3 +408,81 @@ fn log_report_masks_private_data() {
     assert!(text.contains(r"\Users\<user>\") && !text.contains(&format!(r"\Users\{user}\")));
     assert!(text.starts_with("```") && lines >= 1);
 }
+
+/// Every language has every text and tooltip, with the same `{n}` placeholders and line breaks
+/// as English, and every `t(n)` / `tip(n)` used in the code exists.
+#[test]
+fn translations_complete_and_consistent() {
+    let v: serde_json::Value = serde_json::from_str(include_str!("../assets/lang.json")).unwrap();
+    let langs = v["languages"].as_array().unwrap();
+    assert_eq!(langs.len(), 16);
+    let en = langs.iter().find(|l| l["name"] == "English").unwrap();
+    let ph = |s: &str| {
+        let mut p: Vec<String> = regex::Regex::new(r"\{\d+\}").unwrap().find_iter(s).map(|m| m.as_str().to_string()).collect();
+        p.sort();
+        p
+    };
+    for table in ["text", "tooltip"] {
+        let reference = en[table].as_array().unwrap();
+        for l in langs {
+            let name = l["name"].as_str().unwrap();
+            let t = l[table].as_array().unwrap();
+            assert_eq!(t.len(), reference.len(), "{name}.{table}: wrong number of entries");
+            for (i, (s, e)) in t.iter().zip(reference).enumerate() {
+                let (s, e) = (s.as_str().unwrap(), e.as_str().unwrap());
+                assert!(!s.trim().is_empty(), "{name}.{table}[{i}] is empty");
+                assert_eq!(ph(s), ph(e), "{name}.{table}[{i}] placeholders differ: {s:?}");
+                // Line breaks are structural in the launcher's own texts (e.g. a path on its own
+                // line); the original translators split prose freely, so only check ids >= 142.
+                if table == "tooltip" || i >= 142 {
+                    assert_eq!(s.matches('\n').count(), e.matches('\n').count(), "{name}.{table}[{i}] line breaks differ");
+                }
+            }
+        }
+    }
+    // All ids referenced by the code exist.
+    let texts = en["text"].as_array().unwrap().len();
+    let tips = en["tooltip"].as_array().unwrap().len();
+    let re = regex::Regex::new(r"\b(t|tip)\((\d+)\)").unwrap();
+    for src in [
+        include_str!("app.rs"), include_str!("cloud.rs"), include_str!("update.rs"), include_str!("mods.rs"),
+        include_str!("game.rs"), include_str!("tray.rs"), include_str!("backup.rs"), include_str!("startup.rs"),
+        include_str!("profile.rs"), include_str!("anticheat.rs"), include_str!("lang.rs"), include_str!("hwinfo.rs"),
+    ] {
+        for c in re.captures_iter(src) {
+            let id: usize = c[2].parse().unwrap();
+            let max = if &c[1] == "tip" { tips } else { texts };
+            assert!(id < max, "{}({id}) does not exist", &c[1]);
+        }
+    }
+}
+
+#[test]
+fn relative_time_all_languages() {
+    let ago = lang::ago_in;
+    assert_eq!(ago(21 * 60, 9), "21 минуту назад");
+    assert_eq!(ago(3 * 60, 9), "3 минуты назад");
+    assert_eq!(ago(11 * 60, 9), "11 минут назад");
+    assert_eq!(ago(2 * 3600, 9), "2 часа назад");
+    assert_eq!(ago(60, 2), "před 1 minutou");
+    assert_eq!(ago(30, 2), "před 30 sekundami");
+    assert_eq!(ago(30, 3), "hace 30 segundos");
+    assert_eq!(ago(3600, 4), "il y a 1 heure");
+    assert_eq!(ago(120, 5), "2 menit yang lalu");
+    assert_eq!(ago(120, 6), "2 minuti fa");
+    assert_eq!(ago(120, 7), "prieš 2 min.");
+    assert_eq!(ago(7200, 10), "há 2 horas");
+    assert_eq!(ago(7200, 12), "2 uur geleden");
+    assert_eq!(ago(25 * 60, 13), "acum 25 de minute");
+    assert_eq!(ago(5 * 60, 13), "acum 5 minute");
+    assert_eq!(ago(3600, 13), "acum 1 oră");
+    assert_eq!(ago(45, 14), "45 saniye önce");
+    assert_eq!(ago(45, 15), "45 秒前");
+    assert_eq!(ago(45, 11), "45 seconds ago");
+    // every language gives a non-English answer where it should and never panics
+    for lid in 0..=16 {
+        for s in [0u64, 7, 61, 3 * 3600] {
+            assert!(!ago(s, lid).is_empty());
+        }
+    }
+}

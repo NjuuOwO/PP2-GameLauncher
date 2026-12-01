@@ -335,7 +335,7 @@ fn primary_button(ui: &mut egui::Ui, text: impl Into<String>, size: Vec2) -> egu
 
 fn open_dir_or_warn(path: &Path) {
     if !winutil::open_folder(path) {
-        winutil::message_async(format!("Folder not exist:\n{}", path.display()), "Project Paradise 2", Icon::Error);
+        winutil::message_async(fmt(&t(228), &[&path.display()]), "Project Paradise 2", Icon::Error);
     }
 }
 
@@ -475,7 +475,7 @@ impl App {
         let btn = Vec2::new(36.0, 26.0);
         let close_rect = egui::Rect::from_min_size(egui::pos2(rect.right() - btn.x, rect.top() + 4.0), btn);
         let min_rect = close_rect.translate(Vec2::new(-btn.x - 6.0, 0.0));
-        if ui.put(min_rect, egui::Button::new("—").frame(false)).on_hover_text("Minimize").clicked() {
+        if ui.put(min_rect, egui::Button::new("—").frame(false)).on_hover_text(t(201)).clicked() {
             ctx.send_viewport_cmd(egui::ViewportCommand::Minimized(true));
         }
         if ui.put(close_rect, egui::Button::new(RichText::new("×").size(22.0).color(RED)).frame(false)).on_hover_text(t(7)).clicked() {
@@ -589,8 +589,8 @@ impl App {
                     ui.spinner();
                 }
                 Some(n) if n.is_empty() => {
-                    ui.label(RichText::new("No News").size(20.0).strong());
-                    ui.label("No news entries available.");
+                    ui.label(RichText::new(t(202)).size(20.0).strong());
+                    ui.label(t(203));
                 }
                 Some(n) => {
                     self.news_index = self.news_index.min(n.len() - 1);
@@ -656,7 +656,7 @@ impl App {
                         }
                     } else {
                         ui.spinner();
-                        ui.label(RichText::new("Network test…").color(MUTED));
+                        ui.label(RichText::new(t(204)).color(MUTED));
                     }
                 });
             });
@@ -712,8 +712,8 @@ impl App {
                 let mut audio = self.audio.unwrap_or(AudioMode::DirectSound);
                 let before = audio;
                 let aname = |a: AudioMode| match a {
-                    AudioMode::DirectSound => "Standard (DirectSound)",
-                    AudioMode::XAudio2 => "Advanced (XAudio2)",
+                    AudioMode::DirectSound => t(223),
+                    AudioMode::XAudio2 => t(224),
                 };
                 egui::ComboBox::from_id_salt("audio").width(220.0).selected_text(aname(audio)).show_ui(ui, |ui| {
                     ui.selectable_value(&mut audio, AudioMode::DirectSound, aname(AudioMode::DirectSound));
@@ -726,7 +726,7 @@ impl App {
                     self.audio = Some(registry::audio_mode());
                 }
                 ui.end_row();
-                ui.label("Launcher logging");
+                ui.label(t(205));
                 if ui.checkbox(&mut s.Launcherlogging, "").changed() {
                     crate::db::update(|d| d.Usersettings.Launcherlogging = s.Launcherlogging);
                 }
@@ -734,7 +734,7 @@ impl App {
             });
         });
         ui.add_space(8.0);
-        if ui.button("Log").on_hover_text("Open the launcher log folder").clicked() {
+        if ui.button(t(206)).on_hover_text(t(207)).clicked() {
             open_dir_or_warn(&DOCUMENTS_FOLDER.join("Log"));
         }
     }
@@ -766,7 +766,7 @@ impl App {
                         ui.label(RichText::new(&p.Gamepath).size(12.0).color(MUTED));
                     });
                     ui.with_layout(egui::Layout::right_to_left(egui::Align::Center), |ui| {
-                        if ui.button(RichText::new("🗑").color(RED)).on_hover_text("Delete").clicked() {
+                        if ui.button(RichText::new("🗑").color(RED)).on_hover_text(t(208)).clicked() {
                             delete = Some(i);
                         }
                         if ui.button("✏").on_hover_text(t(20)).clicked() {
@@ -782,7 +782,7 @@ impl App {
         }
         if let Some(i) = delete {
             let name = &list[i].Profilename;
-            if winutil::ask(&format!("Delete profile \"{name}\"?"), "Project Paradise 2") {
+            if winutil::ask(&fmt(&t(209), &[name]), "Project Paradise 2") {
                 let _ = std::fs::remove_file(profile::profile_file(name));
                 crate::startup::reload_profiles();
             }
@@ -844,7 +844,7 @@ impl App {
                         ui.label(fmt(&t(36), &[&v.file_version]));
                     }
                     None => {
-                        ui.label(RichText::new("No Valid Gamepath selected").color(RED));
+                        ui.label(RichText::new(t(210)).color(RED));
                     }
                 }
                 ui.label(fmt(&t(37), &[&e.base_dir()]));
@@ -998,7 +998,7 @@ impl App {
         ui.add_space(10.0);
         card(ui, |ui| {
             let mut s = crate::db::get(|d| d.Usersettings.clone());
-            if ui.checkbox(&mut s.LocalBackup, "Local Backup").on_hover_text(tip(21)).changed() {
+            if ui.checkbox(&mut s.LocalBackup, t(225)).on_hover_text(tip(21)).changed() {
                 crate::db::update(|d| d.Usersettings.LocalBackup = s.LocalBackup);
                 if s.LocalBackup {
                     let _ = std::fs::create_dir_all(backups_dir());
@@ -1006,12 +1006,12 @@ impl App {
             }
             if s.LocalBackup {
                 ui.horizontal(|ui| {
-                    let names = ["On Start", "On Close"];
+                    let names = [t(226), t(227)];
                     let mut bt = s.BackupType.min(1) as usize;
                     let before = bt;
-                    egui::ComboBox::from_id_salt("bt").selected_text(names[bt]).show_ui(ui, |ui| {
-                        ui.selectable_value(&mut bt, 0, names[0]);
-                        ui.selectable_value(&mut bt, 1, names[1]);
+                    egui::ComboBox::from_id_salt("bt").selected_text(names[bt].clone()).show_ui(ui, |ui| {
+                        ui.selectable_value(&mut bt, 0, names[0].clone());
+                        ui.selectable_value(&mut bt, 1, names[1].clone());
                     })
                     .response
                     .on_hover_text(tip(23));
@@ -1124,10 +1124,10 @@ impl App {
         let build = std::env::current_exe().ok().and_then(|p| std::fs::metadata(p).ok()).and_then(|m| m.modified().ok());
         let build = build
             .and_then(|b| b.duration_since(std::time::UNIX_EPOCH).ok())
-            .map(|d| format!("{} days ago", (std::time::SystemTime::now().duration_since(std::time::UNIX_EPOCH).unwrap_or_default().as_secs().saturating_sub(d.as_secs())) / 86400))
+            .map(|d| format!("{}", (std::time::SystemTime::now().duration_since(std::time::UNIX_EPOCH).unwrap_or_default().as_secs().saturating_sub(d.as_secs())) / 86400))
             .unwrap_or_default();
         card(ui, |ui| {
-            ui.label(RichText::new(format!("Launcher {LAUNCHER_VERSION} (Rust) – build {build}")).color(MUTED));
+            ui.label(RichText::new(fmt(&t(236), &[&LAUNCHER_VERSION, &build])).color(MUTED));
             let Some(hw) = hw else {
                 ui.spinner();
                 return;
@@ -1149,9 +1149,9 @@ impl App {
             });
         });
         ui.add_space(8.0);
-        if ui.button("📋 Copy to Clipboard").clicked() {
+        if ui.button(format!("📋 {}", t(211))).clicked() {
             ctx.output_mut(|o| o.copied_text = crate::hwinfo::clipboard_report());
-            winutil::message_async("Hardware information has been copied to the clipboard.", "Project Paradise 2 - Infocreator", Icon::Info);
+            winutil::message_async(t(212), "Project Paradise 2 - Infocreator", Icon::Info);
         }
         if ui.button(format!("🗒 {}", t(180))).clicked() {
             let (text, lines) = crate::logger::report_text();
@@ -1166,7 +1166,7 @@ impl App {
         if r.clicked() {
             self.about_clicks += 1;
             if self.about_clicks == 7 {
-                winutil::message_async("Congratulations! You found the Easter Egg! 🎉", "Easter Egg Found!", Icon::Info);
+                winutil::message_async(t(234), "Easter Egg Found!", Icon::Info);
                 winutil::shell_open("https://cdn.project-paradise2.de/Requests/easteregg.html");
             }
         }
@@ -1195,10 +1195,10 @@ impl App {
                     ui.spinner();
                 }
                 Fetch::Failed => {
-                    ui.label(RichText::new("Unable to load the team list.").color(MUTED));
+                    ui.label(RichText::new(t(213)).color(MUTED));
                 }
                 Fetch::Ready(s) => {
-                    for (title, list) in [("Team Members:", &s.Team), ("Patreons:", &s.Patreons), ("Discord Booster:", &s.Booster)] {
+                    for (title, list) in [(t(214), &s.Team), (t(215), &s.Patreons), (t(216), &s.Booster)] {
                         ui.label(RichText::new(title).strong().color(ACCENT));
                         for n in list {
                             ui.label(format!("• {n}"));
@@ -1307,8 +1307,7 @@ impl App {
                                 Some(rel) => {
                                     crate::exclusions::add(&gamedir, &rel);
                                 }
-                                None => winutil::message_async(format!("The file must be inside the game folder:
-{gamedir}"), "Project Paradise 2", Icon::Warning),
+                                None => winutil::message_async(fmt(&t(229), &[&gamedir]), "Project Paradise 2", Icon::Warning),
                             }
                         }
                     }
@@ -1331,7 +1330,7 @@ impl App {
     }
 
     fn launcher_update(&mut self, ui: &mut egui::Ui) {
-        heading(ui, "Launcher Update");
+        heading(ui, t(217));
         let news = state::status().launcher_news.clone();
         let mut parts = news.splitn(2, '|');
         let online = parts.next().unwrap_or("").to_string();
@@ -1340,31 +1339,31 @@ impl App {
             let s = lock(&LUPDATE);
             (s.progress, s.done, s.failed, s.started)
         };
-        let ready = if done { "(ready for update)" } else { "" };
-        ui.label(format!("Local Version: {LAUNCHER_VERSION}  Online: {online} {ready}"));
+        let ready = if done { t(222) } else { String::new() };
+        ui.label(format!("{} {ready}", fmt(&t(221), &[&LAUNCHER_VERSION, &online])));
         card(ui, |ui| {
-            ui.label(format!("Launcher Update:\n\n{changelog}"));
+            ui.label(format!("{}\n\n{changelog}", t(235)));
         });
         ui.add_space(8.0);
         if failed {
-            ui.label(RichText::new("Failed load Updater, Perform Manual Update").color(RED));
+            ui.label(RichText::new(t(220)).color(RED));
         } else if started && !done {
             ui.add(egui::ProgressBar::new(progress).show_percentage());
         }
         ui.horizontal(|ui| {
             // The updater is only downloaded after an explicit click (the C# launcher started the
             // ~140 MB download into the game folder as soon as this page opened).
-            if !started && primary_button(ui, "Download update", Vec2::new(200.0, 36.0)).clicked() {
+            if !started && primary_button(ui, t(218), Vec2::new(200.0, 36.0)).clicked() {
                 start_launcher_update_download();
             }
-            if done && primary_button(ui, "Update", Vec2::new(160.0, 36.0)).clicked() {
+            if done && primary_button(ui, t(189), Vec2::new(160.0, 36.0)).clicked() {
                 let path = updater_path();
                 if !winutil::shell_runas(&path.to_string_lossy()) {
                     crate::error!("Failed to start updater");
                 }
                 crate::game::close_launcher();
             }
-            if ui.button("Skip").clicked() {
+            if ui.button(t(219)).clicked() {
                 self.go(View::Home);
             }
         });
@@ -1673,7 +1672,7 @@ impl App {
                 ui.horizontal(|ui| {
                     ui.vertical(|ui| {
                         ui.label(RichText::new(&m.Name).strong());
-                        ui.label(RichText::new(format!("[{}] Installed: {}", m.Version, m.Installed)).size(13.0).color(MUTED));
+                        ui.label(RichText::new(format!("[{}] {}", m.Version, fmt(&t(230), &[&m.Installed]))).size(13.0).color(MUTED));
                     });
                     ui.with_layout(egui::Layout::right_to_left(egui::Align::Center), |ui| {
                         if ui.add_enabled(!busy, egui::Button::new(RichText::new("🗑").color(RED))).clicked() {
@@ -1777,7 +1776,7 @@ fn save_comparison(ui: &mut egui::Ui, c: &crate::cloud::Compare) {
 fn save_profile(e: &mut ProfileEdit) -> bool {
     let name = e.name.trim().replace(' ', "-");
     if name.is_empty() || e.path.is_empty() {
-        winutil::message_async(fmt(&t(46), &[&name, &"Profile name / game path missing"]), "Project Paradise 2", Icon::Error);
+        winutil::message_async(fmt(&t(46), &[&name, &t(233)]), "Project Paradise 2", Icon::Error);
         return false;
     }
     match GameProfile::create(&name, &e.path, &e.args) {

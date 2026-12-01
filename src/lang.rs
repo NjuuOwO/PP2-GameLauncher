@@ -123,27 +123,70 @@ pub fn ago_in(secs: u64, lid: usize) -> String {
     } else {
         (secs / 3600, 2)
     };
+    // singular / plural
+    let sp = |one: [&'static str; 3], many: [&'static str; 3]| if n == 1 { one[unit] } else { many[unit] };
+    // Polish-style three forms: 1 / 2-4 (not 12-14) / other
+    let pl3 = |f: [[&'static str; 3]; 3]| {
+        let f = f[unit];
+        if n == 1 {
+            f[0]
+        } else if (2..=4).contains(&(n % 10)) && !(12..=14).contains(&(n % 100)) {
+            f[1]
+        } else {
+            f[2]
+        }
+    };
     match lid {
-        8 => {
-            // Polish: 1 → "sekundę", 2-4 (not 12-14) → "sekundy", else "sekund"
-            let forms = [["sekundę", "sekundy", "sekund"], ["minutę", "minuty", "minut"], ["godzinę", "godziny", "godzin"]][unit];
-            let f = if n == 1 {
-                forms[0]
+        // German
+        0 => format!("vor {n} {}", sp(["Sekunde", "Minute", "Stunde"], ["Sekunden", "Minuten", "Stunden"])),
+        // Czech (instrumental after "před")
+        2 => format!("před {n} {}", sp(["sekundou", "minutou", "hodinou"], ["sekundami", "minutami", "hodinami"])),
+        // Spanish
+        3 => format!("hace {n} {}", sp(["segundo", "minuto", "hora"], ["segundos", "minutos", "horas"])),
+        // French
+        4 => format!("il y a {n} {}", sp(["seconde", "minute", "heure"], ["secondes", "minutes", "heures"])),
+        // Indonesian (no plural)
+        5 => format!("{n} {} yang lalu", ["detik", "menit", "jam"][unit]),
+        // Italian
+        6 => format!("{n} {} fa", sp(["secondo", "minuto", "ora"], ["secondi", "minuti", "ore"])),
+        // Lithuanian (standard abbreviations avoid its three plural cases)
+        7 => format!("prieš {n} {}", ["sek.", "min.", "val."][unit]),
+        // Polish
+        8 => format!("{n} {} temu", pl3([["sekundę", "sekundy", "sekund"], ["minutę", "minuty", "minut"], ["godzinę", "godziny", "godzin"]])),
+        // Russian: 1, 21, 31… / 2-4, 22-24… / other
+        9 => {
+            let f = [["секунду", "секунды", "секунд"], ["минуту", "минуты", "минут"], ["час", "часа", "часов"]][unit];
+            let w = if n % 10 == 1 && n % 100 != 11 {
+                f[0]
             } else if (2..=4).contains(&(n % 10)) && !(12..=14).contains(&(n % 100)) {
-                forms[1]
+                f[1]
             } else {
-                forms[2]
+                f[2]
             };
-            format!("{n} {f} temu")
+            format!("{n} {w} назад")
         }
-        0 => {
-            let forms = [["Sekunde", "Sekunden"], ["Minute", "Minuten"], ["Stunde", "Stunden"]][unit];
-            format!("vor {n} {}", if n == 1 { forms[0] } else { forms[1] })
+        // Portuguese (Brazil)
+        10 => format!("há {n} {}", sp(["segundo", "minuto", "hora"], ["segundos", "minutos", "horas"])),
+        // Dutch
+        12 => format!("{n} {} geleden", sp(["seconde", "minuut", "uur"], ["seconden", "minuten", "uur"])),
+        // Romanian: 1 / 2-19 / 20+ uses "de"
+        13 => {
+            let f = [["secundă", "secunde", "de secunde"], ["minut", "minute", "de minute"], ["oră", "ore", "de ore"]][unit];
+            let w = if n == 1 {
+                f[0]
+            } else if (1..=19).contains(&(n % 100)) {
+                f[1]
+            } else {
+                f[2]
+            };
+            format!("acum {n} {w}")
         }
-        _ => {
-            let forms = [["second", "seconds"], ["minute", "minutes"], ["hour", "hours"]][unit];
-            format!("{n} {} ago", if n == 1 { forms[0] } else { forms[1] })
-        }
+        // Turkish (no plural after numbers)
+        14 => format!("{n} {} önce", ["saniye", "dakika", "saat"][unit]),
+        // Chinese
+        15 => format!("{n} {}前", ["秒", "分钟", "小时"][unit]),
+        // English, English (UK), Debug
+        _ => format!("{n} {} ago", sp(["second", "minute", "hour"], ["seconds", "minutes", "hours"])),
     }
 }
 

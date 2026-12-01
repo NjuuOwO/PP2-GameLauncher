@@ -80,7 +80,7 @@ fn current_download(value: f32, state_text: String, state2: &str, speed: &str) {
     let mut ui = lock(&UI);
     ui.dl = value.clamp(0.0, 1.0);
     ui.dl_text = state_text;
-    ui.status = format!("Status: {state2} at ⬇ {speed}");
+    ui.status = fmt(&t(245), &[&state2, &speed]);
     ui.status_visible = true;
     drop(ui);
     state::repaint();
@@ -279,7 +279,7 @@ fn run(download: bool) {
         return;
     }
     if unpacked1 || unpacked2 {
-        status(format!("{} mixed game?", t(77)));
+        status(fmt(&t(237), &[&t(77)]));
         crate::error!("Both unpacked and packed game files detected.");
         return;
     }
@@ -384,7 +384,7 @@ fn run(download: bool) {
     // Phase 3: create directories + download.
     if queue.len() > 70 {
         print(t(96), DARK_RED);
-        status(t(97));
+        status(t(96));
         crate::error!("Stop Gameupdate, To many Missing File. Looks to an not Correct installed Game..");
         return;
     }
@@ -484,13 +484,13 @@ pub fn download_jobs(jobs: &[Job], root: &Path, base_url: &str, game_ui: bool) -
             ui.total_text = format!("{} / {need} – {pct}%", a.done);
             ui.dl = file_frac.clamp(0.0, 1.0);
             ui.dl_text = fmt(&t(102), &[&names, &((file_frac * 100.0) as i32)]);
-            ui.status = format!("Status: {sizes} at ⬇ {}/s", a.speed);
+            ui.status = fmt(&t(245), &[&sizes, &format!("{}/s", a.speed)]);
             ui.status_visible = true;
             drop(ui);
             state::repaint();
         } else {
             crate::mods::install_progress(
-                &format!("Downloading: {names} {} / {} ({}/{need})", format_bytes(got as i64), format_bytes(total as i64), a.done),
+                &fmt(&t(244), &[&names, &format_bytes(got as i64), &format_bytes(total as i64), &a.done, &need]),
                 overall,
                 &a.speed,
             );

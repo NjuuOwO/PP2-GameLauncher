@@ -209,7 +209,7 @@ fn send(msg: impl Into<String>) {
 /// Progress callback used by the shared downloader.
 pub fn install_progress(msg: &str, pct: f32, speed: &str) {
     let mut i = lock(&INSTALL);
-    i.status = if speed.is_empty() { msg.to_string() } else { format!("{msg} at ⬇ {speed}/s") };
+    i.status = if speed.is_empty() { msg.to_string() } else { fmt(&t(245), &[&msg, &format!("{speed}/s")]) };
     i.progress = pct;
     drop(i);
     state::repaint();
@@ -261,7 +261,7 @@ fn install_body(entry: &ModEntry) {
             let p = join_game(&gamedir, d);
             if !p.is_dir() && std::fs::create_dir_all(&p).is_ok() {
                 crate::logger::mod_log(&m.Modname, &format!("[MOD] Create Directory: {}", p.display()));
-                send(format!("Create missing path: {d}"));
+                send(fmt(&t(238), &[d]));
             }
         }
 
@@ -273,7 +273,7 @@ fn install_body(entry: &ModEntry) {
                 present.push((f, p));
             } else {
                 crate::logger::mod_log(&m.Modname, &format!("[MOD] Add File to Download: {}", f.FileName));
-                send(format!("Add file to reload: {}", f.FileName));
+                send(fmt(&t(239), &[&f.FileName]));
                 jobs.push(crate::update::Job { name: f.FileName.clone(), rel: f.FilePath.clone() });
             }
         }
@@ -282,15 +282,15 @@ fn install_body(entry: &ModEntry) {
         for ((f, p), h) in present.iter().zip(hashes) {
             let size = std::fs::metadata(p).map(|m| m.len() as i64).unwrap_or(-1);
             if !h.unwrap_or_default().eq_ignore_ascii_case(&f.FileHash) {
-                send(format!("File changed: {} reload needed", f.FileName));
+                send(fmt(&t(240), &[&f.FileName]));
                 crate::logger::mod_log(&m.Modname, &format!("[MOD] File is Changed, Add to Redownload: {}", f.FileName));
                 jobs.push(crate::update::Job { name: f.FileName.clone(), rel: f.FilePath.clone() });
             } else if size != f.FileSize {
-                send(format!("File size difference: {} reload needed", f.FileName));
+                send(fmt(&t(241), &[&f.FileName]));
                 crate::logger::mod_log(&m.Modname, &format!("[MOD] File has Different Size: {}", f.FileName));
                 jobs.push(crate::update::Job { name: f.FileName.clone(), rel: f.FilePath.clone() });
             } else {
-                send(format!("Files are ok: {} no reload needed", f.FileName));
+                send(fmt(&t(242), &[&f.FileName]));
                 crate::logger::mod_log(&m.Modname, &format!("[MOD] File is not Changed: {}", f.FileName));
             }
         }
@@ -305,7 +305,7 @@ fn install_body(entry: &ModEntry) {
         i.finished = true;
         i.progress = 1.0;
         i.title = fmt(&t(129), &[&m.Modname]);
-        i.status = if jobs.is_empty() { "Installation complete".into() } else { "Mod installation finished".into() };
+        i.status = t(243);
         drop(i);
         state::repaint();
     }

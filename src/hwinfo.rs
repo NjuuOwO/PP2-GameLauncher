@@ -209,7 +209,7 @@ fn nat_text(mask_ip: bool) -> String {
 
 pub fn network_text() -> String {
     if !lock(&crate::nat::RESULT).done {
-        return "Network test running…".into();
+        return crate::lang::t(204);
     }
     nat_text(false)
 }
