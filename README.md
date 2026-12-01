@@ -92,7 +92,8 @@ modification time changed.
   must be newer than the running version). If the release has an `.exe` attached, "Install and
   restart" downloads it, swaps it with the running exe (the old one is kept as
   `<name>.old.exe` and removed on the next start) and restarts. "Check for updates" in the
-  settings checks on demand.
+  settings checks on demand. Release notes are shown with basic Markdown (headings, lists,
+  bold / italic, code, links).
 * **Resizable window:** drag any edge or corner, maximise with the title-bar button or a
   double-click; minimum size 960 x 620. Pages scroll when they do not fit; the sidebar
   categories scroll between the logo and the footer (avatar, version stay in place).
@@ -170,4 +171,5 @@ src/selfupdate.rs  launcher self-update from GitHub Releases
 src/theme.rs       dark / light palette, text size, launcher_ui.json
 src/tray.rs        tray icon and menu
 src/backup.rs      save archives, restore
+src/markdown.rs    Markdown rendering for release notes
 ```

@@ -16,6 +16,7 @@ mod jsonx;
 mod lang;
 #[macro_use]
 mod logger;
+mod markdown;
 mod mods;
 mod nat;
 mod net;

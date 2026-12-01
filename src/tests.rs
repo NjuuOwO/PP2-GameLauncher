@@ -506,3 +506,39 @@ fn install_guide_assembles() {
         std::fs::write(std::env::temp_dir().join("guide-install.html"), &html).unwrap();
     }
 }
+
+#[test]
+fn markdown_release_notes() {
+    use crate::markdown::{inline, parse, Block, Span};
+    let text = "Intro line\r\ncontinues here.\r\n\r\n### Changes\n- **Bold** item with `code`\n  - nested [link](https://example.com/a)\n1. first\n\n---\n> quoted\n```\nraw *text*\n```\n**Full Changelog**: https://github.com/o/r/compare/v1.0...v1.0.1";
+    let b = parse(text);
+    assert_eq!(b.len(), 9, "{b:#?}");
+    assert!(matches!(&b[0], Block::Paragraph(s) if s[0].text == "Intro line continues here."));
+    assert!(matches!(&b[1], Block::Heading(3, s) if s[0].text == "Changes"));
+    match &b[2] {
+        Block::Bullet(0, s) => {
+            assert_eq!(s[0], Span { text: "Bold".into(), bold: true, ..Default::default() });
+            assert_eq!(s[1].text, " item with ");
+            assert!(s[2].code && s[2].text == "code");
+        }
+        other => panic!("{other:?}"),
+    }
+    assert!(matches!(&b[3], Block::Bullet(1, s) if s[1].link.as_deref() == Some("https://example.com/a") && s[1].text == "link"));
+    assert!(matches!(&b[4], Block::Numbered(0, n, s) if n == "1." && s[0].text == "first"));
+    assert_eq!(b[5], Block::Rule);
+    assert!(matches!(&b[6], Block::Quote(s) if s[0].text == "quoted"));
+    assert_eq!(b[7], Block::Code(vec!["raw *text*".into()]));
+    match &b[8] {
+        Block::Paragraph(s) => {
+            assert!(s[0].bold && s[0].text == "Full Changelog");
+            assert_eq!(s.last().unwrap().link.as_deref(), Some("https://github.com/o/r/compare/v1.0...v1.0.1"));
+        }
+        other => panic!("{other:?}"),
+    }
+    // Underscores in names stay, a trailing dot is not part of a URL, unclosed markers do not panic.
+    assert_eq!(inline("file_name_here")[0].text, "file_name_here");
+    assert_eq!(inline("see https://x.org/a.")[1].link.as_deref(), Some("https://x.org/a"));
+    let _ = inline("**unclosed `tick [bracket](");
+    let _ = parse("```\nnever closed");
+}
+

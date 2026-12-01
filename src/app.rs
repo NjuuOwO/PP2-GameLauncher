@@ -121,7 +121,8 @@ pub struct App {
     backups: Option<(std::time::Instant, Vec<crate::backup::BackupEntry>)>,
     confirm_delete: Option<(PathBuf, std::time::Instant)>,
     audio: Option<AudioMode>,
-    cjk_loaded: bool,
+    /// Font set currently loaded (None until the first call): Some(true) = with the CJK font.
+    cjk_loaded: Option<bool>,
     prefs: crate::theme::UiPrefs,
     /// Preferences changed by a drag (colour picker): saved once the mouse is released.
     prefs_dirty: bool,
@@ -164,7 +165,7 @@ impl App {
             backups: None,
             confirm_delete: None,
             audio: None,
-            cjk_loaded: false,
+            cjk_loaded: None,
             prefs,
             prefs_dirty: false,
             theme_poll: std::time::Instant::now(),
@@ -181,6 +182,18 @@ impl App {
                 "about" => Some(View::About),
                 "mods" => Some(View::ModBrowser),
                 "update" => Some(View::GameUpdate),
+                "launcher_update" => {
+                    // Sample release with every Markdown element the notes renderer supports.
+                    let body = "Short intro with **bold**, *italic* and `code`.\n\n## What's new\n- Exe icon and version info\n- Install guide with a **language picker**\n  - new screenshots\n  - updated text\n1. Download `Uplauncher.exe`\n2. Replace the old file\n\n> Settings are kept.\n\n```\nUplauncher.exe -Skipupnp\n```\n---\n**Full Changelog**: https://github.com/NjuuOwO/PP2-GameLauncher/compare/v1.0...v1.0.1";
+                    lock(&crate::selfupdate::STATE).check = crate::selfupdate::Check::Available(crate::selfupdate::Release {
+                        tag_name: "v9.9.9".into(),
+                        name: Some("9.9.9".into()),
+                        body: Some(body.into()),
+                        html_url: "https://github.com/NjuuOwO/PP2-GameLauncher/releases".into(),
+                        assets: Vec::new(),
+                    });
+                    Some(View::LauncherUpdate)
+                }
                 "installed" => Some(View::InstalledMods),
                 "mods_queue" => {
                     std::thread::spawn(|| {
@@ -231,12 +244,23 @@ impl App {
     /// The CJK font is large – only load it when Chinese is selected.
     fn sync_fonts(&mut self, ctx: &egui::Context) {
         let want = crate::db::get(|d| d.Usersettings.LangId) == 15;
-        if want == self.cjk_loaded {
+        if Some(want) == self.cjk_loaded {
             return;
         }
         let mut fonts = egui::FontDefinitions::default();
+        let windir = std::env::var("SystemRoot").unwrap_or_else(|_| r"C:\Windows".into());
+        // "bold" family for Markdown bold text (egui has no bold weight of its own); falls back
+        // to the normal fonts, so the family always exists.
+        let mut bold = Vec::new();
+        for f in ["seguisb.ttf", "segoeuib.ttf"] {
+            if let Ok(bytes) = std::fs::read(Path::new(&windir).join("Fonts").join(f)) {
+                fonts.font_data.insert("bold".into(), egui::FontData::from_owned(bytes));
+                bold.push("bold".to_string());
+                break;
+            }
+        }
+        bold.extend(fonts.families.get(&egui::FontFamily::Proportional).cloned().unwrap_or_default());
         if want {
-            let windir = std::env::var("SystemRoot").unwrap_or_else(|_| r"C:\Windows".into());
             for f in ["msyh.ttc", "simsun.ttc", "msjh.ttc"] {
                 if let Ok(bytes) = std::fs::read(Path::new(&windir).join("Fonts").join(f)) {
                     fonts.font_data.insert("cjk".into(), egui::FontData::from_owned(bytes));
@@ -247,8 +271,12 @@ impl App {
                 }
             }
         }
+        if want && fonts.font_data.contains_key("cjk") {
+            bold.push("cjk".into());
+        }
+        fonts.families.insert(egui::FontFamily::Name(crate::markdown::BOLD.into()), bold);
         ctx.set_fonts(fonts);
-        self.cjk_loaded = want;
+        self.cjk_loaded = Some(want);
     }
 
     fn go(&mut self, v: View) {
@@ -1672,8 +1700,9 @@ impl App {
             if let Some(name) = release.name.as_deref().filter(|n| !n.trim().is_empty()) {
                 ui.label(RichText::new(name).color(pal().accent));
             }
-            egui::ScrollArea::vertical().id_salt("release_notes").max_height(260.0).show(ui, |ui| {
-                ui.label(release.body.clone().unwrap_or_default().replace("\r\n", "\n"));
+            let notes_h = (ui.ctx().screen_rect().height() - 360.0).max(220.0);
+            egui::ScrollArea::vertical().id_salt("release_notes").max_height(notes_h).show(ui, |ui| {
+                crate::markdown::show(ui, release.body.as_deref().unwrap_or_default());
             });
         });
         ui.add_space(8.0);
