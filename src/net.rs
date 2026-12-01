@@ -48,6 +48,35 @@ pub fn get_string_with(url: &str, timeout_secs: u64, headers: &[(&str, &str)]) -
     r.into_string().map_err(|e| e.to_string())
 }
 
+/// Result of a conditional GET.
+pub enum Conditional {
+    /// 304: the cached copy is still current.
+    NotModified,
+    Fresh { body: String, etag: Option<String>, last_modified: Option<String> },
+}
+
+/// GET that sends `If-None-Match` / `If-Modified-Since` when a cached copy exists, so an
+/// unchanged file costs a few hundred bytes instead of the whole body.
+pub fn get_conditional(url: &str, timeout_secs: u64, etag: Option<&str>, last_modified: Option<&str>) -> Result<Conditional> {
+    let mut req = AGENT.get(url).timeout(Duration::from_secs(timeout_secs));
+    if let Some(e) = etag {
+        req = req.set("If-None-Match", e);
+    }
+    if let Some(l) = last_modified {
+        req = req.set("If-Modified-Since", l);
+    }
+    let r = req.call().map_err(err)?;
+    if r.status() == 304 {
+        return Ok(Conditional::NotModified);
+    }
+    let etag = r.header("ETag").map(str::to_string);
+    let last_modified = r.header("Last-Modified").map(str::to_string);
+    // into_string() stops at 10 MB; some Modpack.json files are several MB, so read directly.
+    let mut body = String::new();
+    r.into_reader().take(64 * 1024 * 1024).read_to_string(&mut body).map_err(|e| e.to_string())?;
+    Ok(Conditional::Fresh { body, etag, last_modified })
+}
+
 /// GET returning raw bytes.
 pub fn get_bytes(url: &str, timeout_secs: u64) -> Result<Vec<u8>> {
     let r = AGENT.get(url).timeout(Duration::from_secs(timeout_secs)).call().map_err(err)?;

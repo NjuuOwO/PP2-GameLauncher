@@ -106,7 +106,8 @@ pub struct App {
     view: View,
     logo: TextureHandle,
     avatar: Option<(u64, TextureHandle)>,
-    mod_tex: HashMap<(u64, usize), TextureHandle>,
+    /// Mod pictures by (load generation, slot); the entry address detects a replaced mod.
+    mod_tex: HashMap<(u64, usize), (usize, TextureHandle)>,
     news_index: usize,
     edit: ProfileEdit,
     cloud_user: String,
@@ -301,8 +302,7 @@ impl App {
             }
         }
         if v == View::ModBrowser && lock(&BROWSER).generation == 0 {
-            let page = lock(&BROWSER).page;
-            mods::load_page(page);
+            mods::load_all();
         }
         if v == View::Home {
             crate::startup::refresh_home();
@@ -1790,21 +1790,24 @@ impl App {
     }
 
     fn mod_texture(&mut self, ctx: &egui::Context, gen: u64, idx: usize, entry: &ModEntry) -> Option<TextureHandle> {
-        if let Some(t) = self.mod_tex.get(&(gen, idx)) {
-            return Some(t.clone());
+        let id = entry as *const ModEntry as usize;
+        if let Some((e, t)) = self.mod_tex.get(&(gen, idx)) {
+            if *e == id {
+                return Some(t.clone());
+            }
         }
         let img = entry.image.clone()?;
         let tex = ctx.load_texture(format!("mod-{gen}-{idx}"), img, egui::TextureOptions::LINEAR);
         self.mod_tex.retain(|(g, _), _| *g == gen);
-        self.mod_tex.insert((gen, idx), tex.clone());
+        self.mod_tex.insert((gen, idx), (id, tex.clone()));
         Some(tex)
     }
 
     fn mod_browser(&mut self, ui: &mut egui::Ui, ctx: &egui::Context) {
         heading(ui, t(32));
-        let (entries, status, page, total, gen, loading) = {
+        let (entries, status, gen, loading) = {
             let b = lock(&BROWSER);
-            (b.entries.clone(), b.status.clone(), b.page, b.total, b.generation, b.loading)
+            (b.entries.clone(), b.status.clone(), b.generation, b.loading)
         };
         let profile = state::current_profile();
         ui.horizontal(|ui| {
@@ -1818,6 +1821,8 @@ impl App {
             ui.label(RichText::new(status).color(pal().muted));
             if loading {
                 ui.spinner();
+            } else if ui.button("⟳").on_hover_text(t(8)).clicked() {
+                mods::load_all();
             }
         });
         ui.add_space(6.0);
@@ -1828,6 +1833,10 @@ impl App {
         ui.horizontal_wrapped(|ui| {
             ui.spacing_mut().item_spacing = Vec2::new(12.0, 12.0);
             for (i, e) in entries.iter().enumerate() {
+                // Placeholder only while loading; a mod that failed to load is left out.
+                if e.is_none() && !loading {
+                    continue;
+                }
                 let (rect, resp) = ui.allocate_exact_size(Vec2::new(card_w, 210.0), Sense::click());
                 let painter = ui.painter_at(rect);
                 let hovered = resp.hovered();
@@ -1879,16 +1888,6 @@ impl App {
             }
         });
         ui.add_space(8.0);
-        let last = mods::last_page(total);
-        ui.horizontal(|ui| {
-            if ui.add_enabled(page > 0 && !loading, egui::Button::new("◀")).clicked() {
-                mods::load_page(page - 1);
-            }
-            ui.label(format!("{} | {}", page + 1, last + 1));
-            if ui.add_enabled(page < last && !loading, egui::Button::new("▶")).clicked() {
-                mods::load_page(page + 1);
-            }
-        });
         if let Some(i) = open {
             self.go(View::ModDetail(i));
         }

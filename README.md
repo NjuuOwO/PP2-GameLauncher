@@ -79,6 +79,12 @@ modification time changed.
   (in the background), shows "update available x -> y" / "up to date" / "not found" and has
   "Update" per mod and "Update all". Mods installed by this launcher remember their project;
   older installs are matched by name once and then remembered in the profile.
+* **Mod browser:** all mods in one scrolling list (no pages). Each mod's `Modpack.json` (the
+  server embeds the picture as a base64 PNG, up to ~4 MB) is cached in
+  `%LOCALAPPDATA%\PP2\ModCache` without the picture plus a ≤512 px thumbnail and the ETag.
+  Cached mods are shown at once; the server is then asked with `If-None-Match` which mods
+  changed and only those are downloaded (~40 MB → a few KB on later visits). Without a
+  connection the cache is used. The mod update check uses the same cache.
 * **Mod download queue:** tick several mods in the mod browser (or "Add to queue" on a mod
   page); the queue survives page changes and is installed one after another with
   "Download all". "Clear selection" empties it.
@@ -175,4 +181,5 @@ src/theme.rs       dark / light palette, text size, launcher_ui.json
 src/tray.rs        tray icon and menu
 src/backup.rs      save archives, restore
 src/markdown.rs    Markdown rendering for release notes
+src/modcache.rs    disk cache for mod manifests and thumbnails (ETag)
 ```

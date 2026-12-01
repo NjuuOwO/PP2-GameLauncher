@@ -74,7 +74,6 @@ pub struct ModEntry {
 }
 
 pub struct Browser {
-    pub page: i64,
     pub total: i64,
     pub entries: Vec<Option<Arc<ModEntry>>>,
     pub status: String,
@@ -84,7 +83,7 @@ pub struct Browser {
 }
 
 pub static BROWSER: LazyLock<Mutex<Browser>> = LazyLock::new(|| {
-    Mutex::new(Browser { page: 0, total: 0, entries: Vec::new(), status: String::new(), loading: false, generation: 0 })
+    Mutex::new(Browser { total: 0, entries: Vec::new(), status: String::new(), loading: false, generation: 0 })
 });
 
 static GENERATION: AtomicU64 = AtomicU64::new(0);
@@ -101,16 +100,52 @@ fn build_flag() -> i32 {
     }
 }
 
-pub fn last_page(total: i64) -> i64 {
+fn last_page(total: i64) -> i64 {
     (total / PAGE_SIZE).max(0)
 }
 
-/// Loads mod list page `page` (count + list + every Modpack.json concurrently).
-pub fn load_page(page: i64) {
+/// The complete mod list of the server (all list pages fetched in parallel; small JSON).
+/// `Err` when the server could not be reached at all.
+fn fetch_all_infos() -> Result<Vec<ModInfo>, String> {
+    let g = build_flag();
+    let total = crate::net::get_string(&format!("{}?g={g}&c=1", api()), 10)?.trim().parse::<i64>().unwrap_or(0);
+    let pages = last_page(total) + 1;
+    let lists: Vec<Result<Vec<ModInfo>, String>> = std::thread::scope(|s| {
+        let hs: Vec<_> = (0..pages)
+            .map(|p| {
+                s.spawn(move || {
+                    let text = crate::net::get_string(&format!("{}?p={p}&g={g}", api()), 10)?;
+                    if text.trim() == "NoMods" {
+                        return Ok(Vec::new());
+                    }
+                    serde_json::from_str::<Root>(&text).map(|r| r.data).map_err(|e| format!("Failed get Modlist: {e} Build: {g} Page: {p}"))
+                })
+            })
+            .collect();
+        hs.into_iter().map(|h| h.join().unwrap_or_else(|_| Err("list thread panicked".into()))).collect()
+    });
+    let mut infos = Vec::new();
+    for l in lists {
+        infos.extend(l?);
+    }
+    // Pages can overlap when the list changes while loading.
+    let mut seen = std::collections::HashSet::new();
+    infos.retain(|i| seen.insert((i.Publisher.to_lowercase(), i.ModPath.clone())));
+    Ok(infos)
+}
+
+fn manifest_url(info: &ModInfo) -> String {
+    format!("{MODLOADER}/{}/{}/Modpack.json", escape_data(&info.Publisher), escape_data(&info.ModPath))
+}
+
+/// Loads every mod of the server into the browser (one scrolling list, no pages). Manifests and
+/// pictures come from the disk cache when unchanged; 6 mods are loaded at a time and each card
+/// appears as soon as its mod is ready.
+pub fn load_all() {
     let gen = GENERATION.fetch_add(1, Ordering::SeqCst) + 1;
     {
         let mut b = lock(&BROWSER);
-        b.page = page;
+        b.total = 0;
         b.entries.clear();
         b.loading = true;
         b.status = t(134);
@@ -119,70 +154,81 @@ pub fn load_page(page: i64) {
     state::status().working = true;
     state::repaint();
     std::thread::spawn(move || {
-        let g = build_flag();
-        let count = std::thread::spawn(move || crate::net::get_string(&format!("{}?g={g}&c=1", api()), 10));
-        let list = crate::net::get_string(&format!("{}?p={page}&g={g}", api()), 10);
-        let total = count.join().ok().and_then(|r| r.ok()).and_then(|s| s.trim().parse::<i64>().ok());
         let alive = || GENERATION.load(Ordering::SeqCst) == gen;
-        if !alive() {
-            return;
-        }
-        if let Some(total) = total {
-            lock(&BROWSER).total = total;
-        }
-        let infos = match list {
-            Ok(s) if s.trim() == "NoMods" => {
+        let finish = |status: Option<String>| {
+            if alive() {
                 let mut b = lock(&BROWSER);
-                b.status = t(133);
                 b.loading = false;
+                if let Some(st) = status {
+                    b.status = st;
+                }
                 state::status().working = false;
                 state::repaint();
-                return;
-            }
-            Ok(s) => match serde_json::from_str::<Root>(&s) {
-                Ok(r) => r.data,
-                Err(e) => {
-                    crate::error!("Failed get Modlist: {e} Build: {g} Currentpage: {page}");
-                    Vec::new()
-                }
-            },
-            Err(e) => {
-                crate::error!("[DISCOVERY] Error in RequestModData: {e}");
-                Vec::new()
             }
         };
-        lock(&BROWSER).entries = vec![None; infos.len()];
+        let infos = match fetch_all_infos() {
+            Ok(i) => i,
+            Err(e) => {
+                crate::error!("[DISCOVERY] Error in RequestModData: {e}");
+                return finish(Some(t(133)));
+            }
+        };
+        if infos.is_empty() {
+            return finish(Some(t(133)));
+        }
+        let n = infos.len();
+        {
+            let mut b = lock(&BROWSER);
+            b.total = n as i64;
+            b.entries = vec![None; n];
+        }
         state::repaint();
-        std::thread::scope(|s| {
-            for (i, info) in infos.into_iter().enumerate() {
-                s.spawn(move || {
-                    let url = format!("{MODLOADER}/{}/{}/Modpack.json", escape_data(&info.Publisher), escape_data(&info.ModPath));
-                    let parsed = crate::net::get_string(&url, 15).map_err(|e| e).and_then(|s| serde_json::from_str::<GameMod>(&s).map_err(|e| e.to_string()));
-                    match parsed {
-                        Ok(data) => {
-                            crate::info!("Deserialize Modinfo: {} v.: {}", data.Modname, data.Modversion);
-                            let image = state::decode_image(&data.Modimage, 512);
-                            let entry = Arc::new(ModEntry { info, data: GameMod { Modimage: Vec::new(), ..data }, image });
-                            if alive() {
-                                let mut b = lock(&BROWSER);
-                                if let Some(slot) = b.entries.get_mut(i) {
-                                    *slot = Some(entry);
-                                }
-                                let loaded = b.entries.iter().filter(|e| e.is_some()).count() as i64;
-                                b.status = fmt(&t(132), &[&(loaded + page * PAGE_SIZE), &b.total]);
-                            }
+        let set = |i: usize, info: &ModInfo, data: GameMod, image: Option<ColorImage>| {
+            if !alive() {
+                return;
+            }
+            let entry = Arc::new(ModEntry { info: info.clone(), data, image });
+            let mut b = lock(&BROWSER);
+            if let Some(slot) = b.entries.get_mut(i) {
+                *slot = Some(entry);
+            }
+            let loaded = b.entries.iter().filter(|e| e.is_some()).count();
+            b.status = fmt(&t(132), &[&loaded, &n]);
+        };
+        // 1) Everything already on disk is shown at once, 2) then the server is asked which
+        // mods changed; only those are downloaded and replaced (6 at a time).
+        let run = |work: &(dyn Fn(usize) + Sync)| {
+            let next = std::sync::atomic::AtomicUsize::new(0);
+            std::thread::scope(|s| {
+                for _ in 0..6.min(n) {
+                    s.spawn(|| loop {
+                        let i = next.fetch_add(1, Ordering::SeqCst);
+                        if i >= n || !alive() {
+                            break;
                         }
-                        Err(e) => crate::error!("[DISCOVERY] Failed get mod from Remote=> {e}"),
-                    }
-                    state::repaint();
-                });
+                        work(i);
+                    });
+                }
+            });
+            state::repaint();
+        };
+        run(&|i| {
+            if let Some((data, image)) = crate::modcache::cached(&manifest_url(&infos[i]), true) {
+                set(i, &infos[i], data, image);
             }
         });
-        if alive() {
-            lock(&BROWSER).loading = false;
-            state::status().working = false;
-            state::repaint();
-        }
+        run(&|i| match crate::modcache::revalidate(&manifest_url(&infos[i]), true) {
+            Ok(Some((data, image))) => {
+                crate::info!("Deserialize Modinfo: {} v.: {}", data.Modname, data.Modversion);
+                set(i, &infos[i], data, image);
+                state::repaint();
+            }
+            Ok(None) => crate::info!("Mod unchanged (cache): {}", infos[i].ModPath),
+            Err(e) => crate::error!("[DISCOVERY] Failed get mod from Remote=> {e}"),
+        });
+        // Slots of mods that failed to load stay empty (indices must not shift: an open
+        // detail page refers to its slot); the browser hides them once loading is done.
+        finish(None);
     });
 }
 
@@ -361,9 +407,7 @@ pub static MOD_UPDATES: LazyLock<Mutex<UpdateCheck>> =
     LazyLock::new(|| Mutex::new(UpdateCheck { running: false, updating_all: false, results: Default::default() }));
 
 fn fetch_manifest(info: &ModInfo) -> Option<GameMod> {
-    let url = format!("{MODLOADER}/{}/{}/Modpack.json", escape_data(&info.Publisher), escape_data(&info.ModPath));
-    let text = crate::net::get_string(&url, 20).ok()?;
-    serde_json::from_str::<GameMod>(&text).ok().map(|m| GameMod { Modimage: Vec::new(), ..m })
+    crate::modcache::fetch(&manifest_url(info), false).ok().map(|(m, _)| m)
 }
 
 /// Checks the installed mods of the current profile against the mod browser (background).
@@ -381,24 +425,11 @@ pub fn check_updates() {
     state::repaint();
     std::thread::spawn(|| {
         let installed = state::current_profile().map(|p| p.Usermods).unwrap_or_default();
-        let g = build_flag();
         let mut results = std::collections::HashMap::new();
         if !installed.is_empty() {
-            // All list pages (small JSON) in parallel.
-            let total = crate::net::get_string(&format!("{}?g={g}&c=1", api()), 10).ok().and_then(|s| s.trim().parse::<i64>().ok()).unwrap_or(0);
-            let pages = last_page(total) + 1;
-            let infos: Vec<ModInfo> = std::thread::scope(|s| {
-                let hs: Vec<_> = (0..pages)
-                    .map(|p| s.spawn(move || {
-                        crate::net::get_string(&format!("{}?p={p}&g={g}", api()), 10)
-                            .ok()
-                            .filter(|t| t.trim() != "NoMods")
-                            .and_then(|t| serde_json::from_str::<Root>(&t).ok())
-                            .map(|r| r.data)
-                            .unwrap_or_default()
-                    }))
-                    .collect();
-                hs.into_iter().flat_map(|h| h.join().unwrap_or_default()).collect()
+            let infos: Vec<ModInfo> = fetch_all_infos().unwrap_or_else(|e| {
+                crate::error!("Mod update check: {e}");
+                Vec::new()
             });
             // Known projects first; scan all manifests only if some install has no project info.
             let known: Vec<&ModInfo> = infos

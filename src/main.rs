@@ -17,6 +17,7 @@ mod lang;
 #[macro_use]
 mod logger;
 mod markdown;
+mod modcache;
 mod mods;
 mod nat;
 mod notify;

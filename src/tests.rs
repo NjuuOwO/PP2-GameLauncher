@@ -542,3 +542,85 @@ fn markdown_release_notes() {
     let _ = parse("```\nnever closed");
 }
 
+#[test]
+fn mod_cache_conditional() {
+    use base64::Engine;
+    use std::io::{BufRead, BufReader, Write};
+    use std::sync::atomic::{AtomicUsize, Ordering};
+    use std::sync::Arc;
+
+    // Manifest with a 900x600 opaque picture (must become a ≤512 px JPEG thumbnail).
+    let img = image::RgbImage::from_fn(900, 600, |x, y| image::Rgb([(x % 255) as u8, (y % 255) as u8, 90]));
+    let mut png = std::io::Cursor::new(Vec::new());
+    image::DynamicImage::ImageRgb8(img).write_to(&mut png, image::ImageFormat::Png).unwrap();
+    let b64 = base64::engine::general_purpose::STANDARD.encode(png.into_inner());
+    let body = format!(r#"{{"Modname":"Cache Test","Modversion":"1.2","ProjectName":"CacheTest","ModCreator":"Tester","Modimage":"{b64}","File":[],"Directorys":[]}}"#);
+
+    // Request 1: 200 + ETag. Request 2: 304 if the ETag is sent. Request 3+: 500 (server down).
+    let listener = std::net::TcpListener::bind("127.0.0.1:0").unwrap();
+    let port = listener.local_addr().unwrap().port();
+    let requests = Arc::new(AtomicUsize::new(0));
+    let full_bodies = Arc::new(AtomicUsize::new(0));
+    {
+        let (requests, full_bodies, body) = (requests.clone(), full_bodies.clone(), body.clone());
+        std::thread::spawn(move || {
+            for stream in listener.incoming().flatten() {
+                let mut reader = BufReader::new(stream.try_clone().unwrap());
+                let mut etag_sent = false;
+                loop {
+                    let mut line = String::new();
+                    if reader.read_line(&mut line).unwrap_or(0) == 0 || line == "\r\n" {
+                        break;
+                    }
+                    if line.to_ascii_lowercase().starts_with("if-none-match:") && line.contains("\"v1\"") {
+                        etag_sent = true;
+                    }
+                }
+                let n = requests.fetch_add(1, Ordering::SeqCst);
+                let mut out = stream;
+                let resp = if n == 0 {
+                    full_bodies.fetch_add(1, Ordering::SeqCst);
+                    format!("HTTP/1.1 200 OK\r\nContent-Type: application/json\r\nETag: \"v1\"\r\nContent-Length: {}\r\nConnection: close\r\n\r\n{body}", body.len())
+                } else if n == 1 && etag_sent {
+                    "HTTP/1.1 304 Not Modified\r\nETag: \"v1\"\r\nConnection: close\r\n\r\n".to_string()
+                } else if n == 1 {
+                    "HTTP/1.1 400 Bad Request\r\nContent-Length: 0\r\nConnection: close\r\n\r\n".to_string()
+                } else {
+                    "HTTP/1.1 500 Internal Server Error\r\nContent-Length: 0\r\nConnection: close\r\n\r\n".to_string()
+                };
+                let _ = out.write_all(resp.as_bytes());
+            }
+        });
+    }
+    let _ = std::fs::remove_dir_all(std::env::temp_dir().join("pp2test-modcache"));
+    let url = format!("http://127.0.0.1:{port}/Tester/CacheTest/Modpack.json");
+
+    // 1st: downloaded, picture stripped from the manifest, thumbnail ≤512 px.
+    let (m1, i1) = crate::modcache::fetch(&url, true).expect("first fetch");
+    assert_eq!((m1.Modname.as_str(), m1.Modversion.as_str()), ("Cache Test", "1.2"));
+    assert!(m1.Modimage.is_empty());
+    let i1 = i1.expect("thumbnail");
+    assert_eq!(i1.size, [512, 341]);
+    // 2nd: the launcher sent the ETag, the server answered 304, data came from disk.
+    let (m2, i2) = crate::modcache::fetch(&url, true).expect("second fetch");
+    assert_eq!(m2.Modname, "Cache Test");
+    assert_eq!(i2.expect("cached thumbnail").size, [512, 341]);
+    // 3rd: server error → cached copy instead of a failure.
+    let (m3, _) = crate::modcache::fetch(&url, false).expect("offline fetch");
+    assert_eq!(m3.Modversion, "1.2");
+    assert_eq!(requests.load(Ordering::SeqCst), 3);
+    assert_eq!(full_bodies.load(Ordering::SeqCst), 1, "the manifest must be downloaded only once");
+    // Cached manifest file is small (no base64 picture inside).
+    let cached_json: u64 = std::fs::read_dir(std::env::temp_dir().join("pp2test-modcache"))
+        .unwrap()
+        .flatten()
+        .filter(|e| e.file_name().to_string_lossy().ends_with(".json") && !e.file_name().to_string_lossy().ends_with(".meta.json"))
+        .map(|e| e.metadata().unwrap().len())
+        .sum();
+    assert!(cached_json < 1000, "cached manifest is {cached_json} bytes");
+
+    // Transparent pictures stay PNG (JPEG has no alpha).
+    let rgba = image::DynamicImage::ImageRgba8(image::RgbaImage::from_pixel(64, 64, image::Rgba([10, 20, 30, 0])));
+    assert_eq!(crate::modcache::thumbnail(&rgba).1, "png");
+}
+
