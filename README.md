@@ -77,6 +77,10 @@ modification time changed.
 * **Mod download queue:** tick several mods in the mod browser (or "Add to queue" on a mod
   page); the queue survives page changes and is installed one after another with
   "Download all". "Clear selection" empties it.
+* **First start inside the game folder:** when the launcher starts for the first time on a PC
+  (no `dbData.db` yet) and `TestDrive2.exe` is in the launcher's own folder, it asks whether to
+  add the game as a profile ("Add profile" with an editable name, "Customize…" opens the
+  profile editor prefilled, "Not now"). Not shown when a profile for that exe already exists.
 * Local backups can be deleted from the list (trash icon, second click confirms).
 * **Launcher updates from GitHub Releases:** the launcher checks
   <https://github.com/NjuuOwO/PP2-GameLauncher/releases> (latest release; tag like `v3.2.0`,

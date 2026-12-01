@@ -126,6 +126,9 @@ pub struct App {
     /// Preferences changed by a drag (colour picker): saved once the mouse is released.
     prefs_dirty: bool,
     theme_poll: std::time::Instant,
+    /// First start with the launcher inside a game folder: `TestDrive2.exe` next to it,
+    /// offered as a new profile (path, profile name being typed).
+    first_run: Option<(String, String)>,
 }
 
 impl App {
@@ -165,6 +168,7 @@ impl App {
             prefs,
             prefs_dirty: false,
             theme_poll: std::time::Instant::now(),
+            first_run: first_run_game().map(|p| (p, "TDU2".to_string())),
         };
         app.sync_fonts(ctx);
         // Debug builds only: open a page directly (used for UI screenshots).
@@ -438,6 +442,7 @@ impl eframe::App for App {
                 });
             });
         self.toast(ctx);
+        self.first_run_dialog(ctx);
         resize_edges(ctx);
         if self.prefs_dirty && !ctx.input(|i| i.pointer.any_down()) {
             self.prefs_dirty = false;
@@ -453,6 +458,86 @@ impl eframe::App for App {
 // ============================================================================ chrome
 
 impl App {
+    /// First start inside a game folder: offer to add the game found next to the launcher.
+    fn first_run_dialog(&mut self, ctx: &egui::Context) {
+        let Some((path, _)) = self.first_run.clone() else { return };
+        // Profiles load in the background: never offer a game that already has a profile.
+        let known = state::profiles().iter().any(|p| p.Gamepath.eq_ignore_ascii_case(&path));
+        if known {
+            self.first_run = None;
+            return;
+        }
+        let screen = ctx.screen_rect();
+        egui::Area::new(egui::Id::new("first_run_dim")).order(egui::Order::Foreground).fixed_pos(screen.min).show(ctx, |ui| {
+            ui.allocate_rect(screen, Sense::click_and_drag());
+            ui.painter().rect_filled(screen, 0.0, Color32::from_black_alpha(150));
+        });
+        let mut action = 0; // 1 add, 2 customise, 3 later
+        egui::Area::new(egui::Id::new("first_run")).order(egui::Order::Tooltip).anchor(egui::Align2::CENTER_CENTER, [0.0, 0.0]).show(ctx, |ui| {
+            egui::Frame::none()
+                .fill(pal().panel)
+                .stroke(Stroke::new(1.5_f32, pal().accent))
+                .rounding(12.0)
+                .inner_margin(Margin::same(22.0))
+                .show(ui, |ui| {
+                    ui.set_width((screen.width() - 120.0).clamp(320.0, 560.0));
+                    ui.label(RichText::new(format!("🎮  {}", t(275))).size(22.0).strong().color(pal().accent));
+                    ui.add_space(6.0);
+                    ui.add(egui::Label::new(t(276)).wrap());
+                    ui.add_space(4.0);
+                    egui::Frame::none().fill(pal().field).rounding(6.0).inner_margin(Margin::symmetric(10.0, 6.0)).show(ui, |ui| {
+                        ui.add(egui::Label::new(RichText::new(&path).monospace().color(pal().muted)).wrap());
+                    });
+                    ui.add_space(8.0);
+                    ui.add(egui::Label::new(RichText::new(t(277)).strong()).wrap());
+                    ui.add_space(6.0);
+                    ui.horizontal(|ui| {
+                        ui.label(t(278));
+                        if let Some((_, name)) = self.first_run.as_mut() {
+                            ui.add(egui::TextEdit::singleline(name).desired_width(220.0));
+                        }
+                    });
+                    ui.add_space(12.0);
+                    ui.horizontal_wrapped(|ui| {
+                        let add = egui::Button::new(RichText::new(t(279)).strong().color(pal().on_accent)).fill(pal().accent).min_size(Vec2::new(150.0, 34.0));
+                        if ui.add(add).clicked() {
+                            action = 1;
+                        }
+                        if ui.add(egui::Button::new(t(280)).min_size(Vec2::new(0.0, 34.0))).clicked() {
+                            action = 2;
+                        }
+                        if ui.add(egui::Button::new(t(281)).min_size(Vec2::new(0.0, 34.0))).clicked() {
+                            action = 3;
+                        }
+                    });
+                });
+        });
+        if action == 0 {
+            return;
+        }
+        let (path, name) = self.first_run.take().unwrap_or_default();
+        let mut e = ProfileEdit::new();
+        e.name = if name.trim().is_empty() { "TDU2".into() } else { name };
+        e.path = path;
+        e.inspect();
+        match action {
+            1 => {
+                if save_profile(&mut e) {
+                    self.go(View::Home);
+                } else {
+                    // Keep the data and let the user fix it in the editor.
+                    self.edit = e;
+                    self.go(View::ProfileEdit);
+                }
+            }
+            2 => {
+                self.edit = e;
+                self.go(View::ProfileEdit);
+            }
+            _ => {}
+        }
+    }
+
     /// In-window notification (automatic cloud sync), top right, 12 s or until closed.
     fn toast(&mut self, ctx: &egui::Context) {
         let Some((text, ok, age)) = lock(&state::TOAST).as_ref().map(|t| (t.text.clone(), t.ok, t.since.elapsed())) else { return };
@@ -2019,6 +2104,22 @@ fn save_comparison(ui: &mut egui::Ui, c: &crate::cloud::Compare) {
         NoHistory { local, cloud } => banner(ui, pal().muted, "ℹ", t(164), times(local, cloud)),
     }
     ui.add_space(4.0);
+}
+
+/// On the first start (new `dbData.db`): the game executable next to the launcher, if any.
+fn first_run_game() -> Option<String> {
+    // Debug builds only: force the dialog for UI screenshots.
+    if cfg!(debug_assertions) {
+        if let Ok(p) = std::env::var("PP2_FIRST_RUN_EXE") {
+            return Some(p);
+        }
+    }
+    if !crate::db::FIRST_RUN.load(std::sync::atomic::Ordering::Relaxed) {
+        return None;
+    }
+    let exe = std::env::current_exe().ok()?.parent()?.join("TestDrive2.exe");
+    crate::info!("First start, game next to the launcher: {}", exe.is_file());
+    exe.is_file().then(|| exe.to_string_lossy().to_string())
 }
 
 /// `CreateProfileView.SaveProfile`

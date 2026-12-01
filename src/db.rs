@@ -114,6 +114,9 @@ fn db_path() -> std::path::PathBuf {
     DOCUMENTS_FOLDER.join("dbData.db")
 }
 
+/// Set when this start created `dbData.db` (first launcher start on this PC).
+pub static FIRST_RUN: std::sync::atomic::AtomicBool = std::sync::atomic::AtomicBool::new(false);
+
 pub fn read() {
     let before = get(|d| d.DatabaseVersion.clone());
     if let Some(local) = dirs::data_local_dir() {
@@ -127,6 +130,7 @@ pub fn read() {
             Err(e) => crate::error!("Failed Open Database: {e}"),
         }
     } else {
+        FIRST_RUN.store(true, std::sync::atomic::Ordering::Relaxed);
         save();
         first_install_page();
     }
@@ -152,6 +156,11 @@ fn first_install_page() {
     let lang = locale.split('-').next().unwrap_or("en").to_ascii_lowercase();
     crate::info!("Current Language: {lang} new user Install, Call Install File");
     let path = DOCUMENTS_FOLDER.join("install.html");
+    // Debug builds with a test documents folder: write the page, but do not open a browser.
+    if cfg!(debug_assertions) && std::env::var_os("PP2_DOCS_DIR").is_some() {
+        let _ = fs::write(&path, install_guide(&lang));
+        return;
+    }
     if fs::write(&path, install_guide(&lang)).is_ok() {
         crate::winutil::shell_open(&path.to_string_lossy());
     }

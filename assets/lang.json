@@ -277,7 +277,14 @@
     "Rot",
     "Orange",
     "Gold",
-    "Grün"
+    "Grün",
+    "Erster Start",
+    "Das scheint der erste Start des Launchers zu sein. Im Ordner des Launchers wurde Test Drive Unlimited 2 gefunden:",
+    "Möchtest du das Spiel als Profil hinzufügen?",
+    "Profilname:",
+    "Profil hinzufügen",
+    "Anpassen…",
+    "Nicht jetzt"
    ],
    "tooltip": [
     "Discord-Spielintegration\nDeaktiv | Aktiv – Zeigt oder versteckt den Status",
@@ -588,7 +595,14 @@
     "Red",
     "Orange",
     "Gold",
-    "Green"
+    "Green",
+    "First start",
+    "This looks like the first start of the launcher. Test Drive Unlimited 2 was found in the launcher's folder:",
+    "Do you want to add the game as a profile?",
+    "Profile name:",
+    "Add profile",
+    "Customize…",
+    "Not now"
    ],
    "tooltip": [
     "Discord game integration\nOff | On – Shows or hides the status",
@@ -899,7 +913,14 @@
     "Červená",
     "Oranžová",
     "Zlatá",
-    "Zelená"
+    "Zelená",
+    "První spuštění",
+    "Vypadá to na první spuštění launcheru. Ve složce launcheru byla nalezena hra Test Drive Unlimited 2:",
+    "Chcete hru přidat jako profil?",
+    "Název profilu:",
+    "Přidat profil",
+    "Upravit…",
+    "Teď ne"
    ],
    "tooltip": [
     "Integrace hry s Discordem\nVypnuto | Zapnuto – Zobrazuje nebo skrývá stav",
@@ -1210,7 +1231,14 @@
     "Rojo",
     "Naranja",
     "Dorado",
-    "Verde"
+    "Verde",
+    "Primer inicio",
+    "Parece que es el primer inicio del launcher. Se encontró Test Drive Unlimited 2 en la carpeta del launcher:",
+    "¿Quieres añadir el juego como perfil?",
+    "Nombre del perfil:",
+    "Añadir perfil",
+    "Personalizar…",
+    "Ahora no"
    ],
    "tooltip": [
     "Integración del juego con Discord\nOff | On – Muestra u oculta el estado",
@@ -1521,7 +1549,14 @@
     "Rouge",
     "Orange",
     "Or",
-    "Vert"
+    "Vert",
+    "Premier lancement",
+    "Il semble que ce soit le premier lancement du launcher. Test Drive Unlimited 2 a été trouvé dans le dossier du launcher :",
+    "Voulez-vous ajouter le jeu comme profil ?",
+    "Nom du profil :",
+    "Ajouter le profil",
+    "Personnaliser…",
+    "Pas maintenant"
    ],
    "tooltip": [
     "Intégration du jeu avec Discord\nOff | On – Affiche ou masque le statut",
@@ -1832,7 +1867,14 @@
     "Merah",
     "Oranye",
     "Emas",
-    "Hijau"
+    "Hijau",
+    "Mulai pertama",
+    "Sepertinya ini pertama kali launcher dijalankan. Test Drive Unlimited 2 ditemukan di folder launcher:",
+    "Apakah Anda ingin menambahkan game sebagai profil?",
+    "Nama profil:",
+    "Tambah profil",
+    "Sesuaikan…",
+    "Nanti saja"
    ],
    "tooltip": [
     "Integrasi game dengan Discord\nOff | On – Menampilkan atau menyembunyikan status",
@@ -2143,7 +2185,14 @@
     "Rosso",
     "Arancione",
     "Oro",
-    "Verde"
+    "Verde",
+    "Primo avvio",
+    "Sembra il primo avvio del launcher. Test Drive Unlimited 2 è stato trovato nella cartella del launcher:",
+    "Vuoi aggiungere il gioco come profilo?",
+    "Nome del profilo:",
+    "Aggiungi profilo",
+    "Personalizza…",
+    "Non ora"
    ],
    "tooltip": [
     "Integrazione del gioco con Discord\nOff | On – Mostra o nasconde lo stato",
@@ -2454,7 +2503,14 @@
     "Raudona",
     "Oranžinė",
     "Auksinė",
-    "Žalia"
+    "Žalia",
+    "Pirmas paleidimas",
+    "Panašu, kad paleidyklė paleista pirmą kartą. Paleidyklės aplanke rastas Test Drive Unlimited 2:",
+    "Ar norite pridėti žaidimą kaip profilį?",
+    "Profilio pavadinimas:",
+    "Pridėti profilį",
+    "Tinkinti…",
+    "Ne dabar"
    ],
    "tooltip": [
     "Discord žaidimo integracija\nOff | On – Rodo arba slepia būseną",
@@ -2765,7 +2821,14 @@
     "Czerwony",
     "Pomarańczowy",
     "Złoty",
-    "Zielony"
+    "Zielony",
+    "Pierwsze uruchomienie",
+    "Wygląda na to, że to pierwsze uruchomienie launchera. W folderze launchera znaleziono grę Test Drive Unlimited 2:",
+    "Czy chcesz dodać grę jako profil?",
+    "Nazwa profilu:",
+    "Dodaj profil",
+    "Dostosuj…",
+    "Nie teraz"
    ],
    "tooltip": [
     "Integracja gry z Discordem\nWyłączone | Włączone – Pokazuje lub ukrywa status",
@@ -3076,7 +3139,14 @@
     "Красный",
     "Оранжевый",
     "Золотой",
-    "Зелёный"
+    "Зелёный",
+    "Первый запуск",
+    "Похоже, это первый запуск лаунчера. В папке лаунчера найдена игра Test Drive Unlimited 2:",
+    "Добавить игру как профиль?",
+    "Имя профиля:",
+    "Добавить профиль",
+    "Настроить…",
+    "Не сейчас"
    ],
    "tooltip": [
     "Интеграция игры с Discord\nВыкл | Вкл – Показывает или скрывает статус",
@@ -3387,7 +3457,14 @@
     "Vermelho",
     "Laranja",
     "Dourado",
-    "Verde"
+    "Verde",
+    "Primeira execução",
+    "Parece que esta é a primeira execução do launcher. Test Drive Unlimited 2 foi encontrado na pasta do launcher:",
+    "Deseja adicionar o jogo como perfil?",
+    "Nome do perfil:",
+    "Adicionar perfil",
+    "Personalizar…",
+    "Agora não"
    ],
    "tooltip": [
     "Integração do jogo com Discord\nOff | On – Mostra ou oculta o status",
@@ -3698,7 +3775,14 @@
     "Red",
     "Orange",
     "Gold",
-    "Green"
+    "Green",
+    "First start",
+    "This looks like the first start of the launcher. Test Drive Unlimited 2 was found in the launcher's folder:",
+    "Do you want to add the game as a profile?",
+    "Profile name:",
+    "Add profile",
+    "Customise…",
+    "Not now"
    ],
    "tooltip": [
     "Discord game integration\nOff | On – Shows or hides the status",
@@ -4009,7 +4093,14 @@
     "Rood",
     "Oranje",
     "Goud",
-    "Groen"
+    "Groen",
+    "Eerste start",
+    "Dit lijkt de eerste start van de launcher. Test Drive Unlimited 2 is gevonden in de map van de launcher:",
+    "Wil je het spel als profiel toevoegen?",
+    "Profielnaam:",
+    "Profiel toevoegen",
+    "Aanpassen…",
+    "Niet nu"
    ],
    "tooltip": [
     "Discord-game-integratie\nUit | Aan – Toont of verbergt de status",
@@ -4320,7 +4411,14 @@
     "Roșu",
     "Portocaliu",
     "Auriu",
-    "Verde"
+    "Verde",
+    "Prima pornire",
+    "Se pare că este prima pornire a launcherului. Test Drive Unlimited 2 a fost găsit în folderul launcherului:",
+    "Vrei să adaugi jocul ca profil?",
+    "Numele profilului:",
+    "Adaugă profil",
+    "Personalizează…",
+    "Nu acum"
    ],
    "tooltip": [
     "Integrare joc cu Discord\nOff | On – Afișează sau ascunde statusul",
@@ -4631,7 +4729,14 @@
     "Kırmızı",
     "Turuncu",
     "Altın",
-    "Yeşil"
+    "Yeşil",
+    "İlk başlatma",
+    "Launcher ilk kez başlatılıyor gibi görünüyor. Launcher klasöründe Test Drive Unlimited 2 bulundu:",
+    "Oyunu profil olarak eklemek ister misiniz?",
+    "Profil adı:",
+    "Profil ekle",
+    "Özelleştir…",
+    "Şimdi değil"
    ],
    "tooltip": [
     "Discord oyun entegrasyonu\nKapalı | Açık – Durumu gösterir veya gizler",
@@ -4942,7 +5047,14 @@
     "红色",
     "橙色",
     "金色",
-    "绿色"
+    "绿色",
+    "首次启动",
+    "这似乎是启动器的首次启动。在启动器所在文件夹中找到了 Test Drive Unlimited 2：",
+    "是否将游戏添加为配置文件？",
+    "配置文件名称：",
+    "添加配置文件",
+    "自定义…",
+    "以后再说"
    ],
    "tooltip": [
     "Discord 游戏集成\n关闭 | 开启 – 显示或隐藏状态",
