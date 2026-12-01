@@ -1,0 +1,252 @@
+//! System information for the Info page (replaces the HardwareInformation NuGet package,
+//! port of `Views/InfoView.xaml.cs`). Gathered once, in the background, via WMI.
+
+use crate::net::format_bytes;
+use crate::registry::{redist_installed, Redist};
+use crate::state::{self, lock};
+use std::collections::HashMap;
+use std::sync::atomic::{AtomicBool, Ordering};
+use std::sync::{LazyLock, Mutex};
+use wmi::{COMLibrary, Variant, WMIConnection};
+
+#[derive(Clone, Default)]
+pub struct HwInfo {
+    pub os: String,
+    pub cpu: String,
+    pub ram: String,
+    pub ram_sticks: Vec<String>,
+    pub gpu: String,
+    pub gpu_lines: Vec<String>,
+    pub displays: String,
+    pub display_count: usize,
+    pub vc: String,
+    pub vc_short: String,
+}
+
+pub static INFO: LazyLock<Mutex<Option<HwInfo>>> = LazyLock::new(|| Mutex::new(None));
+static STARTED: AtomicBool = AtomicBool::new(false);
+
+pub fn ensure_loaded() {
+    if STARTED.swap(true, Ordering::SeqCst) {
+        return;
+    }
+    std::thread::spawn(|| {
+        let info = gather();
+        *lock(&INFO) = Some(info);
+        state::repaint();
+    });
+}
+
+fn vs(v: Option<&Variant>) -> String {
+    match v {
+        Some(Variant::String(s)) => s.trim().to_string(),
+        Some(Variant::UI1(n)) => n.to_string(),
+        Some(Variant::UI2(n)) => n.to_string(),
+        Some(Variant::UI4(n)) => n.to_string(),
+        Some(Variant::UI8(n)) => n.to_string(),
+        Some(Variant::I1(n)) => n.to_string(),
+        Some(Variant::I2(n)) => n.to_string(),
+        Some(Variant::I4(n)) => n.to_string(),
+        Some(Variant::I8(n)) => n.to_string(),
+        Some(Variant::Bool(b)) => b.to_string(),
+        Some(Variant::R4(n)) => n.to_string(),
+        Some(Variant::R8(n)) => n.to_string(),
+        _ => String::new(),
+    }
+}
+
+fn vu64(v: Option<&Variant>) -> u64 {
+    vs(v).parse().unwrap_or(0)
+}
+
+type Row = HashMap<String, Variant>;
+
+fn query(wmi: &WMIConnection, q: &str) -> Vec<Row> {
+    wmi.raw_query::<Row>(q).unwrap_or_default()
+}
+
+/// "20240115000000.000000-000" -> "15.01.2024"
+fn wmi_date(s: &str) -> String {
+    if s.len() >= 8 {
+        format!("{}.{}.{}", &s[6..8], &s[4..6], &s[0..4])
+    } else {
+        s.to_string()
+    }
+}
+
+/// Real VRAM from the display class registry (AdapterRAM is a 32-bit value and caps at 4 GB).
+fn vram_from_registry(name: &str) -> Option<u64> {
+    use winreg::enums::*;
+    let class = winreg::RegKey::predef(HKEY_LOCAL_MACHINE)
+        .open_subkey(r"SYSTEM\CurrentControlSet\Control\Class\{4d36e968-e325-11ce-bfc1-08002be10318}")
+        .ok()?;
+    for sub in class.enum_keys().flatten() {
+        let Ok(k) = class.open_subkey(&sub) else { continue };
+        let desc: String = k.get_value("DriverDesc").unwrap_or_default();
+        if desc.trim() == name.trim() {
+            if let Ok(raw) = k.get_raw_value("HardwareInformation.qwMemorySize") {
+                if raw.bytes.len() >= 8 {
+                    return Some(u64::from_le_bytes(raw.bytes[..8].try_into().ok()?));
+                }
+            }
+            if let Ok(v) = k.get_value::<u32, _>("HardwareInformation.MemorySize") {
+                return Some(v as u64);
+            }
+        }
+    }
+    None
+}
+
+fn yes(b: bool) -> &'static str {
+    if b {
+        "Installed"
+    } else {
+        "Not-Installed"
+    }
+}
+
+fn gather() -> HwInfo {
+    let mut info = HwInfo::default();
+    let vc = [
+        ("VC2005* (x86)", Redist::Vc2005x86),
+        ("VC2008  (x86)", Redist::Vc2008x86),
+        ("VC2010  (x86)", Redist::Vc2010x86),
+        ("VC2012  (x86)", Redist::Vc2012x86),
+        ("VC2013  (x86)", Redist::Vc2013x86),
+        ("VC2005  (x64)", Redist::Vc2005x64),
+        ("VC2008  (x64)", Redist::Vc2008x64),
+        ("VC2010  (x64)", Redist::Vc2010x64),
+        ("VC2012  (x64)", Redist::Vc2012x64),
+        ("VC2013  (x64)", Redist::Vc2013x64),
+    ];
+    let states: Vec<bool> = vc.iter().map(|(_, r)| redist_installed(*r)).collect();
+    info.vc = vc.iter().zip(&states).map(|((n, _), s)| format!("{n}: {}\n", yes(*s))).collect();
+    info.vc_short = format!(
+        "\nSoftware:\n -VC2005x86:{}, VC2005x64:{}\n -VC2008x86:{}, VC2008x64:{}\n",
+        states[0], states[5], states[1], states[6]
+    );
+
+    let Ok(com) = COMLibrary::new() else { return info };
+    let Ok(wmi) = WMIConnection::new(com) else { return info };
+
+    if let Some(os) = query(&wmi, "SELECT Caption, Version, OSArchitecture FROM Win32_OperatingSystem").first() {
+        info.os = format!("{} {} ({})", vs(os.get("Caption")), vs(os.get("Version")), vs(os.get("OSArchitecture")));
+    }
+    if let Some(cpu) = query(
+        &wmi,
+        "SELECT Name, SocketDesignation, NumberOfCores, NumberOfLogicalProcessors, MaxClockSpeed FROM Win32_Processor",
+    )
+    .first()
+    {
+        info.cpu = format!(
+            "{} {}\n- Logical Cores: {}\n- Physical Cores: {}\n- Speed: {} MHz",
+            vs(cpu.get("Name")),
+            vs(cpu.get("SocketDesignation")),
+            vs(cpu.get("NumberOfLogicalProcessors")),
+            vs(cpu.get("NumberOfCores")),
+            vs(cpu.get("MaxClockSpeed"))
+        );
+    }
+    let sticks = query(&wmi, "SELECT Capacity, Manufacturer, PartNumber, Speed, DeviceLocator FROM Win32_PhysicalMemory");
+    let mut total = 0u64;
+    for s in &sticks {
+        let cap = vu64(s.get("Capacity"));
+        total += cap;
+        info.ram_sticks.push(format!(
+            "- {} | {} | {} | {} MHz | {}",
+            vs(s.get("Manufacturer")),
+            vs(s.get("PartNumber")),
+            format_bytes(cap as i64),
+            vs(s.get("Speed")),
+            vs(s.get("DeviceLocator"))
+        ));
+    }
+    info.ram = format!("{} in {} Sticks", format_bytes(total as i64), sticks.len());
+
+    let gpus = query(&wmi, "SELECT Name, AdapterRAM, DriverVersion, DriverDate, VideoProcessor FROM Win32_VideoController");
+    let mut gpu_text = Vec::new();
+    for g in &gpus {
+        let name = vs(g.get("Name"));
+        let vram = vram_from_registry(&name).unwrap_or_else(|| vu64(g.get("AdapterRAM")));
+        let vram = format_bytes(vram as i64);
+        let kind = vs(g.get("VideoProcessor"));
+        let (drv, date) = (vs(g.get("DriverVersion")), wmi_date(&vs(g.get("DriverDate"))));
+        gpu_text.push(format!("{name} VRAM: {vram} - {kind}\n - DriverVersion: {drv}, DriverDate: {date}"));
+        info.gpu_lines.push(format!("- Name: {name} Device: {kind}"));
+        info.gpu_lines.push(format!("  - VRAM: {vram}"));
+        info.gpu_lines.push(format!("  - Driverversion: {drv}"));
+        info.gpu_lines.push(format!("  - Driverdate: {date}"));
+    }
+    info.gpu = gpu_text.join("\n\n");
+
+    let mons = query(&wmi, "SELECT MonitorManufacturer, Name FROM Win32_DesktopMonitor");
+    info.display_count = mons.len();
+    info.displays = mons
+        .iter()
+        .map(|m| format!("- {} | {}", vs(m.get("MonitorManufacturer")), vs(m.get("Name"))))
+        .collect::<Vec<_>>()
+        .join("\n");
+    info
+}
+
+fn nat_text(mask_ip: bool) -> String {
+    let r = lock(&crate::nat::RESULT).clone();
+    let used = |b: bool| if b { "Used" } else { "Not-Used" };
+    let mut first = r.after_upnp.describe();
+    if mask_ip {
+        let re = regex::Regex::new(r"(\d+)\.(\d+)\.(\d+)\.(\d+)").expect("regex");
+        first = re.replace_all(&first, "$1.$2.XXX.XXX").to_string();
+    }
+    format!(
+        "{first}\n{}\nForwarding: {} \nType: {:?}\n{} Port: {}",
+        r.after_upnp.describe_internal(),
+        used(r.upnp_available),
+        r.forwarding,
+        r.upnp_status,
+        r.upnp_port
+    )
+}
+
+pub fn network_text() -> String {
+    if !lock(&crate::nat::RESULT).done {
+        return "Network test running…".into();
+    }
+    nat_text(false)
+}
+
+/// Discord-ready support report (`CopytoClipboard`).
+pub fn clipboard_report() -> String {
+    let info = lock(&INFO).clone().unwrap_or_default();
+    let mut s = String::from("```\n");
+    s += &format!("OS: {}\nPlatform: Windows\n\n", info.os);
+    s += &format!("CPU: {}\n\nGPUs:\n", info.cpu);
+    for l in &info.gpu_lines {
+        s += &format!("{l}\n");
+    }
+    s += "\nSystem Memory:\n";
+    for l in &info.ram_sticks {
+        s += &format!("{l}\n");
+    }
+    s += &format!("\nTotal: {}\n\nDisplays: {}\n", info.ram, info.display_count);
+    s += &format!("{}\n\nNetwork:\n{}\n{}\n", info.displays, nat_text(true), info.vc_short);
+    s += "Launcher Gameprofile:\n";
+    let used = |b: bool| if b { "Used" } else { "Not-Used" };
+    let profiles = state::profiles().clone();
+    let n = profiles.len();
+    for (i, p) in profiles.iter().enumerate() {
+        s += &format!("\nGame Profile ({}|{n}) TDU-Build: {}\n", i + 1, crate::profile::gametype_name(p.Gametype));
+        s += &format!("Profile: {} type: {} isSteam: {}\n", p.Profilename, crate::profile::build_name(p.Build), p.SteamBuild);
+        s += &format!("GamePath: {}\n", p.Gamepath);
+        s += &format!("Version: {} | FileVersion: {}\n", p.Version, p.FileVersion);
+        s += &format!("Exe: {} | Debug: {}\n", p.Executable, p.IsDebug);
+        s += &format!("Prio+: {} | Ram+: {}\n", used(p.HighPrio), used(p.LAAEnabled));
+        s += &format!("Cores+: {} | Online: {}\n", used(p.UseMoreCores), used(p.OnlineMode));
+        s += &format!("Damage: {} | Dirt: {}\n", used(p.VehicleDamage), used(p.VehicleDirt));
+        s += &format!("RunParams: {}\nGamemods({}):\n", p.Arguments, p.Usermods.len());
+        for m in &p.Usermods {
+            s += &format!("-Mod: {}|{} Installed: {}\n", m.Name, m.Version, m.Installed);
+        }
+    }
+    s += "\n```\n";
+    s
+}

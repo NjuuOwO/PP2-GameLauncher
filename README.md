@@ -1,92 +1,141 @@
-# Test Drive Unlimited 2 - Custom Game Launcher  
+# Project Paradise 2 Launcher – Rust port
 
-Welcome to the **Custom Game Launcher for Test Drive Unlimited 2**!  
-This is a modern and feature-rich launcher designed to enhance your experience with Test Drive Unlimited 2, providing improved functionality, customizations, and platform support.  
+A rewrite of [Project-Paradise-2/Gamelauncher](https://github.com/Project-Paradise-2/Gamelauncher)
+(C# / WPF / .NET Core 3.1, launcher version 3.1.8) in Rust, using `egui` for the UI.
+It is a single native `Uplauncher.exe` with no .NET runtime dependency.
 
----
+The data formats are unchanged, so it works side by side with the C# launcher:
 
-## Features  
-- **Game Update Support**:  
-  The launcher enables seamless game updates for Test Drive Unlimited 2. You can now keep your game up-to-date with the latest patches and improvements, ensuring optimal performance and access to new features. The update process is simple and user-friendly, making it easy for players to always have the latest version of the game.
+| Data | Location |
+| --- | --- |
+| Settings | `Documents/Project-Paradise 2/dbData.db` (same JSON keys) |
+| Game profiles | `Documents/Project-Paradise 2/GameProfiles/*.profile` |
+| Log | `Documents/Project-Paradise 2/Log/last.log` |
+| Registry | `HKLM\SOFTWARE\WOW6432Node\Atari\TDU2[\Steam]` (32-bit view, as before) |
 
-- **Cloud Savegame Sync**:  
-  Our launcher provides a cloud savegame feature, allowing you to upload and download your game progress with ease. Whether you're switching between devices or just want to keep your save files safe, the cloud functionality ensures that your game saves are securely stored and easily accessible when needed.
+## Features (all from the original)
 
-- **Local Backup Function**:  
-  A local backup feature has been added. You can now choose whether to create a savepoint before or after playing (dynamic list, freely selectable). The launcher will create as many backups as you specify, overwriting old ones once the limit is reached. This ensures that you can easily restore your progress if needed, without worrying about losing your saved data.
+Game profiles (TDU1 / TDU2 / TDU2Dev, Steam and unpacked detection, LAA flag, dirt/damage
+patch, priority and core flags), game start with the online/offline mutex and window hiding,
+the process watchdog ("anti-cheat"), game file verification and repair, the mod browser and
+installer, installed-mod manager, cloud savegame login/upload/download, local savegame backups,
+NAT / STUN test with UPnP and NAT-PMP port forwarding and the server UDP reachability test,
+Discord Rich Presence (including party/join), hosts redirection, server status, news,
+launcher update check, hardware/support info, 17 UI languages (converted 1:1 from `Lang.cs`).
 
-- **Mod Browser**:  
-  The launcher comes with an integrated mod browser, making it easier than ever to discover, install, and manage mods for Test Drive Unlimited 2. With just a few clicks, you can enhance your gameplay experience with community-created content such as new cars, tracks, and other customizations. No need to manually search or install mods—everything is streamlined within the launcher.
+## What is faster
 
-- **Game Repair**:  
-  Encountering errors with your game installation? The launcher includes a built-in tool that checks for corrupted or missing files and automatically repairs them. This ensures that any issues with your current game installation are fixed quickly, allowing you to get back to playing without the hassle of reinstalling or troubleshooting.
+| Area | C# launcher | Rust port |
+| --- | --- | --- |
+| Game file check | live list vs. local files compared O(n·m) with `Thread.Sleep` inside the loops, a fixed 5 s "loading animation", sequential MD5 | hash-map lookup, no sleeps, MD5 on 4 threads (largest file first), **hash cache** keyed by size + mtime |
+| Game file repair | one download at a time with sleeps | up to 4 parallel streamed downloads |
+| Mod browser | manifests fetched one by one with 50 ms pauses | all manifests of a page in parallel |
+| Start-up | UPnP discovery, STUN and the UDP test run one after another before the update check and Discord | everything in parallel, the window is usable immediately |
+| Info page | HardwareInformation gathered on the UI path | WMI query once, in the background |
+| Game start | UI thread blocked while the game runs | monitoring on a worker thread |
 
-- **Project Paradise 2 Online Support**:  
-  One of the most exciting features of this launcher is the restoration of online functionality via the **Project Paradise 2 server**. This allows you to once again play Test Drive Unlimited 2 online, connecting with other players, racing, and enjoying the multiplayer features that the game has to offer. Say goodbye to the days of offline-only gameplay!
-  Please note, however, that this launcher does **not** include the required server connection for authorization to access the online mode. The online functionality is only available with the version I have provided, which includes the necessary server connection for authentication.
+Measured on a real TDU2 install (17.4 GB, 192 files, NVMe SSD, i3-12100F) – full check
+without cache: **47.1 s → 11.4 s**. Repeated checks only re-hash files whose size or
+modification time changed.
 
-- **Open Source**:  
-  This launcher is fully open-source, meaning that the community is encouraged to contribute, improve, and customize the code. We welcome feedback, suggestions, and contributions from players and developers alike to keep the launcher growing and evolving. You can access the source code on our official repository and help make the project even better!
+## Additions
 
----
+* **Cloud vs. local save:** every upload/download done by this launcher stores, in
+  `Documents/Project-Paradise 2/cloud_sync.json`, the cloud's "last upload" time and the MD5
+  of the newest local `savegame/<profile>/PLAYERSAVE/DATA`. The account panel then knows
+  exactly: nothing changed → both up to date; only DATA changed → local newer; only the cloud
+  time changed → cloud newer; both → conflict. Dates are not used (uploading an older save
+  would otherwise look like "cloud newer"), nothing is downloaded, DATA is only read. Before
+  the first sync on a PC the panel says so instead of guessing. The button that brings both
+  sides to the newest save pulses. "Last check" shows the time and "x minutes ago".
+* **Automatic sync** (checkbox): on launcher start and after the game closes. Uploads when
+  only the local save changed, downloads when only the cloud changed, never touches a
+  conflict or an unknown state; the result is shown as an in-window notification. Starting
+  the game waits for a running transfer.
+* **Cloud download archive:** before a cloud save is unpacked, the current save is zipped to
+  `Documents/Project-Paradise 2/Local_Backups/SaveBeforeCloudDownload_<date>.zip` (no more
+  `*.backup` files next to the save). The new save is downloaded first, so a failed download
+  changes nothing.
+* **Update exclusions:** files that the game update must never check or replace, per game
+  folder, stored in `Documents/Project-Paradise 2/update_exclusions.json`. `*` and `?`
+  wildcards; a pattern without `/` matches the file name in every folder. Files found by the
+  last check can be excluded with one click. "Check only" reports without downloading.
+* The download progress is aggregated over all parallel downloads (no flickering).
+* **Backups:** the Service page lists all archives in `Local_Backups` (date, size) with a
+  one-click "Restore" and delete. The backup is validated first, the current save is archived as
+  `SaveBeforeRestore_<date>.zip`, then the savegame folder is replaced (files that are not in
+  the backup are removed). Not possible while the game runs.
+* **Tray icon:** show the launcher, play, upload / download the save, exit (asks when the game
+  is running). While the game runs the launcher is hidden completely (no taskbar button) and
+  comes back when the game closes. Alt+F4 closes the borderless window.
+* **Log for bug reports:** "Copy log for a bug report" on the Info page copies `last.log` in a
+  Discord code block with IP addresses, the PP2 account name and the Windows user name masked.
+* **Mod updates:** the installed-mods page checks every installed mod against the mod browser
+  (in the background), shows "update available x -> y" / "up to date" / "not found" and has
+  "Update" per mod and "Update all". Mods installed by this launcher remember their project;
+  older installs are matched by name once and then remembered in the profile.
+* **Mod download queue:** tick several mods in the mod browser (or "Add to queue" on a mod
+  page); the queue survives page changes and is installed one after another with
+  "Download all". "Clear selection" empties it.
+* Local backups can be deleted from the list (trash icon, second click confirms).
 
-## About  
-This launcher is built using **WPF** and targets **.NET Core 3.1**, making it a lightweight and efficient solution for Windows users. It is specifically designed for the **Windows platform** and may require additional steps to run on Linux environments.  
+## Deliberate behaviour changes
 
----
+* The game update no longer starts by itself when its page opens – use "Check only" or
+  "Start update" (so exclusions can be set first).
 
-## Requirements  
-- **Operating System**: Windows 7, 8, 10 or later (Linux support via Wine is experimental).  
-- **Framework**: .NET Core 3.1 Runtime ([Download Here](https://dotnet.microsoft.com/en-us/download/dotnet/3.1)).  
-- **Game**: A valid installation of Test Drive Unlimited 2.  
+* The launcher updater (~140 MB) is downloaded only after clicking "Download update"; the C#
+  version started downloading into the game folder as soon as the update page opened.
+* `-Skipupnp` now really skips UPnP/NAT-PMP (the flag was parsed but unused).
+* Savegame backups respect the "Local Backup" switch (the C# version backed up on every
+  start even when it was off).
+* Editing a profile keeps its installed-mod list, renaming removes the old `.profile` file,
+  and the dirt/damage exe patch is only applied to TDU2 executables.
+* Uninstalling a mod deletes the files at their installed `FilePath` (the C# version used the
+  bare file name in the game root).
+* NAT type: a STUN CHANGE-REQUEST answer only counts if it really comes from another address.
+* The window is not hidden from the taskbar while the game runs, only minimised.
 
----
+## Building
 
-## Used NuGet Packages
+Requirements: Rust (stable). On Windows either the MSVC toolchain with the Visual Studio
+Build Tools, or the GNU toolchain plus MinGW binutils (`dlltool`), e.g.
 
-This project uses the following NuGet packages:
+```powershell
+rustup toolchain install stable-x86_64-pc-windows-gnu
+scoop install mingw
+cargo +stable-x86_64-pc-windows-gnu build --release
+```
 
-- **[DiscordRichPresence 1.2.1.25](https://github.com/Lachee/discord-rpc-csharp)**  
-  A C# wrapper for the Discord Rich Presence API, enabling the display of status on Discord.
-  
-- **[FontAwesome.WPF 4.7.0.9](https://github.com/charri/Font-Awesome-WPF)**  
-  A WPF library for using FontAwesome icons in WPF applications.
+If the project lives in a very deep folder, point `CARGO_TARGET_DIR` at a short path – some
+build scripts exceed the 260-character Windows path limit otherwise.
 
-- **[HardwareInformation 5.0.2](https://github.com/L3tum/HardwareInformation)**  
-  .NET 5 Cross-Platform Hardware Information Gatherer.
+The executable embeds a `highestAvailable` manifest (HKLM registry and the hosts file need
+admin rights), so starting it from a non-elevated shell asks for elevation. Tests:
 
-- **[Open.NAT 2.1.0](https://github.com/lontivero/Open.NAT)**  
-  A lightweight and easy-to-use class library to allow port forwarding in NAT devices
+```powershell
+$env:__COMPAT_LAYER = "RunAsInvoker"; cargo test
+```
 
+Debug builds additionally honour `PP2_DOCS_DIR` (use a copy of the data folder) and
+`PP2_VIEW` (open a page directly); release builds ignore both.
 
-- **[STUN 0.5.0](https://github.com/lontivero/Open.NAT)**  
-  A tiny Session Traversal Utilities for NAT (STUN) client library based on deprecated RFC3489.
-  
----
+## Layout
 
-## Installation and Usage  
-1. Download the latest release from the [Releases section](https://project-paradise2.de/download#download).  
-2. Extract the files to a folder of your choice.  
-3. Run the `Uplauncher.exe` file.  
-4. Follow the on-screen instructions to set up your game directory and configure the launcher.  
-
----
-
-## Source Code  
-The source code for this project is available and open for contributions!
-
-
-
----
-
-## Contributing  
-Contributions, bug reports, and feature requests are always welcome! Feel free to fork the repository, make changes, and submit a pull request.  
-
----
-
-
-### Disclaimer  
-This project is not affiliated with or endorsed by the developers or publishers of Test Drive Unlimited 2. It is a fan-made launcher aimed at improving the user experience for the game.  
-
----  
-Feel free to reach out for any issues or feedback. Happy gaming!
+```
+src/main.rs        start-up, window
+src/app.rs         all pages (egui)
+src/startup.rs     background start-up work, news, server state, hosts, About data
+src/game.rs        start / monitor / kill the game
+src/update.rs      game file verification + repair, hash cache, parallel downloads
+src/mods.rs        mod browser + installer
+src/cloud.rs       cloud savegames
+src/nat.rs         STUN, UPnP, NAT-PMP, UDP reachability test
+src/discord.rs     Discord IPC rich presence
+src/anticheat.rs   process watchdog
+src/profile.rs     game profiles, PE patching
+src/db.rs          settings (dbData.db)
+src/registry.rs    TDU2 registry keys, VC++ redist detection
+src/hwinfo.rs      WMI system information
+src/lang.rs        translations (assets/lang.json)
+```

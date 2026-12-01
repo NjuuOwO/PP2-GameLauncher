@@ -1,0 +1,516 @@
+//! Mod browser and mod installer (port of `ModViewModel.cs`, `Modloader.cs`, `FileLoader.cs`).
+//! All mod manifests of a page are fetched in parallel (the original slept 50 ms between them).
+
+use crate::constants::{CDN, MODLOADER};
+use crate::jsonx::{any_i64, any_str, b64_bytes, nstr, nvec, str_vec};
+use crate::lang::{fmt, t};
+use crate::net::escape_data;
+use crate::profile::ModFile;
+use crate::state::{self, lock};
+use eframe::egui::ColorImage;
+use serde::Deserialize;
+use std::path::PathBuf;
+use std::sync::atomic::{AtomicU64, Ordering};
+use std::sync::{Arc, LazyLock, Mutex};
+
+pub const PAGE_SIZE: i64 = 10;
+
+#[derive(Deserialize, Clone, Debug, Default)]
+#[serde(default)]
+#[allow(non_snake_case)]
+pub struct ModInfo {
+    #[serde(deserialize_with = "any_str")]
+    pub ModId: String,
+    #[serde(deserialize_with = "any_str")]
+    pub Publisher: String,
+    #[serde(deserialize_with = "any_str")]
+    pub ModType: String,
+    #[serde(deserialize_with = "any_str")]
+    pub ModPath: String,
+    #[serde(deserialize_with = "any_str")]
+    pub Downloads: String,
+    #[serde(deserialize_with = "any_str")]
+    pub Uploads: String,
+}
+
+#[derive(Deserialize, Default)]
+#[serde(default)]
+struct Root {
+    data: Vec<ModInfo>,
+}
+
+#[derive(Deserialize, Clone, Debug, Default)]
+#[serde(default)]
+#[allow(non_snake_case)]
+pub struct GameMod {
+    #[serde(deserialize_with = "b64_bytes")]
+    pub Modimage: Vec<u8>,
+    #[serde(deserialize_with = "str_vec")]
+    pub Directorys: Vec<String>,
+    #[serde(deserialize_with = "nvec")]
+    pub File: Vec<ModFile>,
+    #[serde(deserialize_with = "nstr")]
+    pub ProjectName: String,
+    #[serde(deserialize_with = "nstr")]
+    pub ModCreator: String,
+    #[serde(deserialize_with = "any_str")]
+    pub Modversion: String,
+    #[serde(deserialize_with = "nstr")]
+    pub Modname: String,
+    #[serde(deserialize_with = "nstr")]
+    pub Moddescription: String,
+    #[serde(deserialize_with = "any_i64")]
+    pub Modtype: i64,
+    #[serde(deserialize_with = "any_i64")]
+    pub Downloadsize: i64,
+    #[serde(deserialize_with = "any_i64")]
+    pub Discsize: i64,
+}
+
+pub struct ModEntry {
+    pub info: ModInfo,
+    pub data: GameMod,
+    pub image: Option<ColorImage>,
+}
+
+pub struct Browser {
+    pub page: i64,
+    pub total: i64,
+    pub entries: Vec<Option<Arc<ModEntry>>>,
+    pub status: String,
+    pub loading: bool,
+    /// Incremented on every new page so stale results are ignored and textures are refreshed.
+    pub generation: u64,
+}
+
+pub static BROWSER: LazyLock<Mutex<Browser>> = LazyLock::new(|| {
+    Mutex::new(Browser { page: 0, total: 0, entries: Vec::new(), status: String::new(), loading: false, generation: 0 })
+});
+
+static GENERATION: AtomicU64 = AtomicU64::new(0);
+
+fn api() -> String {
+    format!("{CDN}/Requests/ModlistAPI.php")
+}
+
+fn build_flag() -> i32 {
+    if crate::db::get(|d| d.Usersettings.Packedgame) {
+        1
+    } else {
+        0
+    }
+}
+
+pub fn last_page(total: i64) -> i64 {
+    (total / PAGE_SIZE).max(0)
+}
+
+/// Loads mod list page `page` (count + list + every Modpack.json concurrently).
+pub fn load_page(page: i64) {
+    let gen = GENERATION.fetch_add(1, Ordering::SeqCst) + 1;
+    {
+        let mut b = lock(&BROWSER);
+        b.page = page;
+        b.entries.clear();
+        b.loading = true;
+        b.status = t(134);
+        b.generation = gen;
+    }
+    state::status().working = true;
+    state::repaint();
+    std::thread::spawn(move || {
+        let g = build_flag();
+        let count = std::thread::spawn(move || crate::net::get_string(&format!("{}?g={g}&c=1", api()), 10));
+        let list = crate::net::get_string(&format!("{}?p={page}&g={g}", api()), 10);
+        let total = count.join().ok().and_then(|r| r.ok()).and_then(|s| s.trim().parse::<i64>().ok());
+        let alive = || GENERATION.load(Ordering::SeqCst) == gen;
+        if !alive() {
+            return;
+        }
+        if let Some(total) = total {
+            lock(&BROWSER).total = total;
+        }
+        let infos = match list {
+            Ok(s) if s.trim() == "NoMods" => {
+                let mut b = lock(&BROWSER);
+                b.status = t(133);
+                b.loading = false;
+                state::status().working = false;
+                state::repaint();
+                return;
+            }
+            Ok(s) => match serde_json::from_str::<Root>(&s) {
+                Ok(r) => r.data,
+                Err(e) => {
+                    crate::error!("Failed get Modlist: {e} Build: {g} Currentpage: {page}");
+                    Vec::new()
+                }
+            },
+            Err(e) => {
+                crate::error!("[DISCOVERY] Error in RequestModData: {e}");
+                Vec::new()
+            }
+        };
+        lock(&BROWSER).entries = vec![None; infos.len()];
+        state::repaint();
+        std::thread::scope(|s| {
+            for (i, info) in infos.into_iter().enumerate() {
+                s.spawn(move || {
+                    let url = format!("{MODLOADER}/{}/{}/Modpack.json", escape_data(&info.Publisher), escape_data(&info.ModPath));
+                    let parsed = crate::net::get_string(&url, 15).map_err(|e| e).and_then(|s| serde_json::from_str::<GameMod>(&s).map_err(|e| e.to_string()));
+                    match parsed {
+                        Ok(data) => {
+                            crate::info!("Deserialize Modinfo: {} v.: {}", data.Modname, data.Modversion);
+                            let image = state::decode_image(&data.Modimage, 512);
+                            let entry = Arc::new(ModEntry { info, data: GameMod { Modimage: Vec::new(), ..data }, image });
+                            if alive() {
+                                let mut b = lock(&BROWSER);
+                                if let Some(slot) = b.entries.get_mut(i) {
+                                    *slot = Some(entry);
+                                }
+                                let loaded = b.entries.iter().filter(|e| e.is_some()).count() as i64;
+                                b.status = fmt(&t(132), &[&(loaded + page * PAGE_SIZE), &b.total]);
+                            }
+                        }
+                        Err(e) => crate::error!("[DISCOVERY] Failed get mod from Remote=> {e}"),
+                    }
+                    state::repaint();
+                });
+            }
+        });
+        if alive() {
+            lock(&BROWSER).loading = false;
+            state::status().working = false;
+            state::repaint();
+        }
+    });
+}
+
+// ---------------------------------------------------------------- installer
+
+pub struct Install {
+    pub running: bool,
+    pub finished: bool,
+    pub mod_name: String,
+    pub title: String,
+    pub status: String,
+    pub progress: f32,
+}
+
+pub static INSTALL: LazyLock<Mutex<Install>> = LazyLock::new(|| {
+    Mutex::new(Install { running: false, finished: false, mod_name: String::new(), title: String::new(), status: String::new(), progress: 0.0 })
+});
+
+fn send(msg: impl Into<String>) {
+    lock(&INSTALL).status = msg.into();
+    state::repaint();
+}
+
+/// Progress callback used by the shared downloader.
+pub fn install_progress(msg: &str, pct: f32, speed: &str) {
+    let mut i = lock(&INSTALL);
+    i.status = if speed.is_empty() { msg.to_string() } else { format!("{msg} at ⬇ {speed}/s") };
+    i.progress = pct;
+    drop(i);
+    state::repaint();
+}
+
+fn join_game(dir: &str, rel: &str) -> PathBuf {
+    PathBuf::from(dir).join(rel.trim_start_matches(['/', '\\']))
+}
+
+fn begin_install(name: &str) -> bool {
+    let mut i = lock(&INSTALL);
+    if i.running {
+        return false;
+    }
+    *i = Install { running: true, finished: false, mod_name: name.to_string(), title: t(128), status: String::new(), progress: 0.0 };
+    drop(i);
+    state::repaint();
+    true
+}
+
+/// `ModDetail.InstallMod` + `Modloader.CheckDirs` + `FileLoader`.
+pub fn install(entry: Arc<ModEntry>) {
+    if !begin_install(&entry.data.Modname) {
+        return;
+    }
+    std::thread::spawn(move || install_body(&entry));
+}
+
+/// The install itself (blocking); `begin_install` must have succeeded.
+fn install_body(entry: &ModEntry) {
+    {
+        let m = &entry.data;
+        let mod_id = entry.info.ModId.parse::<i32>().unwrap_or(0);
+        let mut newly_added = false;
+        state::update_current_profile(|p| {
+            newly_added = p.add_mod(mod_id, &m.Modname, &m.Modversion, m.Modtype, m.File.clone(), &m.ProjectName, &m.ModCreator)
+        });
+        if newly_added {
+            let url = format!("{}?m={}&c=2", api(), escape_data(&m.ProjectName));
+            std::thread::spawn(move || {
+                let _ = crate::net::get_string(&url, 10);
+            });
+        }
+
+        let gamedir = crate::db::get(|d| d.Usersettings.Gamedirectory.clone());
+        let _ = std::fs::create_dir_all(crate::constants::DOCUMENTS_FOLDER.join("Modloader"));
+        crate::logger::mod_log(&m.Modname, "[MOD] Start Installing from Mod");
+        for d in &m.Directorys {
+            let p = join_game(&gamedir, d);
+            if !p.is_dir() && std::fs::create_dir_all(&p).is_ok() {
+                crate::logger::mod_log(&m.Modname, &format!("[MOD] Create Directory: {}", p.display()));
+                send(format!("Create missing path: {d}"));
+            }
+        }
+
+        let mut jobs = Vec::new();
+        let mut present = Vec::new();
+        for f in &m.File {
+            let p = join_game(&gamedir, &f.FilePath);
+            if p.is_file() {
+                present.push((f, p));
+            } else {
+                crate::logger::mod_log(&m.Modname, &format!("[MOD] Add File to Download: {}", f.FileName));
+                send(format!("Add file to reload: {}", f.FileName));
+                jobs.push(crate::update::Job { name: f.FileName.clone(), rel: f.FilePath.clone() });
+            }
+        }
+        let paths: Vec<PathBuf> = present.iter().map(|(_, p)| p.clone()).collect();
+        let hashes = crate::update::hash_files(&paths, |_| {});
+        for ((f, p), h) in present.iter().zip(hashes) {
+            let size = std::fs::metadata(p).map(|m| m.len() as i64).unwrap_or(-1);
+            if !h.unwrap_or_default().eq_ignore_ascii_case(&f.FileHash) {
+                send(format!("File changed: {} reload needed", f.FileName));
+                crate::logger::mod_log(&m.Modname, &format!("[MOD] File is Changed, Add to Redownload: {}", f.FileName));
+                jobs.push(crate::update::Job { name: f.FileName.clone(), rel: f.FilePath.clone() });
+            } else if size != f.FileSize {
+                send(format!("File size difference: {} reload needed", f.FileName));
+                crate::logger::mod_log(&m.Modname, &format!("[MOD] File has Different Size: {}", f.FileName));
+                jobs.push(crate::update::Job { name: f.FileName.clone(), rel: f.FilePath.clone() });
+            } else {
+                send(format!("Files are ok: {} no reload needed", f.FileName));
+                crate::logger::mod_log(&m.Modname, &format!("[MOD] File is not Changed: {}", f.FileName));
+            }
+        }
+
+        if !jobs.is_empty() {
+            lock(&INSTALL).title = fmt(&t(130), &[&m.Modname, &1, &jobs.len()]);
+            let base = format!("{MODLOADER}/{}/{}", escape_data(&m.ModCreator), escape_data(&m.ProjectName));
+            crate::update::download_jobs(&jobs, std::path::Path::new(&gamedir), &base, false);
+        }
+        let mut i = lock(&INSTALL);
+        i.running = false;
+        i.finished = true;
+        i.progress = 1.0;
+        i.title = fmt(&t(129), &[&m.Modname]);
+        i.status = if jobs.is_empty() { "Installation complete".into() } else { "Mod installation finished".into() };
+        drop(i);
+        state::repaint();
+    }
+}
+
+/// Removes an installed mod from the current profile (`InstalledMods.RemoveInstalledMod`).
+pub fn uninstall(index: usize) -> Result<String, String> {
+    let packed = crate::db::get(|d| d.Usersettings.Packedgame);
+    let gamedir = crate::db::get(|d| d.Usersettings.Gamedirectory.clone());
+    let mut removed = None;
+    let ok = state::update_current_profile(|p| {
+        if index < p.Usermods.len() {
+            removed = Some(p.Usermods.remove(index));
+        }
+    });
+    let Some(m) = removed else { return Err(t(137)) };
+    if !ok {
+        crate::warn!("Could not persist profile after removing mod {}", m.Name);
+    }
+    if !packed {
+        crate::warn!("Unpacked game mods cannot be uninstalled from the launcher.");
+        return Ok(t(136));
+    }
+    for f in &m.Files {
+        let rel = if f.FilePath.is_empty() { &f.FileName } else { &f.FilePath };
+        let path = join_game(&gamedir, rel);
+        if path.is_file() && std::fs::remove_file(&path).is_ok() {
+            crate::logger::mod_log(&m.Name, &format!("[MOD] Removed Mod File: {}", f.FileName));
+        } else {
+            crate::logger::mod_log(&m.Name, &format!("[MOD] File not found for deletion: {}", f.FileName));
+        }
+    }
+    Ok(fmt(&t(135), &[&m.Name]))
+}
+
+// ---------------------------------------------------------------- updates of installed mods
+
+#[derive(Clone)]
+pub enum ModStatus {
+    UpToDate,
+    Update { remote: String, entry: Arc<ModEntry> },
+    NotFound,
+}
+
+pub struct UpdateCheck {
+    pub running: bool,
+    pub updating_all: bool,
+    /// key: installed mod name
+    pub results: std::collections::HashMap<String, ModStatus>,
+}
+
+pub static MOD_UPDATES: LazyLock<Mutex<UpdateCheck>> =
+    LazyLock::new(|| Mutex::new(UpdateCheck { running: false, updating_all: false, results: Default::default() }));
+
+fn fetch_manifest(info: &ModInfo) -> Option<GameMod> {
+    let url = format!("{MODLOADER}/{}/{}/Modpack.json", escape_data(&info.Publisher), escape_data(&info.ModPath));
+    let text = crate::net::get_string(&url, 20).ok()?;
+    serde_json::from_str::<GameMod>(&text).ok().map(|m| GameMod { Modimage: Vec::new(), ..m })
+}
+
+/// Checks the installed mods of the current profile against the mod browser (background).
+/// Mods installed by this launcher know their project; older installs are matched by name
+/// once and then remembered in the profile.
+pub fn check_updates() {
+    {
+        let mut u = lock(&MOD_UPDATES);
+        if u.running || u.updating_all {
+            return;
+        }
+        u.running = true;
+        u.results.clear();
+    }
+    state::repaint();
+    std::thread::spawn(|| {
+        let installed = state::current_profile().map(|p| p.Usermods).unwrap_or_default();
+        let g = build_flag();
+        let mut results = std::collections::HashMap::new();
+        if !installed.is_empty() {
+            // All list pages (small JSON) in parallel.
+            let total = crate::net::get_string(&format!("{}?g={g}&c=1", api()), 10).ok().and_then(|s| s.trim().parse::<i64>().ok()).unwrap_or(0);
+            let pages = last_page(total) + 1;
+            let infos: Vec<ModInfo> = std::thread::scope(|s| {
+                let hs: Vec<_> = (0..pages)
+                    .map(|p| s.spawn(move || {
+                        crate::net::get_string(&format!("{}?p={p}&g={g}", api()), 10)
+                            .ok()
+                            .filter(|t| t.trim() != "NoMods")
+                            .and_then(|t| serde_json::from_str::<Root>(&t).ok())
+                            .map(|r| r.data)
+                            .unwrap_or_default()
+                    }))
+                    .collect();
+                hs.into_iter().flat_map(|h| h.join().unwrap_or_default()).collect()
+            });
+            // Known projects first; scan all manifests only if some install has no project info.
+            let known: Vec<&ModInfo> = infos
+                .iter()
+                .filter(|i| installed.iter().any(|m| !m.ProjectName.is_empty() && m.ProjectName == i.ModPath && m.ModCreator.eq_ignore_ascii_case(&i.Publisher)))
+                .collect();
+            let need_scan = installed.iter().any(|m| m.ProjectName.is_empty());
+            let to_fetch: Vec<&ModInfo> = if need_scan { infos.iter().collect() } else { known };
+            let manifests: Vec<(ModInfo, GameMod)> = std::thread::scope(|s| {
+                let hs: Vec<_> = to_fetch.iter().map(|i| s.spawn(move || fetch_manifest(i).map(|m| ((*i).clone(), m)))).collect();
+                hs.into_iter().filter_map(|h| h.join().ok().flatten()).collect()
+            });
+            let mut backfill = Vec::new();
+            for m in &installed {
+                let found = manifests.iter().find(|(i, d)| {
+                    if m.ProjectName.is_empty() {
+                        d.Modname == m.Name
+                    } else {
+                        i.ModPath == m.ProjectName && i.Publisher.eq_ignore_ascii_case(&m.ModCreator)
+                    }
+                });
+                let status = match found {
+                    None => ModStatus::NotFound,
+                    Some((info, data)) => {
+                        if m.ProjectName.is_empty() {
+                            backfill.push((m.Name.clone(), data.ProjectName.clone(), data.ModCreator.clone()));
+                        }
+                        if data.Modversion.trim() == m.Version.trim() {
+                            ModStatus::UpToDate
+                        } else {
+                            ModStatus::Update {
+                                remote: data.Modversion.clone(),
+                                entry: Arc::new(ModEntry { info: info.clone(), data: data.clone(), image: None }),
+                            }
+                        }
+                    }
+                };
+                results.insert(m.Name.clone(), status);
+            }
+            if !backfill.is_empty() {
+                state::update_current_profile(|p| {
+                    for (name, project, creator) in &backfill {
+                        if let Some(m) = p.Usermods.iter_mut().find(|m| &m.Name == name) {
+                            m.ProjectName = project.clone();
+                            m.ModCreator = creator.clone();
+                        }
+                    }
+                });
+            }
+        }
+        let n = results.values().filter(|s| matches!(s, ModStatus::Update { .. })).count();
+        crate::info!("Mod update check: {} installed, {n} updates", installed.len());
+        let mut u = lock(&MOD_UPDATES);
+        u.results = results;
+        u.running = false;
+        drop(u);
+        state::repaint();
+    });
+}
+
+/// Installs the given updates one after another, then checks again.
+pub fn update_all(entries: Vec<Arc<ModEntry>>) {
+    install_list(entries, 187);
+}
+
+// ---------------------------------------------------------------- download queue
+
+/// Mods selected in the browser for a batch download (kept across pages).
+pub static QUEUE: LazyLock<Mutex<Vec<Arc<ModEntry>>>> = LazyLock::new(|| Mutex::new(Vec::new()));
+
+pub fn queued(name: &str) -> bool {
+    lock(&QUEUE).iter().any(|e| e.data.Modname == name)
+}
+
+pub fn queue_toggle(entry: &Arc<ModEntry>) {
+    let mut q = lock(&QUEUE);
+    if let Some(i) = q.iter().position(|e| e.data.Modname == entry.data.Modname) {
+        q.remove(i);
+    } else {
+        q.push(entry.clone());
+    }
+}
+
+pub fn queue_clear() {
+    lock(&QUEUE).clear();
+}
+
+/// Installs every queued mod one after another and empties the queue.
+pub fn install_queue() {
+    let list = std::mem::take(&mut *lock(&QUEUE));
+    install_list(list, 199);
+}
+
+/// Sequential install of several mods; `label` = text id with "{0} of {1}".
+fn install_list(entries: Vec<Arc<ModEntry>>, label: usize) {
+    {
+        let mut u = lock(&MOD_UPDATES);
+        if u.updating_all || u.running || entries.is_empty() {
+            return;
+        }
+        u.updating_all = true;
+    }
+    std::thread::spawn(move || {
+        let n = entries.len();
+        for (i, e) in entries.iter().enumerate() {
+            while !begin_install(&e.data.Modname) {
+                std::thread::sleep(std::time::Duration::from_millis(300));
+            }
+            lock(&INSTALL).status = fmt(&t(label), &[&(i + 1), &n]);
+            install_body(e);
+        }
+        lock(&MOD_UPDATES).updating_all = false;
+        check_updates();
+    });
+}
