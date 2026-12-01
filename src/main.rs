@@ -21,7 +21,9 @@ mod nat;
 mod net;
 mod profile;
 mod registry;
+mod selfupdate;
 mod startup;
+mod theme;
 mod tray;
 mod state;
 mod update;
@@ -48,9 +50,10 @@ fn main() -> eframe::Result {
     let mut viewport = egui::ViewportBuilder::default()
         .with_title("Project Paradise 2")
         .with_inner_size([1280.0, 760.0])
-        .with_min_inner_size([1100.0, 680.0])
+        // Safe minimum: everything stays usable (the sidebar collapses to icons below 1100 px).
+        .with_min_inner_size([960.0, 620.0])
         .with_decorations(false)
-        .with_resizable(false);
+        .with_resizable(true);
     if let Some(icon) = icon {
         viewport = viewport.with_icon(Arc::new(icon));
     }

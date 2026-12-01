@@ -173,9 +173,10 @@ pub fn shell_open(target: &str) {
     }
 }
 
-/// Start an executable elevated (`Verb = "runas"`).
-pub fn shell_runas(target: &str) -> bool {
-    let r = unsafe { ShellExecuteW(null_mut(), wide("runas").as_ptr(), wide(target).as_ptr(), null(), null(), SW_SHOWNORMAL) };
+/// Starts a program through the shell (honours its manifest, e.g. elevation) with arguments.
+pub fn shell_open_with_args(target: &str, args: &str) -> bool {
+    let a = wide(args);
+    let r = unsafe { ShellExecuteW(null_mut(), wide("open").as_ptr(), wide(target).as_ptr(), if args.is_empty() { null() } else { a.as_ptr() }, null(), SW_SHOWNORMAL) };
     r as isize > 32
 }
 

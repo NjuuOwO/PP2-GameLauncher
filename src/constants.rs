@@ -9,8 +9,6 @@ pub const SERVER: &str = "proxy.project-paradise2.de";
 pub const LAUNCHER_VERSION: &str = env!("CARGO_PKG_VERSION");
 pub const SERVER_STATE_URL: &str = "http://194.164.199.240:8890/getwebsite";
 
-/// Build type of the launcher, selects the updater flavour that is downloaded.
-pub const LAUNCHER_BUILD: &str = "packed";
 
 /// `Documents/Project-Paradise 2/`
 pub static DOCUMENTS_FOLDER: LazyLock<PathBuf> = LazyLock::new(|| {

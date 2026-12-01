@@ -60,8 +60,6 @@ pub struct Status {
     pub game_running: bool,
     pub server: Fetch<ServerState>,
     pub news: Fetch<Vec<NewsEntry>>,
-    /// "version|changelog" from the CDN.
-    pub launcher_news: String,
     pub nat_type: String,
     pub sec_session: String,
     pub working: bool,
@@ -76,7 +74,6 @@ pub static STATUS: LazyLock<Mutex<Status>> = LazyLock::new(|| {
         game_running: false,
         server: Fetch::Loading,
         news: Fetch::Loading,
-        launcher_news: format!("|{}", crate::constants::LAUNCHER_VERSION),
         nat_type: "Strict:UdpBlocked".into(),
         sec_session: String::new(),
         working: false,

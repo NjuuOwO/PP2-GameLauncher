@@ -2,10 +2,10 @@
 //! `Utils.UpdateConnection`, news / server state / About data loading).
 //! Everything runs concurrently so the window is usable immediately.
 
-use crate::constants::{CDN, LAUNCHER_VERSION, SERVER, SERVER_STATE_URL};
+use crate::constants::{CDN, SERVER, SERVER_STATE_URL};
 use crate::lang::t;
 use crate::profile::GameProfile;
-use crate::state::{self, lock, Fetch, NavRequest, NewsEntry, ServerState};
+use crate::state::{self, lock, Fetch, NewsEntry, ServerState};
 use crate::winutil::{self, Icon};
 use serde::Deserialize;
 use std::sync::{LazyLock, Mutex};
@@ -30,7 +30,11 @@ pub fn start() {
         })
         .ok();
 
-    std::thread::spawn(check_launcher_version);
+    // Launcher updates come from GitHub Releases.
+    std::thread::spawn(crate::selfupdate::cleanup_old);
+    if crate::db::get(|d| d.Usersettings.Autoupdatecheck) {
+        crate::selfupdate::check(true, false);
+    }
 
     // Automatic cloud save sync on launcher start (if enabled).
     crate::cloud::auto_sync("launcher start");
@@ -93,30 +97,6 @@ pub fn refresh_home() {
         };
         state::repaint();
     });
-}
-
-fn check_launcher_version() {
-    match crate::net::get_string(&format!("{CDN}/Requests/Launcherversion.php"), 10) {
-        Ok(news) => {
-            state::status().launcher_news = news.clone();
-            if crate::db::get(|d| d.Usersettings.Autoupdatecheck) {
-                let web = news.split('|').next().unwrap_or("").trim().to_string();
-                match crate::net::version_cmp(&web, LAUNCHER_VERSION) {
-                    std::cmp::Ordering::Greater => {
-                        crate::info!("Update available! Current version: {LAUNCHER_VERSION}, New version: {web}");
-                        state::navigate(NavRequest::LauncherUpdate);
-                    }
-                    std::cmp::Ordering::Equal => crate::info!("Launcher is up to date"),
-                    std::cmp::Ordering::Less => crate::info!("Local version is newer (dev build?)"),
-                }
-            }
-        }
-        Err(e) => {
-            state::status().launcher_news = format!("Unable to Load Last News from Server|{LAUNCHER_VERSION}");
-            crate::error!("Failed to get the launcher version {e}");
-        }
-    }
-    state::repaint();
 }
 
 /// Old launcher versions stored the game path in the settings – offer to convert it to a profile.

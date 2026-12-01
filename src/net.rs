@@ -38,6 +38,16 @@ pub fn get_string(url: &str, timeout_secs: u64) -> Result<String> {
     Ok(String::from_utf8_lossy(&buf).trim_start_matches('\u{feff}').to_string())
 }
 
+/// GET with extra request headers, body as text.
+pub fn get_string_with(url: &str, timeout_secs: u64, headers: &[(&str, &str)]) -> Result<String> {
+    let mut req = AGENT.get(url).timeout(Duration::from_secs(timeout_secs));
+    for (k, v) in headers {
+        req = req.set(k, v);
+    }
+    let r = req.call().map_err(err)?;
+    r.into_string().map_err(|e| e.to_string())
+}
+
 /// GET returning raw bytes.
 pub fn get_bytes(url: &str, timeout_secs: u64) -> Result<Vec<u8>> {
     let r = AGENT.get(url).timeout(Duration::from_secs(timeout_secs)).call().map_err(err)?;

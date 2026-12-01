@@ -78,14 +78,29 @@ modification time changed.
   page); the queue survives page changes and is installed one after another with
   "Download all". "Clear selection" empties it.
 * Local backups can be deleted from the list (trash icon, second click confirms).
+* **Launcher updates from GitHub Releases:** the launcher checks
+  <https://github.com/NjuuOwO/PP2-GameLauncher/releases> (latest release; tag like `v3.2.0`,
+  must be newer than the running version). If the release has an `.exe` attached, "Install and
+  restart" downloads it, swaps it with the running exe (the old one is kept as
+  `<name>.old.exe` and removed on the next start) and restarts. "Check for updates" in the
+  settings checks on demand.
+* **Resizable window:** drag any edge or corner, maximise with the title-bar button or a
+  double-click; minimum size 960 x 620. Pages scroll when they do not fit, and below 1100 px
+  the sidebar collapses to icons (the name shows on hover).
+* **Appearance** (settings, stored in `Documents/Project-Paradise 2/launcher_ui.json`):
+  theme System / Dark / Light (System follows the Windows app theme live) and text size
+  90 – 150 %.
+* Sidebar categories have icons and a hover highlight; checkboxes are larger, filled with
+  the accent colour and ticked when on.
 
 ## Deliberate behaviour changes
 
 * The game update no longer starts by itself when its page opens – use "Check only" or
   "Start update" (so exclusions can be set first).
 
-* The launcher updater (~140 MB) is downloaded only after clicking "Download update"; the C#
-  version started downloading into the game folder as soon as the update page opened.
+* Launcher updates come from GitHub Releases (see above) instead of the old CDN updater
+  (~140 MB, which the C# version started downloading into the game folder as soon as the
+  update page opened).
 * `-Skipupnp` now really skips UPnP/NAT-PMP (the flag was parsed but unused).
 * Savegame backups respect the "Local Backup" switch (the C# version backed up on every
   start even when it was off).
@@ -94,7 +109,7 @@ modification time changed.
 * Uninstalling a mod deletes the files at their installed `FilePath` (the C# version used the
   bare file name in the game root).
 * NAT type: a STUN CHANGE-REQUEST answer only counts if it really comes from another address.
-* The window is not hidden from the taskbar while the game runs, only minimised.
+* While the game runs the window is hidden to the tray icon (see Tray icon).
 
 ## Building
 
@@ -138,4 +153,8 @@ src/db.rs          settings (dbData.db)
 src/registry.rs    TDU2 registry keys, VC++ redist detection
 src/hwinfo.rs      WMI system information
 src/lang.rs        translations (assets/lang.json)
+src/selfupdate.rs  launcher self-update from GitHub Releases
+src/theme.rs       dark / light palette, text size, launcher_ui.json
+src/tray.rs        tray icon and menu
+src/backup.rs      save archives, restore
 ```
