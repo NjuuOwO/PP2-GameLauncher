@@ -3192,7 +3192,7 @@ checksum = "c6f5d3c3b1bf09027a88a6bc961fc00497d651009560b5463668dc81b0fa87a8"
 
 [[package]]
 name = "uplauncher"
-version = "1.0.2"
+version = "1.0.3"
 dependencies = [
  "base64",
  "dirs 5.0.1",

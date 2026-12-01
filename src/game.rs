@@ -125,7 +125,18 @@ fn run_game_blocking() -> bool {
         std::thread::sleep(Duration::from_millis(500));
         waited += Duration::from_millis(500);
         let exited = match lock(&CHILD).as_mut() {
-            Some(c) => !matches!(c.try_wait(), Ok(None)),
+            Some(c) => match c.try_wait() {
+                Ok(None) => false,
+                Ok(Some(status)) => {
+                    crate::info!("Game process ended: {status}");
+                    true
+                }
+                Err(e) => {
+                    crate::error!("Game process state unknown: {e}");
+                    true
+                }
+            },
+            // Taken by kill_game (Force Quit / anti-cheat).
             None => true,
         };
         if exited {

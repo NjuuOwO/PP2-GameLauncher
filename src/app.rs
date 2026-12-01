@@ -831,12 +831,12 @@ impl App {
                     .rounding(16.0)
                     .inner_margin(Margin::symmetric(12.0, 6.0))
                     .show(ui, |ui| {
-                        ui.with_layout(egui::Layout::left_to_right(egui::Align::Center), |ui| {
-                            let (dot, _) = ui.allocate_exact_size(Vec2::splat(12.0), Sense::hover());
-                            ui.painter().circle_filled(dot.center(), 5.0, lamp);
-                            ui.add_space(4.0);
-                            ui.add(egui::Label::new(RichText::new(text).size(14.0)).selectable(false));
-                        });
+                        // The pill sits in a right-to-left row: add the text first, then the dot,
+                        // so it reads "● text" and the frame stays as small as its content.
+                        ui.add(egui::Label::new(RichText::new(text).size(14.0)).selectable(false));
+                        ui.add_space(4.0);
+                        let (dot, _) = ui.allocate_exact_size(Vec2::splat(12.0), Sense::hover());
+                        ui.painter().circle_filled(dot.center(), 5.0, lamp);
                     })
                     .response
                     .interact(Sense::click())

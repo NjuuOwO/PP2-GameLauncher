@@ -67,8 +67,11 @@ modification time changed.
   one-click "Restore" and delete. The backup is validated first, the current save is archived as
   `SaveBeforeRestore_<date>.zip`, then the savegame folder is replaced (files that are not in
   the backup are removed). Not possible while the game runs.
-* **Tray icon:** show the launcher, play, upload / download the save, exit (asks when the game
-  is running). While the game runs the launcher is hidden completely (no taskbar button) and
+* **Tray icon:** show the launcher, play, upload / download the save, exit. Closing the window
+  (X, Alt+F4) while the game runs only hides the launcher to the tray, with a Windows
+  notification; exiting the launcher never closes the game (the UPnP port mapping is kept).
+* **Force Quit** next to Play while the game runs (with confirmation); the Start page shows the
+  running time. While the game runs the launcher is hidden completely (no taskbar button) and
   comes back when the game closes. Alt+F4 closes the borderless window.
 * **Log for bug reports:** "Copy log for a bug report" on the Info page copies `last.log` in a
   Discord code block with IP addresses, the PP2 account name and the Windows user name masked.
