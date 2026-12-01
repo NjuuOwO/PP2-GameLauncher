@@ -216,37 +216,35 @@
     <li>First launch of the launcher</li>
         <img data-img="1"  style="max-width: 80%;" alt="launcher">
   
-<p>You will find the navigation menu on the left side. At the bottom right, next to the games, you will see your created game profiles.</p>
-<p>If you have played the game before, you will be asked if a profile should be created automatically.</p>
-<p>If you select "Yes", the launcher will try to do this for you. If "No", you must create the profile yourself. To do this, click on "Profiles".</p>
+<p>The navigation menu is on the left; the button at its top collapses it. On the "Start" page you choose your game profile and start the game with "Play".</p>
+<p>If the launcher is in the game folder (next to TestDrive2.exe) when you start it for the first time, it offers to add the game as a profile.</p>
+<p>"Add profile" creates the profile for you, "Customize…" opens the profile editor first. With "Not now" you create the profile yourself later: to do this, click on "Profile".</p>
 
         <img data-img="2"  style="max-width: 80%;" alt="launcher">
 
  
-<p>Click "Create New Profile", enter a profile name, and click "Select Game". You then need to select the game EXE. The launcher supports TDU1 as well as TDU2. Once you have selected a game, further options will be available.</p>
+<p>Click "Create New Profile", enter a profile name and choose the game EXE with the "…" button next to "Select Game". The launcher supports TDU1 as well as TDU2. Once you have selected a game, further options will be available.</p>
 
         <img data-img="3"  style="max-width: 80%;" alt="launcher">
 
 <p>The Settings:</p>
 <ol>
-    <li>Magic RAM → <code>Allows the game to use more RAM dynamically.</code></li>
-    <li>Magic Cores → <code>Attempts to assign more CPU cores to the game.</code></li>
-    <li>Magic Prio → <code>Sets the process priority of the game higher than normal.</code></li>
-    <li>Vehicle Dirt → <code>Toggles vehicle dirt on or off.</code></li>
-    <li>Vehicle Damage → <code>Toggles vehicle damage on or off.</code></li>
+    <li>Dynamic RAM → <code>Allows the game to use more RAM dynamically.</code></li>
+    <li>Dynamic Cores → <code>Attempts to assign more CPU cores to the game.</code></li>
+    <li>Higher Priority → <code>Sets the process priority of the game higher than normal.</code></li>
+    <li>Auto-Dirt → <code>Toggles vehicle dirt on or off.</code></li>
+    <li>Auto-Damage → <code>Toggles vehicle damage on or off.</code></li>
     <li>Online Mode → <code>Starts the game in online or offline mode.</code></li>
     <li>Start Args → <code>Startup parameters passed to the game (e.g., for TDU1: -w for windowed mode).</code></li>
 </ol>
 
-<p>Please note: Toggle switches are **OFF** on the left and **ON** on the right.</p>
+<p>Please note: an option is <strong>ON</strong> when its box is ticked.</p>
 
 <p>
     Save the profile. Depending on your game version, you may be informed if an update is required.
 </p>
 
-<p>
-    If you receive the message "Is that okay?", click "Profiles" again, then click "Edit" to modify the current profile instance.
-</p>
+<p>If you are told that your game version is not the latest, open "Profile" again and click the pencil button of the profile to edit it.</p>
 
 <p>
     Now, new buttons are available.
@@ -267,7 +265,7 @@
 
         <img data-img="4"  style="max-width: 80%;" alt="launcher">
 
-<p>Click on "Information". Here you will find info about your hardware and network connection. An important point is the Network tab:</p>
+<p>Click on "Information". Here you will find info about your hardware and network connection. An important point is the "Network" line:</p>
 
 <ol>
     <li>
@@ -309,7 +307,7 @@
 <section id="en-optional">
 <h2>Optional</h2>
 <p>We have tried to make it as easy as possible for the user.</p>
-<p>Therefore, there is a "Services" tab.</p>
+<p>Therefore, there is a "Service" tab.</p>
 <p>Here you will find optional settings for handling savegames.</p>
 <p>Options include the Cloud function and the local backup function.</p>
 
@@ -318,21 +316,21 @@
 
 <p>The local savegame backup function:</p>
 <p>Save points can be automatically created by the launcher.</p>
-<p>There are two options: before and after the game starts. This means a backup point is created either before starting the game or when exiting.</p>
-<p>"Save points" (Speicherpunkte) is the maximum number of backups the launcher is allowed to create. If this number is reached, the oldest backup is always overwritten (4 is recommended).</p>
-<p>If you get a message in the game about a corrupted savegame, do not continue the game. Go to Services and open the backup folder.</p>
-<p>Open an older backup and overwrite your existing savegame. If this is intact, the game will continue from the last save point.</p>
+<p>When "Local backup" is ticked, you choose whether a backup is created when the game starts or when it closes.</p>
+<p>"Max Storage Points" is the maximum number of backups the launcher is allowed to create. If this number is reached, the oldest backup is always overwritten (4 is recommended).</p>
+<p>If you get a message in the game about a corrupted savegame, do not continue the game. Go to "Service" – all backups are listed under "Local backups".</p>
+<p>Click "Restore" next to an older backup. Your current savegame is archived first, so nothing is lost. If the backup is intact, the game will continue from that save point.</p>
 <h2>Cloud Savegame</h2>
 <p>We provide free storage space for users to upload their savegames. An online profile is required for this.</p>
-<p>You must log in with your credentials. Attention: The launcher does not upload saves automatically because we cannot check if they are corrupted.</p>
-<p>Therefore, the upload must be performed manually from time to time.</p>
+<p>You must log in with your credentials. With "Upload" and "Download" you transfer the savegame manually; the launcher shows which save (local or cloud) is newer.</p>
+<p>Optionally, tick "Synchronize the save with the cloud automatically": the launcher then syncs on start and after the game closes – but only when it is certain which save is newer; if both changed, you decide. Before a cloud save is downloaded, your current save is archived under "Local backups".</p>
 
 </section>
 
 <section id="en-troubleshooting">
 <h2>Help / Troubleshooting</h2>
 <ul>
-    <li>Launcher has an update, but the updater does nothing → Open the game folder and start the updater manually.</li>
+    <li>Launcher update → The launcher checks for new versions itself and offers "Install and restart". If that fails, download Uplauncher.exe from the <a href="https://github.com/NjuuOwO/PP2-GameLauncher/releases">GitHub release page</a> and replace the file in the game folder.</li>
     <li>Using a PlayStation controller → Emulation software is required to emulate the controller as an Xbox controller.</li>
     <li>Switch to fullscreen mode → Press ALT + ENTER.</li>
     <li>AMD Graphics Card Timeout → Unfortunately, AMD drivers from March 2025 onwards have issues. Downgrading to the February driver helps (if available).</li>
@@ -343,7 +341,7 @@
     <li>Where is the savegame → Under "My Documents" in the Eden Games folder.</li>
     <li><strong>Game Activation error:</strong> Activation tool: <a href="https://github.com/Blaukovitch/80_PA/releases">Download here</a></li>
     <li><strong>Black screens / Crashes:</strong> Nvidia cards → Go to "Profiles" and edit the desired profile. There you will find the "Mod Browser" with two GPU/Blackscreen fixes (DxVoodoo recommended, Vulkan fix for TI cards). Install a fix and check if the situation improves.</li>
-    <li><strong>"Connection to server failed":</strong> Update the game, check ports, and set the connection via the launcher. To do this, click on "Profile", "Edit" and "Patch Connection".</li>
+    <li><strong>"Connection to server failed":</strong> Update the game, check ports, and set the connection via the launcher. To do this, open "Profile", click the pencil button of the profile and then "Connection Patch".</li>
     <li><strong>Other Multiplayer Mods:</strong> A clean installation is recommended; do not update a Repack-EXE.</li>
 </ul>
 </section>
@@ -417,15 +415,15 @@
     <li>Erster Start des Launchers</li>
         <img data-img="1" style="max-width: 80%;" alt="launcher">
 
-<p>Auf der linken Seite finden Sie das Navigationsmenü. Unten rechts neben den Spielen sehen Sie Ihre angelegten Spielprofile.</p>
-<p>Haben Sie das Spiel zuvor bereits gespielt, werden Sie gefragt, ob automatisch ein Profil angelegt werden soll.</p>
-<p>Wählen Sie „Ja“, versucht der Launcher dies für Sie zu erledigen. Bei „Nein“ müssen Sie das Profil selbst anlegen. Klicken Sie dazu auf „Profile“.</p>
+<p>Auf der linken Seite finden Sie das Navigationsmenü; die Schaltfläche oben klappt es ein. Auf der Seite „Start“ wählen Sie Ihr Spielprofil und starten das Spiel mit „Spielen“.</p>
+<p>Liegt der Launcher beim ersten Start im Spielordner (neben TestDrive2.exe), bietet er an, das Spiel als Profil hinzuzufügen.</p>
+<p>„Profil hinzufügen“ legt das Profil für Sie an, „Anpassen…“ öffnet zuerst den Profil-Editor. Mit „Nicht jetzt“ legen Sie das Profil später selbst an: Klicken Sie dazu auf „Profile“.</p>
 
         
         <img data-img="2"  style="max-width: 80%;" alt="launcher">
  
  
-<p>Klicken Sie auf „Neues Profil anlegen“, geben Sie einen Profilnamen ein und klicken Sie auf „Select Game“. Anschließend müssen Sie die Spiele-EXE auswählen.</p>
+<p>Klicken Sie auf „Neues Profil anlegen“, geben Sie einen Profilnamen ein und wählen Sie die Spiele-EXE über die Schaltfläche „…“ neben „Spiel auswählen“.</p>
 <p>Der Launcher unterstützt TDU1 sowie TDU2. Sobald Sie ein Spiel ausgewählt haben, stehen Ihnen weitere Optionen zur Verfügung.</p>
 
 
@@ -434,26 +432,23 @@
  
 <p>Die Einstellungen:</p>
 <ol>
-    <li>Magic RAM → <code>Erlaubt dem Spiel, dynamisch mehr RAM zu nutzen.</code></li>
-    <li>Magic Cores → <code>Versucht, dem Spiel mehr CPU-Kerne zuzuweisen.</code></li>
-    <li>Magic Prio → <code>Setzt die Priorität des Prozesses (des Spiels) höher als normal.</code></li>
-    <li>Vehicle Dirt → <code>Schaltet Fahrzeugverschmutzung ein oder aus.</code></li>
-    <li>Vehicle Damage → <code>Schaltet Fahrzeugschäden ein oder aus.</code></li>
-    <li>Online Mode → <code>Startet das Spiel im Online- oder Offline-Modus.</code></li>
-    <li>Start Args → <code>Startparameter, die dem Spiel übergeben werden (z. B. bei TDU1: -w für den Fenstermodus).</code></li>
+    <li>Dynamischer RAM → <code>Erlaubt dem Spiel, dynamisch mehr RAM zu nutzen.</code></li>
+    <li>Dynamische Kerne → <code>Versucht, dem Spiel mehr CPU-Kerne zuzuweisen.</code></li>
+    <li>Höhere Priorität → <code>Setzt die Priorität des Prozesses (des Spiels) höher als normal.</code></li>
+    <li>Auto-Dreck → <code>Schaltet Fahrzeugverschmutzung ein oder aus.</code></li>
+    <li>Auto-Schaden → <code>Schaltet Fahrzeugschäden ein oder aus.</code></li>
+    <li>Online-Modus → <code>Startet das Spiel im Online- oder Offline-Modus.</code></li>
+    <li>Startargs → <code>Startparameter, die dem Spiel übergeben werden (z. B. bei TDU1: -w für den Fenstermodus).</code></li>
 </ol>
 
-<p>Beachten Sie: Toggle-Schalter sind links <strong>AUS</strong> und rechts <strong>AN</strong>.</p>
+<p>Beachten Sie: Eine Option ist <strong>AN</strong>, wenn ihr Kästchen angehakt ist.</p>
 
 <p>
     Speichern Sie das Profil. Je nach Spielversion wird Ihnen mitgeteilt,
     ob ein Update erforderlich ist oder nicht.
 </p>
 
-<p>
-    Erhalten Sie die Meldung „Ist nicht die Letzte Version“, klicken Sie erneut auf „Profile“
-    und anschließend auf „Edit“, um die aktuelle Profilinstanz zu bearbeiten.
-</p>
+<p>Erhalten Sie die Meldung, dass Ihre Spielversion nicht die neueste ist, öffnen Sie erneut „Profile“ und klicken Sie beim Profil auf das Stift-Symbol, um es zu bearbeiten.</p>
 
 <p>
     Nun stehen Ihnen neue Buttons zur Verfügung.
@@ -479,7 +474,7 @@
 
 <p>Klicken Sie auf „Informationen“.</p>
 <p>Hier finden Sie Informationen zu Ihrer Hardware sowie zur Netzwerkverbindung.</p>
-<p>Ein wichtiger Punkt ist hierbei der Netzwerk-Reiter:</p>
+<p>Ein wichtiger Punkt ist hierbei die Zeile „Network“:</p>
 
 <ol>
     <li>
@@ -524,7 +519,7 @@
 <section id="de-optional">
 <h2>Optional</h2>
 <p>Wir haben versucht, es für den Nutzer so einfach wie möglich zu gestalten.</p>
-<p>Daher gibt es den Tab „Services“.</p>
+<p>Daher gibt es den Tab „Service“.</p>
 <p>Hier finden Sie optionale Einstellungen, die den Umgang mit Savegames erleichtern.</p>
 <p>Zu den Optionen gehören unter anderem die Cloud-Funktion sowie die lokale Backup-Funktion.</p>
 
@@ -533,21 +528,21 @@
 
 <p>Die lokale Savegame-Backup-Funktion:</p>
 <p>Es können automatisch Speicherpunkte vom Launcher angelegt werden.</p>
-<p>Es gibt zwei Möglichkeiten: vor und nach dem Spielstart. Das bedeutet, ein Backup-Punkt wird entweder vor dem Start des Spiels oder beim Beenden erstellt.</p>
-<p>„Speicherpunkte“ ist die maximale Anzahl an Backups, die der Launcher erstellen darf. Wird diese Anzahl erreicht, wird immer das älteste Backup überschrieben (empfohlen sind 4).</p>
-<p>Erhalten Sie im Spiel die Meldung über ein beschädigtes Savegame, starten Sie das Spiel nicht weiter. Gehen Sie in die Services und öffnen Sie den Backup-Ordner.</p>
-<p>Öffnen Sie ein älteres Backup und überschreiben Sie Ihr vorhandenes Savegame. Ist dieses intakt, wird das Spiel vom letzten Speicherpunkt aus fortgesetzt.</p>
+<p>Ist „Lokale Sicherung“ angehakt, wählen Sie, ob ein Backup beim Start des Spiels oder beim Beenden erstellt wird.</p>
+<p>„Max. Speicherpunkte“ ist die maximale Anzahl an Backups, die der Launcher erstellen darf. Wird diese Anzahl erreicht, wird immer das älteste Backup überschrieben (empfohlen: 4).</p>
+<p>Erhalten Sie im Spiel die Meldung über ein beschädigtes Savegame, spielen Sie nicht weiter. Gehen Sie zu „Service“ – unter „Lokale Sicherungen“ sind alle Backups aufgelistet.</p>
+<p>Klicken Sie bei einem älteren Backup auf „Wiederherstellen“. Ihr aktuelles Savegame wird vorher archiviert, es geht also nichts verloren. Ist das Backup intakt, wird das Spiel von diesem Speicherpunkt aus fortgesetzt.</p>
 <h2>Cloud-Savegame</h2>
 <p>Wir stellen den Nutzern kostenlosen Speicherplatz zur Verfügung, um ihr Savegame hochzuladen. Dafür wird ein Online-Profil benötigt.</p>
-<p>Sie müssen sich dazu mit Ihren Daten einloggen. Achtung: Der Launcher lädt Savegames nicht automatisch hoch, da wir nicht prüfen können, ob diese beschädigt sind.</p>
-<p>Daher muss der Upload von Zeit zu Zeit manuell durchgeführt werden.</p>
+<p>Sie müssen sich dazu mit Ihren Daten einloggen. Mit „Hochladen“ und „Downloaden“ übertragen Sie das Savegame manuell; der Launcher zeigt an, welcher Spielstand (lokal oder Cloud) neuer ist.</p>
+<p>Optional können Sie „Spielstand automatisch mit der Cloud synchronisieren“ anhaken: Der Launcher synchronisiert dann beim Start und nach dem Beenden des Spiels – aber nur, wenn eindeutig ist, welcher Spielstand neuer ist; haben sich beide geändert, entscheiden Sie selbst. Vor dem Herunterladen eines Cloud-Spielstands wird Ihr aktueller Spielstand unter „Lokale Sicherungen“ archiviert.</p>
 
 </section>
 
 <section id="de-troubleshooting">
 <h2>Hilfe / Troubleshooting</h2>
 <ul>
-    <li>Launcher hat ein Update, aber der Updater tut nichts → Öffnen Sie den Spieleordner und starten Sie den Updater manuell.</li>
+    <li>Launcher-Update → Der Launcher sucht selbst nach neuen Versionen und bietet „Installieren und neu starten“ an. Klappt das nicht, laden Sie Uplauncher.exe von der <a href="https://github.com/NjuuOwO/PP2-GameLauncher/releases">GitHub-Release-Seite</a> herunter und ersetzen Sie die Datei im Spielordner.</li>
     <li>Verwendung eines PlayStation-Controllers → Hier wird eine Emulationssoftware benötigt, die den Controller als Xbox-Controller emuliert.</li>
     <li>Spiel in den Vollbildmodus wechseln → Drücken Sie ALT + ENTER.</li>
     <li>AMD-Grafikkarten-Timeout → Leider haben AMD-Treiber ab März 2025 Probleme. Hier hilft ein Downgrade auf den Februar-Treiber (sofern verfügbar).</li>
@@ -558,7 +553,7 @@
     <li>Wo finde ich das Savegame → Unter „Eigene Dateien“ im Eden-Games-Ordner.</li>
     <li><strong>Fehler bei der Spielaktivierung:</strong> Aktivierungstool: <a href="https://github.com/Blaukovitch/80_PA/releases">Hier herunterladen</a></li>
     <li><strong>Schwarze Bildschirme, Abstürze:</strong> Nvidia-Karten → Gehen Sie auf „Profile“ und bearbeiten Sie das gewünschte Profil. Dort finden Sie den „Mod Browser“ mit zwei GPU-/Blackscreen-Fixes (DxVoodoo empfohlen, Vulkan-Fix für TI-Karten). Installieren Sie einen Fix und prüfen Sie, ob sich die Situation verbessert.</li>
-    <li><strong>„Verbindung zum Server fehlgeschlagen“:</strong> Spiel updaten, Ports prüfen, Verbindung über den Launcher setzen. Dazu auf „Profile“, „Edit“ und „Patch Connection“ klicken.</li>
+    <li><strong>„Verbindung zum Server fehlgeschlagen“:</strong> Spiel updaten, Ports prüfen, Verbindung über den Launcher setzen. Dazu unter „Profile“ beim Profil auf das Stift-Symbol und dann auf „Verbindungs-Patch“ klicken.</li>
     <li><strong>Andere Multiplayer-Mods:</strong> Saubere Installation empfohlen, keine Repack-EXE aktualisieren.</li>
 </ul>
 </section>
@@ -631,57 +626,50 @@
     <li>Primer inicio del Launcher</li>
         <img data-img="1"  style="max-width: 80%;" alt="launcher">
 
-<p>En el lado izquierdo encontrará el menú de navegación. En la parte inferior derecha, junto a los juegos, verá sus perfiles de juego creados.</p>
-<p>Si ya ha jugado al juego anteriormente, se le preguntará si desea crear un perfil automáticamente.</p>
-<p>Si selecciona "Sí" (Ja), el launcher intentará hacerlo por usted. Si elige "No" (Nein), deberá crear el perfil manualmente. Para ello, haga clic en "Profile".</p>
+<p>En el lado izquierdo encontrará el menú de navegación; el botón de arriba lo contrae. En la página "Iniciar" elige su perfil de juego e inicia el juego con "Jugar".</p>
+<p>Si el launcher está en la carpeta del juego (junto a TestDrive2.exe) la primera vez que lo inicia, le ofrecerá añadir el juego como perfil.</p>
+<p>"Añadir perfil" crea el perfil por usted; "Personalizar…" abre primero el editor de perfiles. Con "Ahora no" creará el perfil usted mismo más tarde: para ello, haga clic en "Perfiles".</p>
 
         <img data-img="2"  style="max-width: 80%;" alt="launcher">
 
  
-<p>Haga clic en "Create New Profile", introduzca un nombre para el perfil y haga clic en "Select Game". A continuación, seleccione el ejecutable (.exe) del juego. El launcher es compatible con TDU1 y TDU2. Una vez seleccionado el juego, habrá más opciones disponibles.</p>
+<p>Haga clic en "Crear Nuevo Perfil", introduzca un nombre para el perfil y seleccione el ejecutable (.exe) del juego con el botón "…" junto a "Seleccionar Juego". El launcher es compatible con TDU1 y TDU2. Una vez seleccionado un juego, tendrá más opciones disponibles.</p>
 
         <img data-img="3"  style="max-width: 80%;" alt="launcher">
  
 <p>Ajustes:</p>
 <ol>
-    <li>Magic RAM → <code>Permite que el juego use más RAM de forma dinámica.</code></li>
-    <li>Magic Cores → <code>Intenta asignar más núcleos de CPU al juego.</code></li>
-    <li>Magic Prio → <code>Establece la prioridad del proceso del juego por encima de lo normal.</code></li>
-    <li>Vehicle Dirt → <code>Activa o desactiva la suciedad en los vehículos.</code></li>
-    <li>Vehicle Damage → <code>Activa o desactiva los daños en los vehículos.</code></li>
-    <li>Online Mode → <code>Inicia el juego en modo online u offline.</code></li>
-    <li>Start Args → <code>Parámetros de inicio que se pasan al juego (ej: en TDU1: -w para modo ventana).</code></li>
+    <li>RAM Dinámica → <code>Permite que el juego use más RAM de forma dinámica.</code></li>
+    <li>Núcleos Dinámicos → <code>Intenta asignar más núcleos de CPU al juego.</code></li>
+    <li>Prioridad Alta → <code>Establece la prioridad del proceso del juego por encima de lo normal.</code></li>
+    <li>Dirt Automático → <code>Activa o desactiva la suciedad en los vehículos.</code></li>
+    <li>Daño Automático → <code>Activa o desactiva los daños en los vehículos.</code></li>
+    <li>Modo Online → <code>Inicia el juego en modo online u offline.</code></li>
+    <li>Argumentos → <code>Parámetros de inicio que se pasan al juego (ej: en TDU1: -w para modo ventana).</code></li>
 </ol>
 
-<p>Nota: Los interruptores (Toggle) están en posición <strong>APAGADO</strong> a la izquierda y <strong>ENCENDIDO</strong> a la derecha.</p>
+<p>Nota: una opción está <strong>ACTIVADA</strong> cuando su casilla está marcada.</p>
 
 <p>
     Guarde el perfil. Dependiendo de la versión del juego, se le informará si se requiere una actualización.
 </p>
 
-<p>
-    Si recibe el mensaje "¿Is that okay?", haga clic de nuevo en "Profile" y luego en "Edit" para editar la instancia del perfil actual.
-</p>
+<p>Si se le informa de que su versión del juego no es la más reciente, vuelva a "Perfiles" y haga clic en el botón del lápiz del perfil para editarlo.</p>
 
-<p>
-    Ahora hay nuevos botones disponibles. 
-    Primero haga clic en "Spiel-Update" (Actualizar juego) y deje que se complete. Esto actualizará su juego.
-</p>
+<p>Ahora hay nuevos botones disponibles. Primero haga clic en "Actualización del Juego" y deje que se complete. Esto actualizará su juego.</p>
 
 <p>
     <strong>*IMPORTANTE*</strong> Para jugar online, necesita la versión más reciente (marcada en verde en el perfil). ¡Los perfiles rojos no son aptos para el modo online!
 </p>
 
-<p>
-    Una vez que todo esté listo, haga clic en "Start", seleccione el perfil creado y haga clic en "Spielen" (Jugar).
-</p>
+<p>Una vez que todo esté listo, haga clic en "Iniciar", seleccione el perfil creado y haga clic en "Jugar".</p>
 
 <p><strong>Conexión / Conectividad de la sala (Lobby)</strong></p>
 
          <img data-img="4"  style="max-width: 80%;" alt="launcher">
 
-<p>Haga clic en "Informationen".</p>
-<p>Aquí encontrará información sobre su hardware y su conexión de red. Un punto importante es la pestaña de Red (Network):</p>
+<p>Haga clic en "Información".</p>
+<p>Aquí encontrará información sobre su hardware y su conexión de red. Un punto importante es la línea "Network":</p>
 
 <ol>
     <li>
@@ -722,7 +710,7 @@
 <section id="es-optional">
 <h2>Opcional</h2>
 <p>Hemos intentado que el uso sea lo más sencillo posible para el usuario.</p>
-<p>Para ello existe la pestaña "Services" (Servicios).</p>
+<p>Para ello existe la pestaña "Servicio".</p>
 <p>Aquí encontrará ajustes opcionales que facilitan el manejo de las partidas guardadas (Savegames).</p>
 <p>Las opciones incluyen la función de la nube y la función de copia de seguridad local.</p>
 
@@ -730,21 +718,21 @@
 
 <p>Función de copia de seguridad local de partidas guardadas:</p>
 <p>El launcher puede crear puntos de restauración automáticamente.</p>
-<p>Hay dos opciones: antes y después del inicio del juego. Esto significa que se crea una copia de seguridad antes de empezar o al cerrar el juego.</p>
-<p>"Speicherpunkte" es el número máximo de copias de seguridad. Al alcanzar este límite, siempre se sobrescribirá la copia más antigua (se recomienda 4).</p>
-<p>Si recibe un mensaje en el juego sobre una partida guardada dañada, no continúe. Vaya a Services y abra la carpeta de copias de seguridad (Backup-Ordner).</p>
-<p>Tome una copia de seguridad antigua y sobrescriba su archivo de guardado actual. Si está intacto, el juego continuará desde ese punto.</p>
+<p>Si "Copia de seguridad local" está marcada, puede elegir si la copia se crea al iniciar el juego o al cerrarlo.</p>
+<p>"Puntos de Almacenamiento Máximos" es el número máximo de copias de seguridad. Al alcanzar este límite, siempre se sobrescribirá la copia más antigua (se recomienda 4).</p>
+<p>Si recibe un mensaje en el juego sobre una partida guardada dañada, no continúe. Vaya a "Servicio": en "Copias de seguridad locales" se muestran todas las copias.</p>
+<p>Haga clic en "Restaurar" junto a una copia anterior. Su partida actual se archiva antes, así que no se pierde nada. Si la copia está intacta, el juego continuará desde ese punto.</p>
 <h2>Partida guardada en la nube (Cloud-Savegame)</h2>
 <p>Ponemos a disposición de los usuarios espacio de almacenamiento gratuito para subir su partida guardada. Se requiere un perfil online para ello.</p>
-<p>Debe iniciar sesión con sus datos. Atención: El launcher no sube las partidas automáticamente porque no podemos comprobar si están dañadas.</p>
-<p>Por lo tanto, la subida (Upload) debe realizarse manualmente de vez en cuando.</p>
+<p>Debe iniciar sesión con sus datos. Con "Cargar" y "Descargar" transfiere la partida manualmente; el launcher indica qué partida (local o en la nube) es más reciente.</p>
+<p>Opcionalmente, marque "Sincronizar la partida con la nube automáticamente": el launcher sincroniza al iniciarse y al cerrar el juego, pero solo cuando está claro qué partida es más reciente; si ambas cambiaron, decide usted. Antes de descargar una partida de la nube, la actual se archiva en "Copias de seguridad locales".</p>
 
 </section>
 
 <section id="es-troubleshooting">
 <h2>Ayuda / Resolución de problemas</h2>
 <ul>
-    <li>El launcher tiene una actualización, pero el actualizador no hace nada → Abra la carpeta del juego e inicie el Updater manualmente.</li>
+    <li>Actualización del launcher → El launcher busca nuevas versiones por sí mismo y ofrece "Instalar y reiniciar". Si falla, descargue Uplauncher.exe desde la <a href="https://github.com/NjuuOwO/PP2-GameLauncher/releases">página de versiones en GitHub</a> y reemplace el archivo en la carpeta del juego.</li>
     <li>Uso de un mando de PlayStation → Se requiere un software de emulación que emule el mando como uno de Xbox (ej: DS4Windows).</li>
     <li>Cambiar el juego a modo pantalla completa → Presione ALT + ENTER.</li>
     <li>Tiempo de espera (Timeout) de tarjetas gráficas AMD → Lamentablemente, los controladores de AMD posteriores a marzo de 2025 tienen problemas. Ayuda volver a la versión de febrero.</li>
@@ -755,7 +743,7 @@
     <li>Dónde encontrar la partida guardada → En "Mis documentos", dentro de la carpeta Eden Games.</li>
     <li><strong>Error en la activación del juego:</strong> Herramienta de activación: <a href="https://github.com/Blaukovitch/80_PA/releases">Descargar aquí</a></li>
     <li><strong>Pantallas negras, cierres:</strong> Tarjetas Nvidia → Vaya a "Profile" y edite el perfil deseado. Allí encontrará el "Mod Browser" con dos parches para GPU/pantalla negra (se recomienda DxVoodoo, o Vulkan-Fix para tarjetas TI). Instale uno y compruebe si mejora.</li>
-    <li><strong>"Conexión al servidor fallida":</strong> Actualice el juego, compruebe los puertos y aplique el parche de conexión en el launcher: "Profile" -> "Edit" -> "Patch Connection".</li>
+    <li><strong>"Conexión al servidor fallida":</strong> Actualice el juego, compruebe los puertos y aplique el parche de conexión en el launcher: en "Perfiles", haga clic en el botón del lápiz del perfil y luego en "Parche de Conexión".</li>
     <li><strong>Otros mods multijugador:</strong> Se recomienda una instalación limpia, no intente actualizar un EXE de un repack.</li>
 </ul>
 </section>
@@ -827,57 +815,50 @@
     <li>Premier démarrage du launcher</li>
         <img data-img="1"  style="max-width: 80%;" alt="launcher">
 
-<p>Le menu de navigation se trouve sur le côté gauche. En bas à droite, à côté des jeux, vous verrez vos profils de jeu créés.</p>
-<p>Si vous avez déjà joué au jeu auparavant, il vous sera demandé si un profil doit être créé automatiquement.</p>
-<p>Si vous choisissez « Oui », le launcher tentera de le faire pour vous. Si « Non », vous devrez créer le profil vous-même. Cliquez pour cela sur « Profile ».</p>
+<p>Le menu de navigation se trouve sur le côté gauche ; le bouton en haut permet de le replier. Sur la page « Démarrer », choisissez votre profil de jeu et lancez le jeu avec « Jouer ».</p>
+<p>Si le launcher se trouve dans le dossier du jeu (à côté de TestDrive2.exe) lors de son premier lancement, il propose d'ajouter le jeu comme profil.</p>
+<p>« Ajouter le profil » crée le profil pour vous, « Personnaliser… » ouvre d'abord l'éditeur de profil. Avec « Pas maintenant », vous créerez le profil vous-même plus tard : cliquez pour cela sur « Profils ».</p>
 
         <img data-img="2"  style="max-width: 80%;" alt="launcher">
 
 
-<p>Cliquez sur « Create New Profile », entrez un nom de profil et cliquez sur « Select Game ». Ensuite, vous devez sélectionner l'exécutable (.exe) du jeu. Le launcher supporte TDU1 ainsi que TDU2. Une fois le jeu sélectionné, d'autres options seront disponibles.</p>
+<p>Cliquez sur « Créer un nouveau profil », entrez un nom de profil et choisissez l'exécutable (.exe) du jeu avec le bouton « … » à côté de « Sélectionner le jeu ». Le launcher prend en charge TDU1 et TDU2. Une fois un jeu sélectionné, d'autres options sont disponibles.</p>
 
         <img data-img="3"  style="max-width: 80%;" alt="launcher">
 
 <p>Les paramètres :</p>
 <ol>
-    <li>Magic RAM → <code>Permet au jeu d'utiliser dynamiquement plus de RAM.</code></li>
-    <li>Magic Cores → <code>Tente d'allouer plus de cœurs de processeur au jeu.</code></li>
-    <li>Magic Prio → <code>Définit une priorité plus élevée pour le processus du jeu.</code></li>
-    <li>Vehicle Dirt → <code>Active ou désactive la saleté sur les véhicules.</code></li>
-    <li>Vehicle Damage → <code>Active ou désactive les dégâts sur les véhicules.</code></li>
-    <li>Online Mode → <code>Lance le jeu en mode en ligne ou hors ligne.</code></li>
-    <li>Start Args → <code>Paramètres de démarrage transmis au jeu (ex: -w pour le mode fenêtre dans TDU1).</code></li>
+    <li>RAM dynamique → <code>Permet au jeu d'utiliser dynamiquement plus de RAM.</code></li>
+    <li>Cœurs dynamiques → <code>Tente d'allouer plus de cœurs de processeur au jeu.</code></li>
+    <li>Priorité élevée → <code>Définit une priorité plus élevée pour le processus du jeu.</code></li>
+    <li>Dirt automatique → <code>Active ou désactive la saleté sur les véhicules.</code></li>
+    <li>Dégât automatique → <code>Active ou désactive les dégâts sur les véhicules.</code></li>
+    <li>Mode en ligne → <code>Lance le jeu en mode en ligne ou hors ligne.</code></li>
+    <li>Arguments → <code>Paramètres de démarrage transmis au jeu (ex: -w pour le mode fenêtre dans TDU1).</code></li>
 </ol>
 
-<p>Note : Les commutateurs à bascule sont à <strong>GAUCHE pour DÉSACTIVÉ</strong> et à <strong>DROITE pour ACTIVÉ</strong>.</p>
+<p>Note : une option est <strong>ACTIVÉE</strong> lorsque sa case est cochée.</p>
 
 <p>
     Enregistrez le profil. Selon la version du jeu, il vous sera indiqué si une mise à jour est nécessaire.
 </p>
 
-<p>
-    Si vous recevez le message « Is that okay? », cliquez à nouveau sur « Profile » puis sur « Edit » pour modifier l'instance du profil actuel.
-</p>
+<p>Si l'on vous indique que votre version du jeu n'est pas la plus récente, retournez dans « Profils » et cliquez sur le bouton crayon du profil pour le modifier.</p>
 
-<p>
-    De nouveaux boutons sont maintenant disponibles. 
-    Cliquez d'abord sur « Game Update » et laissez-le se terminer complètement. Cela mettra votre jeu à jour.
-</p>
+<p>De nouveaux boutons sont maintenant disponibles. Cliquez d'abord sur « Mise à jour du jeu » et laissez-la se terminer complètement. Cela mettra votre jeu à jour.</p>
 
 <p>
     <strong>*IMPORTANT*</strong> Pour jouer en ligne, vous avez besoin de la version la plus récente (marquée en vert dans le profil). Les profils rouges ne sont pas compatibles avec le jeu en ligne !
 </p>
 
-<p>
-    Une fois que tout est prêt, cliquez sur « Start », sélectionnez le profil créé, puis cliquez sur « Play ».
-</p>
+<p>Une fois que tout est prêt, cliquez sur « Démarrer », sélectionnez le profil créé, puis cliquez sur « Jouer ».</p>
 
 <p><strong>Connexion / Connectivité du Lobby</strong></p>
 
          <img data-img="4"  style="max-width: 80%;" alt="launcher">
 
-<p>Cliquez sur « Information ».</p>
-<p>Vous trouverez ici des informations sur votre matériel ainsi que sur la connexion réseau. Un point important est l'onglet Réseau (Network) :</p>
+<p>Cliquez sur « Informations ».</p>
+<p>Vous trouverez ici des informations sur votre matériel ainsi que sur la connexion réseau. Un point important est la ligne « Network » :</p>
 
 <ol>
     <li>
@@ -918,7 +899,7 @@
 <section id="fr-optional">
 <h2>Options facultatives</h2>
 <p>Nous avons essayé de rendre l'utilisation aussi simple que possible pour l'utilisateur.</p>
-<p>C'est pourquoi il existe l'onglet « Services ».</p>
+<p>C'est pourquoi il existe l'onglet « Service ».</p>
 <p>Vous y trouverez des paramètres optionnels pour faciliter la gestion des sauvegardes (Savegames).</p>
 <p>Les options incluent la fonction Cloud ainsi que la fonction de sauvegarde (Backup) locale.</p>
 
@@ -926,21 +907,21 @@
 
 <p>La fonction de sauvegarde locale (Savegame Backup) :</p>
 <p>Des points de sauvegarde peuvent être créés automatiquement par le launcher.</p>
-<p>Il existe deux options : avant et après le démarrage du jeu. Cela signifie qu'un point de sauvegarde est créé soit avant le lancement, soit à la fermeture.</p>
-<p>« Points de sauvegarde » est le nombre maximum de sauvegardes que le launcher est autorisé à créer. Une fois ce nombre atteint, la plus ancienne est écrasée (4 est recommandé).</p>
-<p>Si vous recevez un message en jeu indiquant une sauvegarde corrompue, ne continuez pas. Allez dans Services et ouvrez le dossier Backup.</p>
-<p>Ouvrez une ancienne sauvegarde et remplacez votre sauvegarde actuelle. Si celle-ci est intacte, le jeu reprendra à partir du dernier point de sauvegarde.</p>
+<p>Lorsque « Sauvegarde locale » est cochée, vous choisissez si la sauvegarde est créée au lancement du jeu ou à sa fermeture.</p>
+<p>« Points de stockage maximaux » est le nombre maximum de sauvegardes que le launcher est autorisé à créer. Une fois ce nombre atteint, la plus ancienne est toujours écrasée (4 recommandé).</p>
+<p>Si vous recevez un message en jeu indiquant une sauvegarde corrompue, ne continuez pas. Allez dans « Service » : toutes les sauvegardes sont listées sous « Sauvegardes locales ».</p>
+<p>Cliquez sur « Restaurer » à côté d'une sauvegarde plus ancienne. Votre sauvegarde actuelle est d'abord archivée, rien n'est donc perdu. Si la sauvegarde est intacte, le jeu reprendra à partir de ce point.</p>
 <h2>Sauvegarde Cloud (Cloud Savegame)</h2>
 <p>Nous mettons à disposition des utilisateurs un espace de stockage gratuit pour télécharger leur sauvegarde. Un profil en ligne est nécessaire pour cela.</p>
-<p>Vous devez vous connecter avec vos identifiants. Attention : le launcher ne télécharge pas les sauvegardes automatiquement car nous ne pouvons pas vérifier si elles sont corrompues.</p>
-<p>Par conséquent, le téléchargement (Upload) doit être effectué manuellement de temps en temps.</p>
+<p>Vous devez vous connecter avec vos identifiants. Avec « Envoyer » et « Télécharger », vous transférez la sauvegarde manuellement ; le launcher indique quelle sauvegarde (locale ou cloud) est la plus récente.</p>
+<p>En option, cochez « Synchroniser automatiquement la sauvegarde avec le cloud » : le launcher synchronise alors au démarrage et après la fermeture du jeu, mais uniquement lorsqu'il sait avec certitude quelle sauvegarde est la plus récente ; si les deux ont changé, c'est vous qui décidez. Avant le téléchargement d'une sauvegarde du cloud, votre sauvegarde actuelle est archivée dans « Sauvegardes locales ».</p>
 
 </section>
 
 <section id="fr-troubleshooting">
 <h2>Aide / Dépannage</h2>
 <ul>
-    <li>Le launcher a une mise à jour, mais l'utilitaire ne fait rien → Ouvrez le dossier du jeu et lancez l'Updater manuellement.</li>
+    <li>Mise à jour du launcher → Le launcher recherche lui-même les nouvelles versions et propose « Installer et redémarrer ». En cas d'échec, téléchargez Uplauncher.exe depuis la <a href="https://github.com/NjuuOwO/PP2-GameLauncher/releases">page des versions sur GitHub</a> et remplacez le fichier dans le dossier du jeu.</li>
     <li>Utilisation d'une manette PlayStation → Un logiciel d'émulation est nécessaire pour émuler la manette en tant que manette Xbox (ex: DS4Windows).</li>
     <li>Passer le jeu en mode plein écran → Appuyez sur ALT + ENTRÉE.</li>
     <li>Temps d'arrêt (Timeout) carte graphique AMD → Malheureusement, les pilotes AMD à partir de mars 2025 posent problème. Un retour au pilote de février peut aider.</li>
@@ -951,7 +932,7 @@
     <li>Où trouver la sauvegarde → Sous « Documents » dans le dossier Eden Games.</li>
     <li><strong>Erreur lors de l'activation du jeu :</strong> Outil d'activation : <a href="https://github.com/Blaukovitch/80_PA/releases">Télécharger ici</a></li>
     <li><strong>Écrans noirs, crashs :</strong> Cartes Nvidia → Allez dans « Profile » et éditez le profil souhaité. Vous y trouverez le « Mod Browser » avec deux correctifs GPU (DxVoodoo recommandé, Vulkan-Fix pour les cartes TI). Installez un fix et vérifiez si la situation s'améliore.</li>
-    <li><strong>« Échec de la connexion au serveur » :</strong> Mettez le jeu à jour, vérifiez les ports, et réinitialisez la connexion via le launcher. Cliquez sur « Profile », « Edit » et « Patch Connection ».</li>
+    <li><strong>« Échec de la connexion au serveur » :</strong> Mettez le jeu à jour, vérifiez les ports et appliquez le patch de connexion via le launcher : dans « Profils », cliquez sur le bouton crayon du profil, puis sur « Patch de connexion ».</li>
     <li><strong>Autres mods multijoueurs :</strong> Installation propre recommandée, ne pas mettre à jour un exécutable issu d'un Repack.</li>
 </ul>
 </section>
@@ -1022,57 +1003,50 @@
     <li>Pierwsze uruchomienie launchera</li>
         <img data-img="1"  style="max-width: 80%;" alt="launcher">
 
-<p>Po lewej stronie znajduje się menu nawigacyjne. Na dole po prawej, obok gier, zobaczysz swoje utworzone profile gier.</p>
-<p>Jeśli grałeś już wcześniej w tę grę, zostaniesz zapytany, czy profil ma zostać utworzony automatycznie.</p>
-<p>Wybierz „Tak” (Ja), aby launcher spróbował zrobić to za Ciebie. Wybierz „Nie” (Nein), jeśli chcesz utworzyć profil samodzielnie. W tym celu kliknij „Profile”.</p>
+<p>Po lewej stronie znajduje się menu nawigacyjne; przycisk na jego górze je zwija. Na stronie „Start” wybierasz profil gry i uruchamiasz grę przyciskiem „Graj”.</p>
+<p>Jeśli przy pierwszym uruchomieniu launcher znajduje się w folderze gry (obok TestDrive2.exe), zaproponuje dodanie gry jako profilu.</p>
+<p>„Dodaj profil” tworzy profil za Ciebie, a „Dostosuj…” najpierw otwiera edytor profilu. Wybierając „Nie teraz”, utworzysz profil samodzielnie później – w tym celu kliknij „Profile”.</p>
 
         <img data-img="2"  style="max-width: 80%;" alt="launcher">
 
 
-<p>Kliknij „Create New Profile”, wprowadź nazwę profilu i kliknij „Select Game”. Następnie wybierz plik EXE gry. Launcher obsługuje zarówno TDU1, jak i TDU2. Po wybraniu gry pojawią się dodatkowe opcje.</p>
+<p>Kliknij „Utwórz nowy profil”, wprowadź nazwę profilu i wybierz plik EXE gry przyciskiem „…” obok „Wybierz grę”. Launcher obsługuje zarówno TDU1, jak i TDU2. Po wybraniu gry pojawią się kolejne opcje.</p>
 
         <img data-img="3"  style="max-width: 80%;" alt="launcher">
  
 <p>Ustawienia:</p>
 <ol>
-    <li>Magic RAM → <code>Pozwala grze dynamicznie wykorzystywać więcej pamięci RAM.</code></li>
-    <li>Magic Cores → <code>Próbuje przypisać grze więcej rdzeni procesora.</code></li>
-    <li>Magic Prio → <code>Ustawia priorytet procesu gry na wyższy niż normalny.</code></li>
-    <li>Vehicle Dirt → <code>Włącza lub wyłącza brudzenie się pojazdów.</code></li>
-    <li>Vehicle Damage → <code>Włącza lub wyłącza uszkodzenia pojazdów.</code></li>
-    <li>Online Mode → <code>Uruchamia grę w trybie online lub offline.</code></li>
-    <li>Start Args → <code>Parametry startowe przekazywane do gry (np. w TDU1: -w dla trybu w oknie).</code></li>
+    <li>Dynamiczna RAM → <code>Pozwala grze dynamicznie wykorzystywać więcej pamięci RAM.</code></li>
+    <li>Dynamiczne rdzenie → <code>Próbuje przypisać grze więcej rdzeni procesora.</code></li>
+    <li>Wyższy priorytet → <code>Ustawia priorytet procesu gry na wyższy niż normalny.</code></li>
+    <li>Brud pojazdów → <code>Włącza lub wyłącza brudzenie się pojazdów.</code></li>
+    <li>Uszkodzenia pojazdów → <code>Włącza lub wyłącza uszkodzenia pojazdów.</code></li>
+    <li>Tryb online → <code>Uruchamia grę w trybie online lub offline.</code></li>
+    <li>Argumenty → <code>Parametry startowe przekazywane do gry (np. w TDU1: -w dla trybu w oknie).</code></li>
 </ol>
 
-<p>Uwaga: Przełączniki typu "Toggle" są ustawione na <strong>WYŁ</strong> po lewej stronie i <strong>WŁ</strong> po prawej.</p>
+<p>Uwaga: opcja jest <strong>WŁĄCZONA</strong>, gdy jej pole jest zaznaczone.</p>
 
 <p>
     Zapisz profil. W zależności od wersji gry możesz otrzymać informację, czy wymagana jest aktualizacja.
 </p>
 
-<p>
-    Jeśli otrzymasz komunikat „Is that okay?”, kliknij ponownie „Profile”, a następnie „Edit”, aby edytować bieżący profil.
-</p>
+<p>Jeśli otrzymasz informację, że Twoja wersja gry nie jest najnowsza, ponownie otwórz „Profile” i kliknij ikonę ołówka przy profilu, aby go edytować.</p>
 
-<p>
-    Teraz dostępne są nowe przyciski. 
-    Najpierw kliknij „Spiel-Update” (Aktualizacja gry) i pozwól jej przejść do końca. To zaktualizuje Twoją grę.
-</p>
+<p>Teraz dostępne są nowe przyciski. Najpierw kliknij „Aktualizacja gry” i pozwól jej przejść do końca. To zaktualizuje Twoją grę.</p>
 
 <p>
     <strong>*WAŻNE*</strong> Aby grać online, potrzebujesz najnowszej wersji (oznaczonej w profilu na zielono). Czerwone profile nie obsługują trybu online!
 </p>
 
-<p>
-    Gdy wszystko gotowe, kliknij „Start”, wybierz utworzony profil i kliknij „Spielen” (Graj).
-</p>
+<p>Gdy wszystko gotowe, kliknij „Start”, wybierz utworzony profil i kliknij „Graj”.</p>
 
 <p><strong>Połączenie / Dostępność lobby</strong></p>
 
         <img data-img="4"  style="max-width: 80%;" alt="launcher">
 
-<p>Kliknij „Informationen”.</p>
-<p>Tutaj znajdziesz informacje o sprzęcie oraz połączeniu sieciowym. Ważnym punktem jest zakładka Sieć (Network):</p>
+<p>Kliknij „Informacje”.</p>
+<p>Tutaj znajdziesz informacje o sprzęcie oraz połączeniu sieciowym. Ważnym punktem jest wiersz „Network”:</p>
 
 <ol>
     <li>
@@ -1113,7 +1087,7 @@
 <section id="pl-optional">
 <h2>Opcjonalne</h2>
 <p>Staraliśmy się, aby obsługa była jak najprostsza dla użytkownika.</p>
-<p>Dlatego przygotowaliśmy zakładkę „Services” (Usługi).</p>
+<p>Dlatego przygotowaliśmy zakładkę „Usługa”.</p>
 <p>Znajdziesz tu opcjonalne ustawienia ułatwiające zarządzanie zapisami gier (Savegames).</p>
 <p>Dostępne funkcje to m.in. chmura (Cloud) oraz lokalna kopia zapasowa (Backup).</p>
 
@@ -1121,21 +1095,21 @@
 
 <p>Funkcja lokalnej kopii zapasowej zapisów:</p>
 <p>Launcher może automatycznie tworzyć punkty przywracania.</p>
-<p>Istnieją dwie opcje: przed i po uruchomieniu gry. Oznacza to, że kopia jest tworzona przed startem lub przy zamykaniu gry.</p>
-<p>„Speicherpunkte” to maksymalna liczba kopii zapasowych. Po jej osiągnięciu najstarsza kopia jest nadpisywana (zalecamy ustawienie 4).</p>
-<p>Jeśli w grze otrzymasz komunikat o uszkodzonym zapisie, nie kontynuuj gry. Przejdź do Services i otwórz folder kopii zapasowych (Backup-Ordner).</p>
-<p>Otwórz starszą kopię i nadpisz istniejący plik zapisu. Jeśli jest on sprawny, gra zostanie wznowiona od ostatniego punktu zapisu.</p>
+<p>Gdy „Lokalna kopia zapasowa” jest zaznaczona, wybierasz, czy kopia ma powstawać przy starcie gry, czy przy jej zamykaniu.</p>
+<p>„Maks. liczba kopii” to maksymalna liczba kopii zapasowych. Po jej osiągnięciu najstarsza kopia jest nadpisywana (zalecamy 4).</p>
+<p>Jeśli w grze otrzymasz komunikat o uszkodzonym zapisie, nie kontynuuj gry. Przejdź do „Usługa” – w sekcji „Lokalne kopie zapasowe” znajdziesz wszystkie kopie.</p>
+<p>Kliknij „Przywróć” przy starszej kopii. Obecny zapis zostanie najpierw zarchiwizowany, więc nic nie stracisz. Jeśli kopia jest sprawna, gra zostanie wznowiona od tego punktu zapisu.</p>
 <h2>Zapisy w chmurze (Cloud Savegame)</h2>
 <p>Udostępniamy darmowe miejsce na serwerze do przesyłania zapisów. Wymagany jest do tego profil online.</p>
-<p>Musisz zalogować się swoimi danymi. Uwaga: Launcher nie przesyła zapisów automatycznie, ponieważ nie możemy sprawdzić, czy nie są one uszkodzone.</p>
-<p>Dlatego przesyłanie (Upload) należy wykonywać ręcznie co jakiś czas.</p>
+<p>Musisz zalogować się swoimi danymi. Przyciskami „Przesyłanie” i „Pobieranie” przenosisz zapis ręcznie; launcher pokazuje, który zapis (lokalny czy w chmurze) jest nowszy.</p>
+<p>Opcjonalnie zaznacz „Automatycznie synchronizuj zapis z chmurą”: launcher synchronizuje wtedy przy starcie i po zamknięciu gry – ale tylko wtedy, gdy wiadomo na pewno, który zapis jest nowszy; jeśli zmieniły się oba, decydujesz Ty. Przed pobraniem zapisu z chmury obecny zapis jest archiwizowany w „Lokalne kopie zapasowe”.</p>
 
 </section>
 
 <section id="pl-troubleshooting">
 <h2>Pomoc / Rozwiązywanie problemów</h2>
 <ul>
-    <li>Launcher wymaga aktualizacji, ale updater nic nie robi → Otwórz folder z grą i uruchom ręcznie plik Updater.exe.</li>
+    <li>Aktualizacja launchera → Launcher sam sprawdza nowe wersje i proponuje „Zainstaluj i uruchom ponownie”. Jeśli to nie zadziała, pobierz Uplauncher.exe ze <a href="https://github.com/NjuuOwO/PP2-GameLauncher/releases">strony wydań na GitHubie</a> i podmień plik w folderze gry.</li>
     <li>Używanie kontrolera PlayStation → Wymagany jest program emulujący, który przedstawi kontroler jako pad od Xboxa (np. DS4Windows).</li>
     <li>Przełączenie gry w tryb pełnoekranowy → Naciśnij ALT + ENTER.</li>
     <li>Timeout kart graficznych AMD → Niestety sterowniki AMD od marca 2025 mają problemy. Pomaga powrót do sterownika z lutego.</li>
@@ -1146,7 +1120,7 @@
     <li>Gdzie znajdę savegame → W folderze „Moje dokumenty” w podfolderze Eden Games.</li>
     <li><strong>Błąd aktywacji gry:</strong> Narzędzie aktywacyjne: <a href="https://github.com/Blaukovitch/80_PA/releases">Pobierz tutaj</a></li>
     <li><strong>Czarne ekrany, crashe:</strong> Karty Nvidia → Przejdź do „Profile” i edytuj wybrany profil. Tam znajdziesz „Mod Browser” z poprawkami GPU/Blackscreen (zalecany DxVoodoo, lub Vulkan-Fix dla kart TI). Zainstaluj poprawkę i sprawdź czy pomogło.</li>
-    <li><strong>„Połączenie z serwerem nieudane”:</strong> Zaktualizuj grę, sprawdź porty, ustaw połączenie przez launcher: „Profile” -> „Edit” -> „Patch Connection”.</li>
+    <li><strong>„Połączenie z serwerem nieudane”:</strong> Zaktualizuj grę, sprawdź porty i ustaw połączenie przez launcher: w „Profile” kliknij ikonę ołówka przy profilu, a następnie „Patch połączenia”.</li>
     <li><strong>Inne mody multiplayer:</strong> Zalecana czysta instalacja, nie aktualizuj plików EXE pochodzących z repacków.</li>
 </ul>
 </section>
@@ -1219,58 +1193,51 @@
     <li>Primeira inicialização do Launcher</li>
         <img data-img="1"  style="max-width: 80%;" alt="launcher">
 
-<p>No lado esquerdo, você encontrará o menu de navegação. No canto inferior direito, ao lado dos jogos, você verá os perfis de jogo criados.</p>
-<p>Se você já jogou o jogo anteriormente, será perguntado se deseja que um perfil seja criado automaticamente.</p>
-<p>Se selecionar "Sim" (Ja), o launcher tentará fazer isso por você. Se "Não" (Nein), você mesmo deverá criar o perfil. Para isso, clique em "Profile".</p>
+<p>No lado esquerdo, você encontrará o menu de navegação; o botão no topo o recolhe. Na página "Iniciar", você escolhe seu perfil de jogo e inicia o jogo com "Jogar".</p>
+<p>Se o launcher estiver na pasta do jogo (ao lado do TestDrive2.exe) na primeira execução, ele oferecerá adicionar o jogo como perfil.</p>
+<p>"Adicionar perfil" cria o perfil para você; "Personalizar…" abre primeiro o editor de perfil. Com "Agora não", você mesmo cria o perfil depois: para isso, clique em "Perfis".</p>
 
          <img data-img="2"  style="max-width: 80%;" alt="launcher">
 
 
-<p>Clique em "Create New Profile", digite um nome para o perfil e clique em "Select Game". Em seguida, selecione o executável (.exe) do jogo. O launcher suporta TDU1 e TDU2. Assim que um jogo for selecionado, mais opções estarão disponíveis.</p>
+<p>Clique em "Criar Novo Perfil", digite um nome para o perfil e escolha o executável (.exe) do jogo com o botão "…" ao lado de "Selecionar Jogo". O launcher suporta TDU1 e TDU2. Depois de selecionar um jogo, mais opções ficarão disponíveis.</p>
 
         <img data-img="3"  style="max-width: 80%;" alt="launcher">
  
 <p>As configurações:</p>
 <ol>
-    <li>Magic RAM → <code>Permite que o jogo use mais RAM dinamicamente.</code></li>
-    <li>Magic Cores → <code>Tenta atribuir mais núcleos de CPU ao jogo.</code></li>
-    <li>Magic Prio → <code>Define a prioridade do processo do jogo como superior ao normal.</code></li>
-    <li>Vehicle Dirt → <code>Ativa ou desativa o acúmulo de sujeira nos veículos.</code></li>
-    <li>Vehicle Damage → <code>Ativa ou desativa danos nos veículos.</code></li>
-    <li>Online Mode → <code>Inicia o jogo no modo online ou offline.</code></li>
-    <li>Start Args → <code>Parâmetros de inicialização passados ao jogo (ex: no TDU1: -w para modo janela).</code></li>
+    <li>RAM Dinâmico → <code>Permite que o jogo use mais RAM dinamicamente.</code></li>
+    <li>Núcleos Dinâmicos → <code>Tenta atribuir mais núcleos de CPU ao jogo.</code></li>
+    <li>Prioridade Alta → <code>Define a prioridade do processo do jogo como superior ao normal.</code></li>
+    <li>Sujeira automática → <code>Ativa ou desativa o acúmulo de sujeira nos veículos.</code></li>
+    <li>Auto-Dano → <code>Ativa ou desativa danos nos veículos.</code></li>
+    <li>Modo Online → <code>Inicia o jogo no modo online ou offline.</code></li>
+    <li>Argumentos → <code>Parâmetros de inicialização passados ao jogo (ex: no TDU1: -w para modo janela).</code></li>
 </ol>
 
-<p>Observação: Os interruptores (Toggle) funcionam como <strong>DESLIGADO</strong> à esquerda e <strong>LIGADO</strong> à direita.</p>
+<p>Observação: uma opção está <strong>LIGADA</strong> quando sua caixa está marcada.</p>
 
 <p>
     Salve o perfil. Dependendo da versão do jogo, você será informado se uma atualização é necessária.
 </p>
 
-<p>
-    Se receber a mensagem "Is that okay?", clique novamente em "Profile" e depois em "Edit" para editar a instância do perfil atual.
-</p>
+<p>Se for informado de que sua versão do jogo não é a mais recente, abra "Perfis" novamente e clique no botão de lápis do perfil para editá-lo.</p>
 
-<p>
-    Agora, novos botões estão disponíveis.
-    Primeiro, clique em "Spiel-Update" (Atualizar Jogo) e deixe-o rodar completamente. Isso atualizará seu jogo.
-</p>
+<p>Agora, novos botões estão disponíveis. Primeiro, clique em "Atualização do Jogo" e deixe-a terminar completamente. Isso atualizará seu jogo.</p>
 
 <p>
     <strong>*IMPORTANTE*</strong> Para jogar online, você precisa da versão mais recente (marcada em verde no perfil). Perfis de jogo vermelhos não são compatíveis com o modo online!
 </p>
 
-<p>
-    Assim que tudo estiver pronto, clique em "Start", selecione o perfil criado e clique em "Spielen" (Jogar).
-</p>
+<p>Assim que tudo estiver pronto, clique em "Iniciar", selecione o perfil criado e clique em "Jogar".</p>
 
 <p><strong>Conexão / Conectividade do Lobby</strong></p>
 
 
         <img data-img="4"  style="max-width: 80%;" alt="launcher">
 
-<p>Clique em "Informationen".</p>
-<p>Aqui você encontrará informações sobre seu hardware e conexão de rede. Um ponto importante é a aba de rede (Network):</p>
+<p>Clique em "Informações".</p>
+<p>Aqui você encontrará informações sobre seu hardware e conexão de rede. Um ponto importante é a linha "Network":</p>
 
 <ol>
     <li>
@@ -1312,7 +1279,7 @@
 <section id="pt-BR-optional">
 <h2>Opcional</h2>
 <p>Tentamos tornar tudo o mais simples possível para o usuário.</p>
-<p>Para isso, existe a aba "Services" (Serviços).</p>
+<p>Para isso, existe a aba "Serviço".</p>
 <p>Aqui você encontrará configurações opcionais para facilitar o manuseio de Savegames.</p>
 <p>As opções incluem a função de nuvem (Cloud) e a função de backup local.</p>
 
@@ -1321,21 +1288,21 @@
 
 <p>Função de backup de savegame local:</p>
 <p>Pontos de salvamento podem ser criados automaticamente pelo launcher.</p>
-<p>Existem duas opções: antes e depois do início do jogo. Isso significa que um ponto de backup é criado antes do início do jogo ou ao fechá-lo.</p>
-<p>"Speicherpunkte" é o número máximo de backups que o launcher pode criar. Quando esse número é atingido, o backup mais antigo é sempre substituído (recomendado: 4).</p>
-<p>Se você receber uma mensagem no jogo sobre um savegame corrompido, não continue. Vá em Services e abra a pasta de backup (Backup-Ordner).</p>
-<p>Abra um backup antigo e substitua o seu savegame atual. Se estiver intacto, o jogo continuará do último ponto de salvamento.</p>
+<p>Com "Backup local" marcado, você escolhe se o backup é criado ao iniciar o jogo ou ao fechá-lo.</p>
+<p>"Máximo de Pontos de Armazenamento" é o número máximo de backups que o launcher pode criar. Quando esse número é atingido, o backup mais antigo é sempre substituído (recomendamos 4).</p>
+<p>Se você receber uma mensagem no jogo sobre um savegame corrompido, não continue. Vá em "Serviço" – em "Backups locais" estão listados todos os backups.</p>
+<p>Clique em "Restaurar" ao lado de um backup mais antigo. Seu save atual é arquivado antes, então nada se perde. Se o backup estiver intacto, o jogo continuará a partir desse ponto.</p>
 <h2>Savegame na Nuvem (Cloud)</h2>
 <p>Disponibilizamos espaço de armazenamento gratuito para os usuários fazerem o upload de seus savegames. Um perfil online é necessário para isso.</p>
-<p>Você deve fazer login com seus dados. Atenção: O launcher não faz upload automático de savegames, pois não podemos verificar se eles estão corrompidos.</p>
-<p>Portanto, o upload deve ser feito manualmente de tempos em tempos.</p>
+<p>Você deve fazer login com seus dados. Com "Enviar" e "Baixar", você transfere o savegame manualmente; o launcher mostra qual save (local ou na nuvem) é mais recente.</p>
+<p>Opcionalmente, marque "Sincronizar o save com a nuvem automaticamente": o launcher sincroniza ao iniciar e ao fechar o jogo – mas só quando tem certeza de qual save é mais recente; se os dois mudaram, você decide. Antes de baixar um save da nuvem, o save atual é arquivado em "Backups locais".</p>
 
 </section>
 
 <section id="pt-BR-troubleshooting">
 <h2>Ajuda / Solução de Problemas</h2>
 <ul>
-    <li>O launcher tem uma atualização, mas o atualizador não faz nada → Abra a pasta do jogo e inicie o Updater manualmente.</li>
+    <li>Atualização do launcher → O launcher procura novas versões sozinho e oferece "Instalar e reiniciar". Se isso falhar, baixe o Uplauncher.exe na <a href="https://github.com/NjuuOwO/PP2-GameLauncher/releases">página de versões no GitHub</a> e substitua o arquivo na pasta do jogo.</li>
     <li>Uso de um controle de PlayStation → É necessário um software de emulação que emule o controle como um controle de Xbox (ex: DS4Windows).</li>
     <li>Alternar o jogo para o modo tela cheia → Pressione ALT + ENTER.</li>
     <li>Timeout da placa de vídeo AMD → Infelizmente, os drivers AMD a partir de março de 2025 apresentam problemas. Fazer um downgrade para o driver de fevereiro (se disponível) pode ajudar.</li>
@@ -1346,7 +1313,7 @@
     <li>Onde encontro o savegame → Em "Meus Documentos", na pasta Eden Games.</li>
     <li><strong>Erro na ativação do jogo:</strong> Ferramenta de ativação: <a href="https://github.com/Blaukovitch/80_PA/releases">Baixar aqui</a></li>
     <li><strong>Telas pretas, travamentos:</strong> Placas Nvidia → Vá em "Profile" e edite o perfil desejado. Lá você encontrará o "Mod Browser" com dois fixes de GPU/Tela preta (DxVoodoo recomendado, Vulkan-fix para placas TI). Instale um fix e veja se a situação melhora.</li>
-    <li><strong>"Conexão com o servidor falhou":</strong> Atualize o jogo, verifique as portas e aplique o patch de conexão via launcher. Para isso, clique em "Profile", "Edit" e "Patch Connection".</li>
+    <li><strong>"Conexão com o servidor falhou":</strong> Atualize o jogo, verifique as portas e aplique o patch de conexão via launcher: em "Perfis", clique no botão de lápis do perfil e depois em "Patch de Conexão".</li>
     <li><strong>Outros mods multiplayer:</strong> Instalação limpa recomendada, não atualize EXEs de repacks.</li>
 </ul>
 </section>
@@ -1417,57 +1384,50 @@
     <li>Первый запуск лаунчера</li>
         <img data-img="1"  style="max-width: 80%;" alt="launcher">
 
-<p>В левой части находится меню навигации. Справа внизу рядом с играми вы увидите созданные игровые профили.</p>
-<p>Если вы уже запускали игру ранее, лаунчер спросит, нужно ли создать профиль автоматически.</p>
-<p>Если вы выберете «Да» (Ja), лаунчер попытается сделать это сам. Если «Нет» (Nein), вам нужно будет создать профиль вручную. Для этого нажмите на «Profile».</p>
+<p>В левой части находится меню навигации; кнопка вверху сворачивает его. На странице «Старт» вы выбираете игровой профиль и запускаете игру кнопкой «Играть».</p>
+<p>Если при первом запуске лаунчер находится в папке игры (рядом с TestDrive2.exe), он предложит добавить игру как профиль.</p>
+<p>«Добавить профиль» создаст профиль за вас, «Настроить…» сначала откроет редактор профиля. Выбрав «Не сейчас», вы создадите профиль сами позже: для этого нажмите «Профили».</p>
 
         <img data-img="2"  style="max-width: 80%;" alt="launcher">
 
  
-<p>Нажмите «Create New Profile», введите имя профиля и нажмите «Select Game». После этого выберите исполняемый файл игры (.exe). Лаунчер поддерживает как TDU1, так и TDU2. После выбора игры станут доступны дополнительные опции.</p>
+<p>Нажмите «Создать новый профиль», введите имя профиля и выберите исполняемый файл игры (.exe) кнопкой «…» рядом с «Выбрать игру». Лаунчер поддерживает как TDU1, так и TDU2. После выбора игры станут доступны дополнительные настройки.</p>
 
         <img data-img="3"  style="max-width: 80%;" alt="launcher">
  
 <p>Настройки:</p>
 <ol>
-    <li>Magic RAM → <code>Позволяет игре динамически использовать больше оперативной памяти.</code></li>
-    <li>Magic Cores → <code>Попытка выделить игре больше ядер процессора.</code></li>
-    <li>Magic Prio → <code>Устанавливает приоритет процесса игры выше стандартного.</code></li>
-    <li>Vehicle Dirt → <code>Включить или выключить загрязнение машин.</code></li>
-    <li>Vehicle Damage → <code>Включить или выключить повреждения машин.</code></li>
-    <li>Online Mode → <code>Запуск игры в онлайн или офлайн режиме.</code></li>
-    <li>Start Args → <code>Параметры запуска (например, для TDU1: -w для оконного режима).</code></li>
+    <li>Динамическая память (RAM) → <code>Позволяет игре динамически использовать больше оперативной памяти.</code></li>
+    <li>Динамические ядра → <code>Попытка выделить игре больше ядер процессора.</code></li>
+    <li>Высокий приоритет → <code>Устанавливает приоритет процесса игры выше стандартного.</code></li>
+    <li>Авто-грязь → <code>Включить или выключить загрязнение машин.</code></li>
+    <li>Авто-повреждения → <code>Включить или выключить повреждения машин.</code></li>
+    <li>Онлайн-режим → <code>Запуск игры в онлайн или офлайн режиме.</code></li>
+    <li>Аргументы → <code>Параметры запуска (например, для TDU1: -w для оконного режима).</code></li>
 </ol>
 
-<p>Примечание: Переключатели (Toggle) находятся слева в положении <strong>ВЫКЛ</strong> и справа в положении <strong>ВКЛ</strong>.</p>
+<p>Примечание: опция <strong>ВКЛЮЧЕНА</strong>, когда её флажок отмечен.</p>
 
 <p>
     Сохраните профиль. В зависимости от версии игры вам может быть сообщено, что требуется обновление.
 </p>
 
-<p>
-    Если появится сообщение «Is that okay?», снова зайдите в «Profile» и нажмите «Edit», чтобы отредактировать текущий профиль.
-</p>
+<p>Если вам сообщат, что ваша версия игры не последняя, снова откройте «Профили» и нажмите кнопку с карандашом у профиля, чтобы отредактировать его.</p>
 
-<p>
-    Теперь станут доступны новые кнопки. 
-    Сначала нажмите «Spiel-Update» (Обновление игры) и дождитесь завершения процесса. Это обновит вашу игру.
-</p>
+<p>Теперь станут доступны новые кнопки. Сначала нажмите «Обновление игры» и дождитесь завершения процесса. Это обновит вашу игру.</p>
 
 <p>
     <strong>*ВАЖНО*</strong> Для игры в онлайн-режиме вам необходима последняя версия (в профиле отмечена зеленым). Красные профили не поддерживают онлайн!
 </p>
 
-<p>
-    Когда всё будет готово, нажмите «Start», выберите созданный профиль и нажмите «Spielen» (Играть).
-</p>
+<p>Когда всё будет готово, нажмите «Старт», выберите созданный профиль и нажмите «Играть».</p>
 
 <p><strong>Соединение / Доступность лобби</strong></p>
 
         <img data-img="4"  style="max-width: 80%;" alt="launcher">
 
-<p>Нажмите «Informationen».</p>
-<p>Здесь вы найдете информацию о вашем оборудовании и сетевом соединении. Важный пункт — вкладка Сеть (Network):</p>
+<p>Нажмите «Информация».</p>
+<p>Здесь вы найдете информацию о вашем оборудовании и сетевом соединении. Важный пункт — строка «Network»:</p>
 
 <ol>
     <li>
@@ -1508,7 +1468,7 @@
 <section id="ru-optional">
 <h2>Дополнительно</h2>
 <p>Мы постарались сделать использование максимально простым.</p>
-<p>Для этого существует вкладка «Services» (Сервисы).</p>
+<p>Для этого существует вкладка «Сервис».</p>
 <p>Здесь вы найдете настройки, облегчающие работу с сохранениями (Savegames).</p>
 <p>К ним относятся облачная синхронизация и функция локального резервного копирования.</p>
 
@@ -1516,21 +1476,21 @@
 
 <p>Функция локального бэкапа сохранений:</p>
 <p>Лаунчер может автоматически создавать точки восстановления.</p>
-<p>Есть два варианта: перед запуском и после выхода из игры. Это значит, что бэкап будет создан либо в начале сессии, либо в конце.</p>
-<p>«Speicherpunkte» — это максимальное количество бэкапов. При достижении этого лимита самое старое сохранение будет перезаписано (рекомендуется значение 4).</p>
-<p>Если в игре появилось сообщение о поврежденном сохранении, не продолжайте игру. Перейдите в Services и откройте папку бэкапа (Backup-Ordner).</p>
-<p>Возьмите более старый бэкап и замените им текущий файл сохранения. Если он цел, игра продолжится с того момента.</p>
+<p>Если отмечена «Локальная резервная копия», вы выбираете, создаётся ли бэкап при запуске игры или при её закрытии.</p>
+<p>«Макс. количество точек сохранения» — это максимальное количество бэкапов. При достижении этого лимита самый старый бэкап будет перезаписан (рекомендуется 4).</p>
+<p>Если в игре появилось сообщение о поврежденном сохранении, не продолжайте игру. Перейдите в «Сервис» — в разделе «Локальные резервные копии» перечислены все бэкапы.</p>
+<p>Нажмите «Восстановить» рядом с более старым бэкапом. Текущее сохранение сначала архивируется, поэтому ничего не теряется. Если бэкап цел, игра продолжится с этого момента.</p>
 <h2>Облачные сохранения (Cloud-Savegame)</h2>
 <p>Мы предоставляем бесплатное место для загрузки ваших сохранений. Для этого требуется онлайн-профиль.</p>
-<p>Вам нужно войти под своими данными. Внимание: Лаунчер не загружает сохранения автоматически, так как мы не можем проверить, не повреждены ли они.</p>
-<p>Поэтому загрузку (Upload) нужно периодически выполнять вручную.</p>
+<p>Вам нужно войти под своими данными. Кнопками «Загрузить» и «Скачать» вы переносите сохранение вручную; лаунчер показывает, какое сохранение (локальное или в облаке) новее.</p>
+<p>При желании отметьте «Автоматически синхронизировать сохранение с облаком»: лаунчер будет синхронизировать при запуске и после закрытия игры — но только когда точно известно, какое сохранение новее; если изменились оба, решаете вы. Перед скачиванием сохранения из облака текущее сохранение архивируется в «Локальные резервные копии».</p>
 
 </section>
 
 <section id="ru-troubleshooting">
 <h2>Помощь / Решение проблем</h2>
 <ul>
-    <li>Лаунчер требует обновления, но апдейтер не запускается → Откройте папку с игрой и запустите Updater.exe вручную.</li>
+    <li>Обновление лаунчера → Лаунчер сам проверяет новые версии и предлагает «Установить и перезапустить». Если это не сработало, скачайте Uplauncher.exe со <a href="https://github.com/NjuuOwO/PP2-GameLauncher/releases">страницы релизов на GitHub</a> и замените файл в папке игры.</li>
     <li>Использование контроллера PlayStation → Требуется стороннее ПО для эмуляции контроллера Xbox (например, DS4Windows).</li>
     <li>Переход в полноэкранный режим → Нажмите ALT + ENTER.</li>
     <li>Тайм-аут видеокарт AMD → У драйверов AMD, выпущенных после марта 2025 года, есть проблемы. Помогает откат на февральский драйвер.</li>
@@ -1541,7 +1501,7 @@
     <li>Где найти файлы сохранений → В папке Eden Games в «Моих документах».</li>
     <li><strong>Ошибка активации игры:</strong> Инструмент для активации: <a href="https://github.com/Blaukovitch/80_PA/releases">Скачать здесь</a></li>
     <li><strong>Черные экраны, вылеты:</strong> Карты Nvidia → Зайдите в «Profile» -> «Edit». Там в «Mod Browser» найдите фиксы GPU/Blackscreen (DxVoodoo рекомендуется, Vulkan-Fix для карт TI).</li>
-    <li><strong>«Соединение с сервером разорвано»:</strong> Обновите игру, проверьте порты, примените патч соединения в лаунчере: «Profile» -> «Edit» -> «Patch Connection».</li>
+    <li><strong>«Соединение с сервером разорвано»:</strong> Обновите игру, проверьте порты и примените патч соединения в лаунчере: в «Профили» нажмите кнопку с карандашом у профиля, затем «Патч соединения».</li>
     <li><strong>Другие мультиплеерные моды:</strong> Рекомендуется чистая установка, не пытайтесь обновлять EXE от репаков.</li>
 </ul>
 </section>
