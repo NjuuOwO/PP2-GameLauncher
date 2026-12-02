@@ -5,6 +5,8 @@ use std::fs;
 
 /// Tests that use the (test) savegame folder must not run at the same time.
 static SAVE_LOCK: std::sync::Mutex<()> = std::sync::Mutex::new(());
+/// The mod cache tests share one cache folder (one clears it at the start).
+static MODCACHE_LOCK: std::sync::Mutex<()> = std::sync::Mutex::new(());
 
 fn tmpdir(name: &str) -> std::path::PathBuf {
     let d = std::env::temp_dir().join(format!("pp2test-{name}-{}", fastrand::u32(..)));
@@ -544,6 +546,7 @@ fn markdown_release_notes() {
 
 #[test]
 fn mod_cache_conditional() {
+    let _g = MODCACHE_LOCK.lock().unwrap_or_else(|e| e.into_inner());
     use base64::Engine;
     use std::io::{BufRead, BufReader, Write};
     use std::sync::atomic::{AtomicUsize, Ordering};
@@ -626,6 +629,7 @@ fn mod_cache_conditional() {
 
 #[test]
 fn mod_cache_prune() {
+    let _g = MODCACHE_LOCK.lock().unwrap_or_else(|e| e.into_inner());
     // Separate keys in the shared test cache dir; only these files are inspected.
     let dir = std::env::temp_dir().join("pp2test-modcache");
     std::fs::create_dir_all(&dir).unwrap();
