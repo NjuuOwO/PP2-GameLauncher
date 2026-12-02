@@ -392,6 +392,59 @@ fn card(ui: &mut egui::Ui, add: impl FnOnce(&mut egui::Ui)) {
     });
 }
 
+/// Information page card: icon + title (+ coloured status badge on the right), then rows.
+fn info_card(ui: &mut egui::Ui, icon: &str, title: &str, badge: Option<(String, Color32)>, add: impl FnOnce(&mut egui::Ui)) {
+    card(ui, |ui| {
+        ui.horizontal(|ui| {
+            ui.label(RichText::new(icon).size(18.0).color(pal().accent));
+            ui.label(RichText::new(title).size(17.0).strong().color(pal().text));
+            if let Some((text, color)) = badge {
+                ui.with_layout(egui::Layout::right_to_left(egui::Align::Center), |ui| chip(ui, &text, color));
+            }
+        });
+        ui.add_space(6.0);
+        add(ui);
+    });
+}
+
+/// Small rounded label tinted with `color`.
+fn chip(ui: &mut egui::Ui, text: &str, color: Color32) {
+    egui::Frame::none()
+        .fill(lerp_color(pal().panel, color, 0.18))
+        .rounding(6.0)
+        .inner_margin(Margin::symmetric(8.0, 3.0))
+        .show(ui, |ui| {
+            ui.label(RichText::new(text).size(12.5).color(color));
+        });
+}
+
+/// Row: muted icon, muted label column, value (and an optional muted second line).
+fn info_row(ui: &mut egui::Ui, icon: &str, label: &str, value: &str, detail: Option<&str>) {
+    info_row_inner(ui, icon, label, RichText::new(value).color(pal().text), detail);
+}
+
+fn info_row_colored(ui: &mut egui::Ui, icon: &str, label: &str, value: &str, color: Color32) {
+    info_row_inner(ui, icon, label, RichText::new(value).color(color), None);
+}
+
+fn info_row_inner(ui: &mut egui::Ui, icon: &str, label: &str, value: RichText, detail: Option<&str>) {
+    ui.horizontal_top(|ui| {
+        ui.add_sized([22.0, 20.0], egui::Label::new(RichText::new(icon).size(15.0).color(pal().muted)));
+        ui.allocate_ui_with_layout(Vec2::new(128.0, 20.0), egui::Layout::left_to_right(egui::Align::Center), |ui| {
+            ui.set_min_width(128.0);
+            ui.add(egui::Label::new(RichText::new(label).size(13.5).color(pal().muted)).truncate());
+        });
+        ui.vertical(|ui| {
+            ui.spacing_mut().item_spacing.y = 1.0;
+            ui.add(egui::Label::new(value.size(14.5)).wrap());
+            if let Some(d) = detail.filter(|d| !d.is_empty()) {
+                ui.add(egui::Label::new(RichText::new(d).size(12.5).color(pal().muted)).wrap());
+            }
+        });
+    });
+    ui.add_space(2.0);
+}
+
 fn heading(ui: &mut egui::Ui, s: impl Into<String>) {
     ui.label(RichText::new(s.into()).size(24.0).strong().color(pal().text));
     ui.add_space(6.0);
@@ -1514,45 +1567,179 @@ impl App {
     }
 
     fn info(&mut self, ui: &mut egui::Ui, ctx: &egui::Context) {
-        heading(ui, t(5));
-        let hw = lock(&crate::hwinfo::INFO).clone();
         let build = std::env::current_exe().ok().and_then(|p| std::fs::metadata(p).ok()).and_then(|m| m.modified().ok());
-        let build = build
+        let days = build
             .and_then(|b| b.duration_since(std::time::UNIX_EPOCH).ok())
             .map(|d| format!("{}", (std::time::SystemTime::now().duration_since(std::time::UNIX_EPOCH).unwrap_or_default().as_secs().saturating_sub(d.as_secs())) / 86400))
             .unwrap_or_default();
-        card(ui, |ui| {
-            ui.label(RichText::new(fmt(&t(236), &[&LAUNCHER_VERSION, &build])).color(pal().muted));
+        ui.horizontal_wrapped(|ui| {
+            ui.label(RichText::new(t(5)).size(24.0).strong().color(pal().text));
+            ui.add_space(6.0);
+            ui.label(RichText::new(fmt(&t(236), &[&LAUNCHER_VERSION, &days])).size(13.0).color(pal().muted));
+        });
+        ui.add_space(6.0);
+        let hw = lock(&crate::hwinfo::INFO).clone();
+        let two = ui.available_width() >= 820.0;
+        let left = |this: &mut Self, ui: &mut egui::Ui| {
+            this.info_system(ui, hw.as_ref());
+            ui.add_space(12.0);
+            this.info_requirements(ui, hw.as_ref());
+        };
+        let right = |this: &mut Self, ui: &mut egui::Ui, ctx: &egui::Context| {
+            this.info_network(ui);
+            ui.add_space(12.0);
+            this.info_launcher(ui, ctx);
+        };
+        if two {
+            ui.columns(2, |cols| {
+                let (a, b) = cols.split_at_mut(1);
+                left(self, &mut a[0]);
+                right(self, &mut b[0], ctx);
+            });
+        } else {
+            left(self, ui);
+            ui.add_space(12.0);
+            right(self, ui, ctx);
+        }
+        // The network test result arrives in the background.
+        if !lock(&crate::nat::RESULT).done || hw.is_none() {
+            ctx.request_repaint_after(std::time::Duration::from_millis(500));
+        }
+    }
+
+    fn info_system(&mut self, ui: &mut egui::Ui, hw: Option<&crate::hwinfo::HwInfo>) {
+        info_card(ui, "🖥", &t(288), None, |ui| {
             let Some(hw) = hw else {
                 ui.spinner();
                 return;
             };
-            egui::Grid::new("info").num_columns(2).spacing([24.0, 12.0]).striped(false).show(ui, |ui| {
-                for (k, v) in [
-                    ("OS", hw.os.clone()),
-                    ("CPU", hw.cpu.clone()),
-                    ("RAM", hw.ram.clone()),
-                    ("GPU", hw.gpu.clone()),
-                    ("Displays", hw.displays.clone()),
-                    ("Network", crate::hwinfo::network_text()),
-                    ("Visual C++", hw.vc.clone()),
-                ] {
-                    ui.label(RichText::new(k).strong().color(pal().accent));
-                    ui.label(v);
-                    ui.end_row();
+            info_row(ui, "💻", "OS", &hw.os, None);
+            let cpu_detail = if hw.cpu_cores.is_empty() {
+                String::new()
+            } else {
+                format!("{} · {} MHz", fmt(&t(302), &[&hw.cpu_cores, &hw.cpu_threads]), hw.cpu_mhz)
+            };
+            info_row(ui, "⚙", "CPU", &hw.cpu_name, Some(&cpu_detail));
+            let ram_detail = (hw.ram_count > 0).then(|| format!("{} × RAM", hw.ram_count));
+            info_row(ui, "💾", "RAM", &hw.ram_total, ram_detail.as_deref());
+            for (k, (name, vram, driver)) in hw.gpus.iter().enumerate() {
+                let detail = format!("{vram} · Driver {driver}");
+                info_row(ui, if k == 0 { "🎮" } else { "" }, if k == 0 { "GPU" } else { "" }, name, Some(&detail));
+            }
+            let monitors = hw.monitors.join(", ");
+            info_row(ui, "📺", &t(307), &hw.display_count.to_string(), (!monitors.is_empty()).then_some(monitors.as_str()));
+        });
+    }
+
+    fn info_network(&mut self, ui: &mut egui::Ui) {
+        use crate::nat::{Forwarding, NatStatus};
+        let r = lock(&crate::nat::RESULT).clone();
+        let badge = if r.done {
+            let (text, color) = match r.after_upnp.shown_status() {
+                NatStatus::Open => (t(303), pal().green),
+                NatStatus::Moderate => (t(304), pal().orange),
+                NatStatus::Strict => (t(305), pal().red),
+                NatStatus::Blocked => (t(306), pal().red),
+                NatStatus::Cgnat => ("CGNAT".to_string(), pal().orange),
+                NatStatus::DsLite => ("DS-Lite".to_string(), pal().orange),
+                NatStatus::Unknown => ("?".to_string(), pal().muted),
+            };
+            Some((text, color))
+        } else {
+            None
+        };
+        info_card(ui, "🌐", &t(289), badge, |ui| {
+            if !r.done {
+                ui.horizontal(|ui| {
+                    ui.spinner();
+                    ui.label(RichText::new(t(204)).color(pal().muted));
+                });
+                return;
+            }
+            let reach = |ok: bool| if ok { (format!("✔ {}", t(294)), pal().green) } else { (format!("✖ {}", t(295)), pal().red) };
+            let (text, color) = reach(r.after_upnp.external_reachable);
+            info_row_colored(ui, "🖧", &t(292), &text, color);
+            let (text, color) = reach(r.after_upnp.internal_reachable);
+            info_row_colored(ui, "👥", &t(293), &text, color);
+            let fwd = match r.forwarding {
+                Forwarding::Upnp => format!("UPnP · Port {}", r.upnp_port),
+                Forwarding::Natpmp => format!("NAT-PMP · Port {}", r.upnp_port),
+                Forwarding::None => t(297),
+            };
+            info_row(ui, "🔌", &t(296), &fwd, None);
+            // Only the first half of the public address: the page often ends up in screenshots.
+            let addr = match r.after_upnp.public_ip {
+                Some(std::net::IpAddr::V4(ip)) => {
+                    let o = ip.octets();
+                    format!("{}.{}.xxx.xxx", o[0], o[1])
+                }
+                Some(ip) => ip.to_string().split(':').take(2).collect::<Vec<_>>().join(":") + ":…",
+                None => "–".into(),
+            };
+            info_row(ui, "📍", &t(309), &addr, None);
+        });
+    }
+
+    fn info_requirements(&mut self, ui: &mut egui::Ui, hw: Option<&crate::hwinfo::HwInfo>) {
+        info_card(ui, "📦", &t(290), None, |ui| {
+            let Some(hw) = hw else {
+                ui.spinner();
+                return;
+            };
+            for x64 in [false, true] {
+                ui.label(RichText::new(format!("Visual C++ ({})", if x64 { "x64" } else { "x86" })).size(12.5).color(pal().muted));
+                ui.horizontal_wrapped(|ui| {
+                    for (year, _, ok) in hw.vc_list.iter().filter(|(_, a, _)| *a == x64) {
+                        chip(ui, &format!("{} {year}", if *ok { "✔" } else { "✖" }), if *ok { pal().green } else { pal().red });
+                    }
+                });
+                ui.add_space(4.0);
+            }
+            // TDU2 needs the 32-bit 2005 and 2008 runtimes.
+            let needed_ok = hw.vc_list.iter().filter(|(y, x64, _)| !x64 && (*y == "2005" || *y == "2008")).all(|(_, _, ok)| *ok);
+            ui.add_space(2.0);
+            if needed_ok {
+                ui.label(RichText::new(format!("✔ {}", t(298))).color(pal().green));
+            } else {
+                ui.add(egui::Label::new(RichText::new(format!("⚠ {}", t(299))).color(pal().orange)).wrap());
+            }
+        });
+    }
+
+    fn info_launcher(&mut self, ui: &mut egui::Ui, ctx: &egui::Context) {
+        let badge = match lock(&crate::selfupdate::STATE).check {
+            crate::selfupdate::Check::UpToDate => Some((t(300), pal().green)),
+            crate::selfupdate::Check::Available(_) => Some((t(301), pal().accent)),
+            _ => None,
+        };
+        let update_available = matches!(badge.as_ref(), Some((_, c)) if *c == pal().accent);
+        info_card(ui, "🚀", &t(291), badge, |ui| {
+            info_row(ui, "🏷", &t(308), &format!("{LAUNCHER_VERSION} (Rust)"), None);
+            let logs = DOCUMENTS_FOLDER.join("Log");
+            // Shown relative to "Documents" (shorter, and no user name in screenshots).
+            let shown = dirs::document_dir()
+                .and_then(|d| logs.strip_prefix(&d).ok().map(|r| std::path::Path::new("Documents").join(r)))
+                .unwrap_or_else(|| logs.clone());
+            info_row(ui, "📁", "Logs", &shown.display().to_string(), None);
+            ui.add_space(8.0);
+            ui.horizontal_wrapped(|ui| {
+                if update_available && ui.button(format!("⟳ {}", t(301))).clicked() {
+                    self.go(View::LauncherUpdate);
+                }
+                if ui.button(format!("📋 {}", t(211))).clicked() {
+                    ctx.output_mut(|o| o.copied_text = crate::hwinfo::clipboard_report());
+                    winutil::message_async(t(212), "Project Paradise 2 - Infocreator", Icon::Info);
+                }
+                if ui.button(format!("📝 {}", t(180))).clicked() {
+                    let (text, lines) = crate::logger::report_text();
+                    ctx.output_mut(|o| o.copied_text = text);
+                    winutil::message_async(fmt(&t(181), &[&lines]), "Project Paradise 2 - Infocreator", Icon::Info);
+                }
+                if ui.button(format!("📂 {}", t(206))).on_hover_text(t(207)).clicked() {
+                    open_dir_or_warn(&logs);
                 }
             });
         });
-        ui.add_space(8.0);
-        if ui.button(format!("📋 {}", t(211))).clicked() {
-            ctx.output_mut(|o| o.copied_text = crate::hwinfo::clipboard_report());
-            winutil::message_async(t(212), "Project Paradise 2 - Infocreator", Icon::Info);
-        }
-        if ui.button(format!("🗒 {}", t(180))).clicked() {
-            let (text, lines) = crate::logger::report_text();
-            ctx.output_mut(|o| o.copied_text = text);
-            winutil::message_async(fmt(&t(181), &[&lines]), "Project Paradise 2 - Infocreator", Icon::Info);
-        }
     }
 
     fn about(&mut self, ui: &mut egui::Ui) {
@@ -1796,7 +1983,8 @@ impl App {
                 return Some(t.clone());
             }
         }
-        let img = entry.image.clone()?;
+        // The texture keeps the pixels on the GPU; the CPU copy is no longer needed.
+        let img = lock(&entry.image).take()?;
         let tex = ctx.load_texture(format!("mod-{gen}-{idx}"), img, egui::TextureOptions::LINEAR);
         self.mod_tex.retain(|(g, _), _| *g == gen);
         self.mod_tex.insert((gen, idx), (id, tex.clone()));

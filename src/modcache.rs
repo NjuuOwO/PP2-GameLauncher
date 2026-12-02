@@ -96,6 +96,28 @@ fn read_meta(url: &str) -> Option<(String, Meta)> {
     (meta.url == url && d.join(format!("{k}.json")).is_file()).then_some((k, meta))
 }
 
+/// Removes cached mods that are no longer on the server (called with the complete list).
+pub fn prune(keep: &std::collections::HashSet<String>) {
+    let d = dir();
+    let Ok(rd) = std::fs::read_dir(&d) else { return };
+    let mut removed = 0;
+    for e in rd.flatten() {
+        let name = e.file_name().to_string_lossy().to_string();
+        let Some(k) = name.strip_suffix(".meta.json") else { continue };
+        let meta: Option<Meta> = std::fs::read(e.path()).ok().and_then(|b| serde_json::from_slice(&b).ok());
+        if meta.is_some_and(|m| keep.contains(&m.url)) {
+            continue;
+        }
+        for ext in ["json", "jpg", "png", "meta.json"] {
+            let _ = std::fs::remove_file(d.join(format!("{k}.{ext}")));
+        }
+        removed += 1;
+    }
+    if removed > 0 {
+        crate::info!("Mod cache: removed {removed} mods that are no longer on the server");
+    }
+}
+
 /// The cached copy only (no network) – for showing the mod list immediately.
 pub fn cached(url: &str, want_image: bool) -> Option<(GameMod, Option<ColorImage>)> {
     let (k, meta) = read_meta(url)?;

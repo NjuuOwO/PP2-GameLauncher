@@ -54,7 +54,7 @@ impl NatResult {
         }
     }
 
-    fn shown_status(&self) -> NatStatus {
+    pub fn shown_status(&self) -> NatStatus {
         if self.internal_reachable {
             self.status
         } else {

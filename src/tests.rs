@@ -624,3 +624,31 @@ fn mod_cache_conditional() {
     assert_eq!(crate::modcache::thumbnail(&rgba).1, "png");
 }
 
+#[test]
+fn mod_cache_prune() {
+    // Separate keys in the shared test cache dir; only these files are inspected.
+    let dir = std::env::temp_dir().join("pp2test-modcache");
+    std::fs::create_dir_all(&dir).unwrap();
+    for (k, url) in [("prunekeep", "http://x/keep/Modpack.json"), ("prunegone", "http://x/gone/Modpack.json")] {
+        std::fs::write(dir.join(format!("{k}.meta.json")), format!(r#"{{"url":"{url}","etag":null,"last_modified":null,"thumb":"jpg"}}"#)).unwrap();
+        std::fs::write(dir.join(format!("{k}.json")), "{}").unwrap();
+        std::fs::write(dir.join(format!("{k}.jpg")), [0u8; 4]).unwrap();
+    }
+    let mut keep: std::collections::HashSet<String> = ["http://x/keep/Modpack.json".to_string()].into();
+    // Entries of other tests in the same dir must survive too.
+    for e in std::fs::read_dir(&dir).unwrap().flatten() {
+        if let Some(m) = std::fs::read(e.path()).ok().filter(|_| e.file_name().to_string_lossy().ends_with(".meta.json")) {
+            if let Ok(v) = serde_json::from_slice::<serde_json::Value>(&m) {
+                if let Some(u) = v["url"].as_str() {
+                    if !u.contains("/gone/") {
+                        keep.insert(u.to_string());
+                    }
+                }
+            }
+        }
+    }
+    crate::modcache::prune(&keep);
+    assert!(dir.join("prunekeep.json").is_file() && dir.join("prunekeep.jpg").is_file());
+    assert!(!dir.join("prunegone.json").exists() && !dir.join("prunegone.jpg").exists() && !dir.join("prunegone.meta.json").exists());
+}
+

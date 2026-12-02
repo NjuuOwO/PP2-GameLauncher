@@ -73,6 +73,10 @@ modification time changed.
 * **Force Quit** next to Play while the game runs (with confirmation); the Start page shows the
   running time. While the game runs the launcher is hidden completely (no taskbar button) and
   comes back when the game closes. Alt+F4 closes the borderless window.
+* **Information page:** cards for system, network (status badge, server / player reachability,
+  port forwarding, half-masked address), game requirements (Visual C++ runtimes as labels, with
+  a warning when the x86 2005 / 2008 runtimes TDU2 needs are missing) and the launcher (version,
+  update state, log folder, copy buttons). Two columns in a wide window, one in a narrow one.
 * **Log for bug reports:** "Copy log for a bug report" on the Info page copies `last.log` in a
   Discord code block with IP addresses, the PP2 account name and the Windows user name masked.
 * **Mod updates:** the installed-mods page checks every installed mod against the mod browser
@@ -85,6 +89,8 @@ modification time changed.
   Cached mods are shown at once; the server is then asked with `If-None-Match` which mods
   changed and only those are downloaded (~40 MB → a few KB on later visits). Without a
   connection the cache is used. The mod update check uses the same cache.
+  Mods removed from the server are deleted from the cache; card pictures are freed from RAM once
+  they are uploaded as textures.
 * **Mod download queue:** tick several mods in the mod browser (or "Add to queue" on a mod
   page); the queue survives page changes and is installed one after another with
   "Download all". "Clear selection" empties it.

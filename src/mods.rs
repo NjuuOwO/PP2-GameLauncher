@@ -70,7 +70,8 @@ pub struct GameMod {
 pub struct ModEntry {
     pub info: ModInfo,
     pub data: GameMod,
-    pub image: Option<ColorImage>,
+    /// Decoded picture until the UI turns it into a texture (then freed: ~1 MB per mod).
+    pub image: Mutex<Option<ColorImage>>,
 }
 
 pub struct Browser {
@@ -176,6 +177,8 @@ pub fn load_all() {
         if infos.is_empty() {
             return finish(Some(t(133)));
         }
+        let urls: std::collections::HashSet<String> = infos.iter().map(manifest_url).collect();
+        std::thread::spawn(move || crate::modcache::prune(&urls));
         let n = infos.len();
         {
             let mut b = lock(&BROWSER);
@@ -187,7 +190,7 @@ pub fn load_all() {
             if !alive() {
                 return;
             }
-            let entry = Arc::new(ModEntry { info: info.clone(), data, image });
+            let entry = Arc::new(ModEntry { info: info.clone(), data, image: Mutex::new(image) });
             let mut b = lock(&BROWSER);
             if let Some(slot) = b.entries.get_mut(i) {
                 *slot = Some(entry);
@@ -462,7 +465,7 @@ pub fn check_updates() {
                         } else {
                             ModStatus::Update {
                                 remote: data.Modversion.clone(),
-                                entry: Arc::new(ModEntry { info: info.clone(), data: data.clone(), image: None }),
+                                entry: Arc::new(ModEntry { info: info.clone(), data: data.clone(), image: Mutex::new(None) }),
                             }
                         }
                     }

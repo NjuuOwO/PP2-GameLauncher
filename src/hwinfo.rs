@@ -21,6 +21,18 @@ pub struct HwInfo {
     pub display_count: usize,
     pub vc: String,
     pub vc_short: String,
+    // Structured values for the Information page cards.
+    pub cpu_name: String,
+    pub cpu_cores: String,
+    pub cpu_threads: String,
+    pub cpu_mhz: String,
+    pub ram_total: String,
+    pub ram_count: usize,
+    /// (name, VRAM, driver version)
+    pub gpus: Vec<(String, String, String)>,
+    pub monitors: Vec<String>,
+    /// (year, x64, installed)
+    pub vc_list: Vec<(&'static str, bool, bool)>,
 }
 
 pub static INFO: LazyLock<Mutex<Option<HwInfo>>> = LazyLock::new(|| Mutex::new(None));
@@ -38,6 +50,11 @@ pub fn ensure_loaded() {
             info.ram = "32 GB".into();
             info.gpu = "NVIDIA GeForce RTX 3070 (8 GB)".into();
             info.displays = "1 x 2560 x 1440 @ 144 Hz".into();
+            info.cpu_name = "AMD Ryzen 7 5800X 8-Core Processor".into();
+            (info.cpu_cores, info.cpu_threads, info.cpu_mhz) = ("8".into(), "16".into(), "3801".into());
+            (info.ram_total, info.ram_count) = ("32 GB".into(), 2);
+            info.gpus = vec![("NVIDIA GeForce RTX 3070".into(), "8 GB".into(), "32.0.15.6094".into())];
+            info.monitors = vec!["Generic PnP Monitor".into()];
         }
         *lock(&INFO) = Some(info);
         state::repaint();
@@ -127,6 +144,9 @@ fn gather() -> HwInfo {
         ("VC2013  (x64)", Redist::Vc2013x64),
     ];
     let states: Vec<bool> = vc.iter().map(|(_, r)| redist_installed(*r)).collect();
+    for (i, ok) in states.iter().enumerate() {
+        info.vc_list.push((["2005", "2008", "2010", "2012", "2013"][i % 5], i >= 5, *ok));
+    }
     info.vc = vc.iter().zip(&states).map(|((n, _), s)| format!("{n}: {}\n", yes(*s))).collect();
     info.vc_short = format!(
         "\nSoftware:\n -VC2005x86:{}, VC2005x64:{}\n -VC2008x86:{}, VC2008x64:{}\n",
@@ -145,6 +165,10 @@ fn gather() -> HwInfo {
     )
     .first()
     {
+        info.cpu_name = vs(cpu.get("Name"));
+        info.cpu_cores = vs(cpu.get("NumberOfCores"));
+        info.cpu_threads = vs(cpu.get("NumberOfLogicalProcessors"));
+        info.cpu_mhz = vs(cpu.get("MaxClockSpeed"));
         info.cpu = format!(
             "{} {}\n- Logical Cores: {}\n- Physical Cores: {}\n- Speed: {} MHz",
             vs(cpu.get("Name")),
@@ -169,6 +193,8 @@ fn gather() -> HwInfo {
         ));
     }
     info.ram = format!("{} in {} Sticks", format_bytes(total as i64), sticks.len());
+    info.ram_total = format_bytes(total as i64);
+    info.ram_count = sticks.len();
 
     let gpus = query(&wmi, "SELECT Name, AdapterRAM, DriverVersion, DriverDate, VideoProcessor FROM Win32_VideoController");
     let mut gpu_text = Vec::new();
@@ -179,6 +205,7 @@ fn gather() -> HwInfo {
         let kind = vs(g.get("VideoProcessor"));
         let (drv, date) = (vs(g.get("DriverVersion")), wmi_date(&vs(g.get("DriverDate"))));
         gpu_text.push(format!("{name} VRAM: {vram} - {kind}\n - DriverVersion: {drv}, DriverDate: {date}"));
+        info.gpus.push((name.clone(), vram.clone(), drv.clone()));
         info.gpu_lines.push(format!("- Name: {name} Device: {kind}"));
         info.gpu_lines.push(format!("  - VRAM: {vram}"));
         info.gpu_lines.push(format!("  - Driverversion: {drv}"));
@@ -188,6 +215,7 @@ fn gather() -> HwInfo {
 
     let mons = query(&wmi, "SELECT MonitorManufacturer, Name FROM Win32_DesktopMonitor");
     info.display_count = mons.len();
+    info.monitors = mons.iter().map(|m| vs(m.get("Name"))).filter(|n| !n.is_empty()).collect();
     info.displays = mons
         .iter()
         .map(|m| format!("- {} | {}", vs(m.get("MonitorManufacturer")), vs(m.get("Name"))))
@@ -212,24 +240,6 @@ fn nat_text(mask_ip: bool) -> String {
         r.upnp_status,
         r.upnp_port
     )
-}
-
-pub fn network_text() -> String {
-    if !lock(&crate::nat::RESULT).done {
-        return crate::lang::t(204);
-    }
-    if demo() {
-        return [
-            "Open (203.0.113.25:8889)",
-            "Server -> The server is reachable.",
-            "Player -> The player is reachable",
-            "Forwarding: Used ",
-            "Type: Upnp",
-            "Port 8889 successfully mapped via UPnP Port: 8889",
-        ]
-        .join("\n");
-    }
-    nat_text(false)
 }
 
 /// Debug builds only: neutral sample hardware and network data for public screenshots.
