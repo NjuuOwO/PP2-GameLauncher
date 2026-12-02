@@ -128,6 +128,8 @@ pub struct App {
     /// Preferences changed by a drag (colour picker): saved once the mouse is released.
     prefs_dirty: bool,
     theme_poll: std::time::Instant,
+    /// Information page: full public address shown (hidden again after every start).
+    show_ip: bool,
     /// First start with the launcher inside a game folder: `TestDrive2.exe` next to it,
     /// offered as a new profile (path, profile name being typed).
     first_run: Option<(String, String)>,
@@ -170,6 +172,7 @@ impl App {
             prefs,
             prefs_dirty: false,
             theme_poll: std::time::Instant::now(),
+            show_ip: false,
             first_run: first_run_game().map(|p| (p, "TDU2".to_string())),
         };
         app.sync_fonts(ctx);
@@ -428,6 +431,11 @@ fn info_row_colored(ui: &mut egui::Ui, icon: &str, label: &str, value: &str, col
 }
 
 fn info_row_inner(ui: &mut egui::Ui, icon: &str, label: &str, value: RichText, detail: Option<&str>) {
+    info_row_ext(ui, icon, label, value, detail, |_| {});
+}
+
+/// Row with something extra after the value (e.g. a button).
+fn info_row_ext(ui: &mut egui::Ui, icon: &str, label: &str, value: RichText, detail: Option<&str>, extra: impl FnOnce(&mut egui::Ui)) {
     ui.horizontal_top(|ui| {
         ui.add_sized([22.0, 20.0], egui::Label::new(RichText::new(icon).size(15.0).color(pal().muted)));
         ui.allocate_ui_with_layout(Vec2::new(128.0, 20.0), egui::Layout::left_to_right(egui::Align::Center), |ui| {
@@ -441,6 +449,7 @@ fn info_row_inner(ui: &mut egui::Ui, icon: &str, label: &str, value: RichText, d
                 ui.add(egui::Label::new(RichText::new(d).size(12.5).color(pal().muted)).wrap());
             }
         });
+        extra(ui);
     });
     ui.add_space(2.0);
 }
@@ -1667,8 +1676,11 @@ impl App {
                 Forwarding::None => t(297),
             };
             info_row(ui, "🔌", &t(296), &fwd, None);
-            // Only the first half of the public address: the page often ends up in screenshots.
+            // Only the first half of the public address unless the user reveals it: the page
+            // often ends up in screenshots.
+            let show = self.show_ip;
             let addr = match r.after_upnp.public_ip {
+                Some(ip) if show => ip.to_string(),
                 Some(std::net::IpAddr::V4(ip)) => {
                     let o = ip.octets();
                     format!("{}.{}.xxx.xxx", o[0], o[1])
@@ -1676,7 +1688,20 @@ impl App {
                 Some(ip) => ip.to_string().split(':').take(2).collect::<Vec<_>>().join(":") + ":…",
                 None => "–".into(),
             };
-            info_row(ui, "📍", &t(309), &addr, None);
+            let mut toggle = false;
+            info_row_ext(ui, "📍", &t(309), RichText::new(&addr).color(pal().text), None, |ui| {
+                if r.after_upnp.public_ip.is_none() {
+                    return;
+                }
+                ui.add_space(8.0);
+                let eye = egui::Button::new(RichText::new("👁").size(15.0).color(if show { pal().accent } else { pal().muted })).frame(false);
+                if ui.add(eye).on_hover_text(t(if show { 311 } else { 310 })).on_hover_cursor(egui::CursorIcon::PointingHand).clicked() {
+                    toggle = true;
+                }
+            });
+            if toggle {
+                self.show_ip = !self.show_ip;
+            }
         });
     }
 

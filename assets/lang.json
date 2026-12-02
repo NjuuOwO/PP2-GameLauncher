@@ -312,7 +312,9 @@
     "Blockiert",
     "Bildschirme",
     "Version",
-    "Adresse"
+    "Adresse",
+    "Ganze Adresse anzeigen",
+    "Adresse verbergen"
    ],
    "tooltip": [
     "Discord-Spielintegration\nDeaktiv | Aktiv – Zeigt oder versteckt den Status",
@@ -658,7 +660,9 @@
     "Blocked",
     "Displays",
     "Version",
-    "Address"
+    "Address",
+    "Show the full address",
+    "Hide the address"
    ],
    "tooltip": [
     "Discord game integration\nOff | On – Shows or hides the status",
@@ -1004,7 +1008,9 @@
     "Blokovaná",
     "Monitory",
     "Verze",
-    "Adresa"
+    "Adresa",
+    "Zobrazit celou adresu",
+    "Skrýt adresu"
    ],
    "tooltip": [
     "Integrace hry s Discordem\nVypnuto | Zapnuto – Zobrazuje nebo skrývá stav",
@@ -1350,7 +1356,9 @@
     "Bloqueada",
     "Pantallas",
     "Versión",
-    "Dirección"
+    "Dirección",
+    "Mostrar la dirección completa",
+    "Ocultar la dirección"
    ],
    "tooltip": [
     "Integración del juego con Discord\nOff | On – Muestra u oculta el estado",
@@ -1696,7 +1704,9 @@
     "Bloqué",
     "Écrans",
     "Version",
-    "Adresse"
+    "Adresse",
+    "Afficher l'adresse complète",
+    "Masquer l'adresse"
    ],
    "tooltip": [
     "Intégration du jeu avec Discord\nOff | On – Affiche ou masque le statut",
@@ -2042,7 +2052,9 @@
     "Terblokir",
     "Layar",
     "Versi",
-    "Alamat"
+    "Alamat",
+    "Tampilkan alamat lengkap",
+    "Sembunyikan alamat"
    ],
    "tooltip": [
     "Integrasi game dengan Discord\nOff | On – Menampilkan atau menyembunyikan status",
@@ -2388,7 +2400,9 @@
     "Bloccato",
     "Schermi",
     "Versione",
-    "Indirizzo"
+    "Indirizzo",
+    "Mostra l'indirizzo completo",
+    "Nascondi l'indirizzo"
    ],
    "tooltip": [
     "Integrazione del gioco con Discord\nOff | On – Mostra o nasconde lo stato",
@@ -2734,7 +2748,9 @@
     "Užblokuotas",
     "Ekranai",
     "Versija",
-    "Adresas"
+    "Adresas",
+    "Rodyti visą adresą",
+    "Slėpti adresą"
    ],
    "tooltip": [
     "Discord žaidimo integracija\nOff | On – Rodo arba slepia būseną",
@@ -3080,7 +3096,9 @@
     "Zablokowana",
     "Monitory",
     "Wersja",
-    "Adres"
+    "Adres",
+    "Pokaż pełny adres",
+    "Ukryj adres"
    ],
    "tooltip": [
     "Integracja gry z Discordem\nWyłączone | Włączone – Pokazuje lub ukrywa status",
@@ -3426,7 +3444,9 @@
     "Заблокирован",
     "Мониторы",
     "Версия",
-    "Адрес"
+    "Адрес",
+    "Показать полный адрес",
+    "Скрыть адрес"
    ],
    "tooltip": [
     "Интеграция игры с Discord\nВыкл | Вкл – Показывает или скрывает статус",
@@ -3772,7 +3792,9 @@
     "Bloqueada",
     "Monitores",
     "Versão",
-    "Endereço"
+    "Endereço",
+    "Mostrar o endereço completo",
+    "Ocultar o endereço"
    ],
    "tooltip": [
     "Integração do jogo com Discord\nOff | On – Mostra ou oculta o status",
@@ -4118,7 +4140,9 @@
     "Blocked",
     "Displays",
     "Version",
-    "Address"
+    "Address",
+    "Show the full address",
+    "Hide the address"
    ],
    "tooltip": [
     "Discord game integration\nOff | On – Shows or hides the status",
@@ -4464,7 +4488,9 @@
     "Geblokkeerd",
     "Schermen",
     "Versie",
-    "Adres"
+    "Adres",
+    "Volledig adres tonen",
+    "Adres verbergen"
    ],
    "tooltip": [
     "Discord-game-integratie\nUit | Aan – Toont of verbergt de status",
@@ -4810,7 +4836,9 @@
     "Blocat",
     "Monitoare",
     "Versiune",
-    "Adresă"
+    "Adresă",
+    "Afișează adresa completă",
+    "Ascunde adresa"
    ],
    "tooltip": [
     "Integrare joc cu Discord\nOff | On – Afișează sau ascunde statusul",
@@ -5156,7 +5184,9 @@
     "Engelli",
     "Ekranlar",
     "Sürüm",
-    "Adres"
+    "Adres",
+    "Tam adresi göster",
+    "Adresi gizle"
    ],
    "tooltip": [
     "Discord oyun entegrasyonu\nKapalı | Açık – Durumu gösterir veya gizler",
@@ -5502,7 +5532,9 @@
     "已阻止",
     "显示器",
     "版本",
-    "地址"
+    "地址",
+    "显示完整地址",
+    "隐藏地址"
    ],
    "tooltip": [
     "Discord 游戏集成\n关闭 | 开启 – 显示或隐藏状态",

@@ -74,7 +74,7 @@ modification time changed.
   running time. While the game runs the launcher is hidden completely (no taskbar button) and
   comes back when the game closes. Alt+F4 closes the borderless window.
 * **Information page:** cards for system, network (status badge, server / player reachability,
-  port forwarding, half-masked address), game requirements (Visual C++ runtimes as labels, with
+  port forwarding, half-masked address with an eye button to show it in full), game requirements (Visual C++ runtimes as labels, with
   a warning when the x86 2005 / 2008 runtimes TDU2 needs are missing) and the launcher (version,
   update state, log folder, copy buttons). Two columns in a wide window, one in a narrow one.
 * **Log for bug reports:** "Copy log for a bug report" on the Info page copies `last.log` in a
