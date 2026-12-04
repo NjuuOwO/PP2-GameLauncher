@@ -656,3 +656,29 @@ fn mod_cache_prune() {
     assert!(!dir.join("prunegone.json").exists() && !dir.join("prunegone.jpg").exists() && !dir.join("prunegone.meta.json").exists());
 }
 
+#[test]
+fn log_files_dated_and_pruned() {
+    let t = crate::winutil::LocalTime { year: 2026, month: 3, day: 7, hour: 9, minute: 5, second: 2 };
+    assert_eq!(crate::logger::log_name(&t), "launcher_2026-03-07_09-05-02.log");
+    let dir = std::env::temp_dir().join(format!("pp2test-logs-{}", std::process::id()));
+    let _ = std::fs::remove_dir_all(&dir);
+    std::fs::create_dir_all(&dir).unwrap();
+    // 25 dated logs (different days and months, so name order = time order) + unrelated files.
+    let mut names = Vec::new();
+    for i in 0..25u16 {
+        let t = crate::winutil::LocalTime { year: 2026, month: 1 + i / 10, day: 1 + i % 10, hour: 12, minute: 0, second: 0 };
+        let n = crate::logger::log_name(&t);
+        std::fs::write(dir.join(&n), "x").unwrap();
+        names.push(n);
+    }
+    std::fs::write(dir.join("nat.log"), "keep").unwrap();
+    std::fs::write(dir.join("notes.txt"), "keep").unwrap();
+    assert_eq!(crate::logger::prune_logs(&dir, 20), 5);
+    for (i, n) in names.iter().enumerate() {
+        assert_eq!(dir.join(n).exists(), i >= 5, "{n}");
+    }
+    assert!(dir.join("nat.log").exists() && dir.join("notes.txt").exists());
+    assert_eq!(crate::logger::prune_logs(&dir, 20), 0);
+    let _ = std::fs::remove_dir_all(&dir);
+}
+

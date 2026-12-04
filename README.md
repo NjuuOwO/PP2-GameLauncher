@@ -12,7 +12,7 @@ The data formats are unchanged, so it works side by side with the C# launcher:
 | --- | --- |
 | Settings | `Documents/Project-Paradise 2/dbData.db` (same JSON keys) |
 | Game profiles | `Documents/Project-Paradise 2/GameProfiles/*.profile` |
-| Log | `Documents/Project-Paradise 2/Log/last.log` |
+| Log | `Documents/Project-Paradise 2/Log/launcher_YYYY-MM-DD_HH-MM-SS.log` (one per start, newest 20 kept) |
 | Registry | `HKLM\SOFTWARE\WOW6432Node\Atari\TDU2[\Steam]` (32-bit view, as before) |
 
 ## Features (all from the original)
@@ -77,7 +77,10 @@ modification time changed.
   port forwarding, half-masked address with an eye button to show it in full), game requirements (Visual C++ runtimes as labels, with
   a warning when the x86 2005 / 2008 runtimes TDU2 needs are missing) and the launcher (version,
   update state, log folder, copy buttons). Two columns in a wide window, one in a narrow one.
-* **Log for bug reports:** "Copy log for a bug report" on the Info page copies `last.log` in a
+* **Log files:** every start writes its own dated log (`launcher_2026-12-04_14-05-33.log`); the
+  newest 20 are kept, older ones are deleted at start. A `last.log` from older versions is kept,
+  renamed after its date. Settings has "Open folder" next to "Launcher logging".
+* **Log for bug reports:** "Copy log for a bug report" on the Info page copies the current session's log in a
   Discord code block with IP addresses, the PP2 account name and the Windows user name masked.
 * **Mod updates:** the installed-mods page checks every installed mod against the mod browser
   (in the background), shows "update available x -> y" / "up to date" / "not found" and has

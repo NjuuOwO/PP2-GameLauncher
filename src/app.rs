@@ -1105,9 +1105,15 @@ impl App {
                 }
                 ui.end_row();
                 ui.label(t(205));
-                if check_box(ui, &mut s.Launcherlogging, "").changed() {
-                    crate::db::update(|d| d.Usersettings.Launcherlogging = s.Launcherlogging);
-                }
+                ui.horizontal(|ui| {
+                    if check_box(ui, &mut s.Launcherlogging, "").changed() {
+                        crate::db::update(|d| d.Usersettings.Launcherlogging = s.Launcherlogging);
+                    }
+                    ui.add_space(8.0);
+                    if ui.button(format!("📂 {}", t(30))).on_hover_text(t(207)).clicked() {
+                        open_dir_or_warn(&DOCUMENTS_FOLDER.join("Log"));
+                    }
+                });
                 ui.end_row();
 
                 // Appearance
@@ -1182,9 +1188,6 @@ impl App {
         });
         ui.add_space(8.0);
         ui.horizontal_wrapped(|ui| {
-            if ui.button(t(206)).on_hover_text(t(207)).clicked() {
-                open_dir_or_warn(&DOCUMENTS_FOLDER.join("Log"));
-            }
             let checking = matches!(lock(&crate::selfupdate::STATE).check, crate::selfupdate::Check::Checking);
             if ui.add_enabled(!checking, egui::Button::new(format!("⟳ {}", t(254)))).clicked() {
                 crate::selfupdate::check(true, true);
