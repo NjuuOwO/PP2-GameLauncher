@@ -2262,13 +2262,7 @@ impl App {
             (i.running, i.title.clone(), i.status.clone(), i.progress)
         };
         let busy = checking || updating_all || inst_running;
-        let updates: Vec<Arc<ModEntry>> = results
-            .values()
-            .filter_map(|s| match s {
-                mods::ModStatus::Update { entry, .. } => Some(entry.clone()),
-                _ => None,
-            })
-            .collect();
+        let updates: Vec<Arc<ModEntry>> = results.values().filter_map(|s| s.entry().cloned()).collect();
         ui.horizontal(|ui| {
             if ui.add_enabled(!busy, egui::Button::new(t(9))).clicked() {
                 self.go(View::ModBrowser);
@@ -2319,6 +2313,19 @@ impl App {
                                     update_one = Some(entry.clone());
                                 }
                                 ui.label(RichText::new(fmt(&t(183), &[&m.Version, remote])).color(pal().orange));
+                            }
+                            Some(mods::ModStatus::Hotfix { files, entry }) | Some(mods::ModStatus::Repair { files, entry }) => {
+                                let hotfix = matches!(results.get(&m.Name), Some(mods::ModStatus::Hotfix { .. }));
+                                if ui.add_enabled(!busy, egui::Button::new(t(if hotfix { 189 } else { 314 }))).clicked() {
+                                    update_one = Some(entry.clone());
+                                }
+                                let (text, color) = if hotfix { (fmt(&t(312), &[&files.len()]), pal().orange) } else { (fmt(&t(313), &[&files.len()]), pal().red) };
+                                let shown: Vec<&str> = files.iter().take(15).map(String::as_str).collect();
+                                let mut tip = shown.join("\n");
+                                if files.len() > shown.len() {
+                                    tip.push_str(&format!("\n… (+{})", files.len() - shown.len()));
+                                }
+                                ui.label(RichText::new(text).color(color)).on_hover_text(tip);
                             }
                             Some(mods::ModStatus::UpToDate) => {
                                 ui.label(RichText::new(format!("✔ {}", t(184))).color(pal().green));

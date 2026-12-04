@@ -314,7 +314,10 @@
     "Version",
     "Adresse",
     "Ganze Adresse anzeigen",
-    "Adresse verbergen"
+    "Adresse verbergen",
+    "Hotfix verfügbar: {0} Datei(en) geändert",
+    "{0} Datei(en) fehlen oder sind beschädigt",
+    "Reparieren"
    ],
    "tooltip": [
     "Discord-Spielintegration\nDeaktiv | Aktiv – Zeigt oder versteckt den Status",
@@ -662,7 +665,10 @@
     "Version",
     "Address",
     "Show the full address",
-    "Hide the address"
+    "Hide the address",
+    "Hotfix available: {0} file(s) changed",
+    "{0} file(s) missing or damaged",
+    "Repair"
    ],
    "tooltip": [
     "Discord game integration\nOff | On – Shows or hides the status",
@@ -1010,7 +1016,10 @@
     "Verze",
     "Adresa",
     "Zobrazit celou adresu",
-    "Skrýt adresu"
+    "Skrýt adresu",
+    "K dispozici hotfix: změněno souborů: {0}",
+    "Chybějící nebo poškozené soubory: {0}",
+    "Opravit"
    ],
    "tooltip": [
     "Integrace hry s Discordem\nVypnuto | Zapnuto – Zobrazuje nebo skrývá stav",
@@ -1358,7 +1367,10 @@
     "Versión",
     "Dirección",
     "Mostrar la dirección completa",
-    "Ocultar la dirección"
+    "Ocultar la dirección",
+    "Hotfix disponible: {0} archivo(s) cambiado(s)",
+    "{0} archivo(s) faltante(s) o dañado(s)",
+    "Reparar"
    ],
    "tooltip": [
     "Integración del juego con Discord\nOff | On – Muestra u oculta el estado",
@@ -1706,7 +1718,10 @@
     "Version",
     "Adresse",
     "Afficher l'adresse complète",
-    "Masquer l'adresse"
+    "Masquer l'adresse",
+    "Correctif disponible : {0} fichier(s) modifié(s)",
+    "{0} fichier(s) manquant(s) ou endommagé(s)",
+    "Réparer"
    ],
    "tooltip": [
     "Intégration du jeu avec Discord\nOff | On – Affiche ou masque le statut",
@@ -2054,7 +2069,10 @@
     "Versi",
     "Alamat",
     "Tampilkan alamat lengkap",
-    "Sembunyikan alamat"
+    "Sembunyikan alamat",
+    "Hotfix tersedia: {0} file berubah",
+    "{0} file hilang atau rusak",
+    "Perbaiki"
    ],
    "tooltip": [
     "Integrasi game dengan Discord\nOff | On – Menampilkan atau menyembunyikan status",
@@ -2402,7 +2420,10 @@
     "Versione",
     "Indirizzo",
     "Mostra l'indirizzo completo",
-    "Nascondi l'indirizzo"
+    "Nascondi l'indirizzo",
+    "Hotfix disponibile: {0} file modificati",
+    "{0} file mancanti o danneggiati",
+    "Ripara"
    ],
    "tooltip": [
     "Integrazione del gioco con Discord\nOff | On – Mostra o nasconde lo stato",
@@ -2750,7 +2771,10 @@
     "Versija",
     "Adresas",
     "Rodyti visą adresą",
-    "Slėpti adresą"
+    "Slėpti adresą",
+    "Yra pataisa: pakeista failų: {0}",
+    "Trūksta arba sugadinta failų: {0}",
+    "Taisyti"
    ],
    "tooltip": [
     "Discord žaidimo integracija\nOff | On – Rodo arba slepia būseną",
@@ -3098,7 +3122,10 @@
     "Wersja",
     "Adres",
     "Pokaż pełny adres",
-    "Ukryj adres"
+    "Ukryj adres",
+    "Dostępny hotfix: zmienione pliki: {0}",
+    "Brakujące lub uszkodzone pliki: {0}",
+    "Napraw"
    ],
    "tooltip": [
     "Integracja gry z Discordem\nWyłączone | Włączone – Pokazuje lub ukrywa status",
@@ -3446,7 +3473,10 @@
     "Версия",
     "Адрес",
     "Показать полный адрес",
-    "Скрыть адрес"
+    "Скрыть адрес",
+    "Доступен хотфикс: изменено файлов: {0}",
+    "Отсутствует или повреждено файлов: {0}",
+    "Исправить"
    ],
    "tooltip": [
     "Интеграция игры с Discord\nВыкл | Вкл – Показывает или скрывает статус",
@@ -3794,7 +3824,10 @@
     "Versão",
     "Endereço",
     "Mostrar o endereço completo",
-    "Ocultar o endereço"
+    "Ocultar o endereço",
+    "Hotfix disponível: {0} arquivo(s) alterado(s)",
+    "{0} arquivo(s) ausente(s) ou danificado(s)",
+    "Reparar"
    ],
    "tooltip": [
     "Integração do jogo com Discord\nOff | On – Mostra ou oculta o status",
@@ -4142,7 +4175,10 @@
     "Version",
     "Address",
     "Show the full address",
-    "Hide the address"
+    "Hide the address",
+    "Hotfix available: {0} file(s) changed",
+    "{0} file(s) missing or damaged",
+    "Repair"
    ],
    "tooltip": [
     "Discord game integration\nOff | On – Shows or hides the status",
@@ -4490,7 +4526,10 @@
     "Versie",
     "Adres",
     "Volledig adres tonen",
-    "Adres verbergen"
+    "Adres verbergen",
+    "Hotfix beschikbaar: {0} bestand(en) gewijzigd",
+    "{0} bestand(en) ontbreken of zijn beschadigd",
+    "Herstellen"
    ],
    "tooltip": [
     "Discord-game-integratie\nUit | Aan – Toont of verbergt de status",
@@ -4838,7 +4877,10 @@
     "Versiune",
     "Adresă",
     "Afișează adresa completă",
-    "Ascunde adresa"
+    "Ascunde adresa",
+    "Hotfix disponibil: {0} fișier(e) modificat(e)",
+    "{0} fișier(e) lipsă sau deteriorat(e)",
+    "Repară"
    ],
    "tooltip": [
     "Integrare joc cu Discord\nOff | On – Afișează sau ascunde statusul",
@@ -5186,7 +5228,10 @@
     "Sürüm",
     "Adres",
     "Tam adresi göster",
-    "Adresi gizle"
+    "Adresi gizle",
+    "Düzeltme mevcut: {0} dosya değişti",
+    "{0} dosya eksik veya hasarlı",
+    "Onar"
    ],
    "tooltip": [
     "Discord oyun entegrasyonu\nKapalı | Açık – Durumu gösterir veya gizler",
@@ -5534,7 +5579,10 @@
     "版本",
     "地址",
     "显示完整地址",
-    "隐藏地址"
+    "隐藏地址",
+    "有可用热修复：{0} 个文件已更改",
+    "{0} 个文件缺失或损坏",
+    "修复"
    ],
    "tooltip": [
     "Discord 游戏集成\n关闭 | 开启 – 显示或隐藏状态",

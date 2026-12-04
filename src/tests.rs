@@ -682,3 +682,20 @@ fn log_files_dated_and_pruned() {
     let _ = std::fs::remove_dir_all(&dir);
 }
 
+#[test]
+fn mod_hotfix_diff() {
+    use crate::profile::ModFile;
+    let f = |name: &str, path: &str, size: i64, hash: &str| ModFile { FileName: name.into(), FilePath: path.into(), FileSize: size, FileHash: hash.into() };
+    let recorded = vec![f("a.bnk", "\\Euro\\Bnk\\a.bnk", 10, "AAAA"), f("b.bnk", "/Euro/Bnk/b.bnk", 20, "bbbb"), f("c.bnk", "Euro/Bnk/c.bnk", 30, "cccc")];
+    // a: unchanged + ok, b: unchanged on the server but broken locally (path spelled differently),
+    // c: hotfixed (new hash, same version), d: new file in the hotfix.
+    let remote = vec![f("a.bnk", "Euro/Bnk/a.bnk", 10, "aaaa"), f("b.bnk", "\\euro\\bnk\\B.bnk", 20, "BBBB"), f("c.bnk", "Euro/Bnk/c.bnk", 30, "c2c2"), f("d.bnk", "Euro/Bnk/d.bnk", 5, "dddd")];
+    let d = crate::mods::diff_files(&remote, &recorded, &[true, false, false, false]);
+    assert_eq!(d.hotfix, vec!["c.bnk", "d.bnk"]);
+    assert_eq!(d.damaged, vec!["b.bnk"]);
+    // Everything correct on disk: nothing to do, even though the record of c is outdated.
+    assert_eq!(crate::mods::diff_files(&remote, &recorded, &[true; 4]), crate::mods::FileDiff::default());
+    // Install without a file record (older launcher): every bad file counts as a server change.
+    assert_eq!(crate::mods::diff_files(&remote, &[], &[false, true, true, true]).hotfix, vec!["a.bnk"]);
+}
+

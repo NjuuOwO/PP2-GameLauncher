@@ -395,8 +395,83 @@ pub fn uninstall(index: usize) -> Result<String, String> {
 #[derive(Clone)]
 pub enum ModStatus {
     UpToDate,
+    /// The server has a new version number.
     Update { remote: String, entry: Arc<ModEntry> },
+    /// Same version, but the server changed files since the install (a hotfix). `files`: every
+    /// file that will be downloaded again.
+    Hotfix { files: Vec<String>, entry: Arc<ModEntry> },
+    /// Same files on the server, but some are missing or changed in the game folder.
+    Repair { files: Vec<String>, entry: Arc<ModEntry> },
     NotFound,
+}
+
+impl ModStatus {
+    /// The mod to install again, if anything needs to be downloaded.
+    pub fn entry(&self) -> Option<&Arc<ModEntry>> {
+        match self {
+            ModStatus::Update { entry, .. } | ModStatus::Hotfix { entry, .. } | ModStatus::Repair { entry, .. } => Some(entry),
+            _ => None,
+        }
+    }
+}
+
+/// Files of a mod that need to be downloaded again, split by cause.
+#[derive(Debug, Default, PartialEq)]
+pub struct FileDiff {
+    /// Changed or added on the server since the install.
+    pub hotfix: Vec<String>,
+    /// Unchanged on the server, but missing or different in the game folder.
+    pub damaged: Vec<String>,
+}
+
+fn norm_path(f: &ModFile) -> String {
+    let p = if f.FilePath.is_empty() { &f.FileName } else { &f.FilePath };
+    p.trim_start_matches(['/', '\\']).replace('\\', "/").to_lowercase()
+}
+
+/// Same content: equal size and (when the server gives one) equal MD5.
+fn same_file(a: &ModFile, b: &ModFile) -> bool {
+    a.FileSize == b.FileSize && a.FileHash.trim().eq_ignore_ascii_case(b.FileHash.trim())
+}
+
+/// Compares the server's files of a mod with the files recorded at install time. `local_ok[i]`
+/// says whether `remote[i]` is present and correct in the game folder.
+pub fn diff_files(remote: &[ModFile], recorded: &[ModFile], local_ok: &[bool]) -> FileDiff {
+    let mut d = FileDiff::default();
+    for (f, ok) in remote.iter().zip(local_ok) {
+        if *ok {
+            continue;
+        }
+        let key = norm_path(f);
+        let unchanged = recorded.iter().any(|r| norm_path(r) == key && same_file(r, f));
+        if unchanged { &mut d.damaged } else { &mut d.hotfix }.push(f.FileName.clone());
+    }
+    d
+}
+
+/// For every file: present in `gamedir` with the server's size and MD5. Only files of the right
+/// size are hashed, and hashes are cached by size + modification time, so later checks are quick.
+fn local_files_ok(gamedir: &str, files: &[&ModFile]) -> Vec<bool> {
+    let mut ok = vec![false; files.len()];
+    let mut to_hash = Vec::new();
+    for (i, f) in files.iter().enumerate() {
+        let rel = if f.FilePath.is_empty() { &f.FileName } else { &f.FilePath };
+        let path = join_game(gamedir, rel);
+        let size = std::fs::metadata(&path).ok().filter(|m| m.is_file()).map(|m| m.len() as i64);
+        if size != Some(f.FileSize) {
+            continue;
+        }
+        if f.FileHash.trim().is_empty() {
+            ok[i] = true;
+        } else {
+            to_hash.push((i, path));
+        }
+    }
+    let paths: Vec<PathBuf> = to_hash.iter().map(|(_, p)| p.clone()).collect();
+    for ((i, _), h) in to_hash.iter().zip(crate::update::hash_files(&paths, |_| {})) {
+        ok[*i] = h.is_some_and(|h| h.eq_ignore_ascii_case(files[*i].FileHash.trim()));
+    }
+    ok
 }
 
 pub struct UpdateCheck {
@@ -446,6 +521,28 @@ pub fn check_updates() {
                 hs.into_iter().filter_map(|h| h.join().ok().flatten()).collect()
             });
             let mut backfill = Vec::new();
+            // Files of the mods whose version is current are checked in one go (parallel hashing).
+            let gamedir = crate::db::get(|d| d.Usersettings.Gamedirectory.clone());
+            let check_local = !gamedir.is_empty() && std::path::Path::new(&gamedir).is_dir();
+            let same_version: Vec<(&crate::profile::Gamemod, &GameMod)> = installed
+                .iter()
+                .filter_map(|m| {
+                    manifests
+                        .iter()
+                        .find(|(i, d)| if m.ProjectName.is_empty() { d.Modname == m.Name } else { i.ModPath == m.ProjectName && i.Publisher.eq_ignore_ascii_case(&m.ModCreator) })
+                        .filter(|(_, d)| d.Modversion.trim() == m.Version.trim())
+                        .map(|(_, d)| (m, d))
+                })
+                .collect();
+            let all: Vec<&ModFile> = same_version.iter().flat_map(|(_, d)| d.File.iter()).collect();
+            let all_ok = if check_local { local_files_ok(&gamedir, &all) } else { vec![true; all.len()] };
+            let mut diffs = std::collections::HashMap::new();
+            let mut at = 0;
+            for (m, d) in &same_version {
+                let n = d.File.len();
+                diffs.insert(m.Name.clone(), diff_files(&d.File, &m.Files, &all_ok[at..at + n]));
+                at += n;
+            }
             for m in &installed {
                 let found = manifests.iter().find(|(i, d)| {
                     if m.ProjectName.is_empty() {
@@ -460,12 +557,22 @@ pub fn check_updates() {
                         if m.ProjectName.is_empty() {
                             backfill.push((m.Name.clone(), data.ProjectName.clone(), data.ModCreator.clone()));
                         }
-                        if data.Modversion.trim() == m.Version.trim() {
-                            ModStatus::UpToDate
-                        } else {
-                            ModStatus::Update {
-                                remote: data.Modversion.clone(),
-                                entry: Arc::new(ModEntry { info: info.clone(), data: data.clone(), image: Mutex::new(None) }),
+                        let entry = || Arc::new(ModEntry { info: info.clone(), data: data.clone(), image: Mutex::new(None) });
+                        match diffs.remove(&m.Name) {
+                            None => ModStatus::Update { remote: data.Modversion.clone(), entry: entry() },
+                            Some(d) if d.hotfix.is_empty() && d.damaged.is_empty() => ModStatus::UpToDate,
+                            Some(d) => {
+                                for f in &d.hotfix {
+                                    crate::logger::mod_log(&m.Name, &format!("[MOD] Changed on the server (same version): {f}"));
+                                }
+                                for f in &d.damaged {
+                                    crate::logger::mod_log(&m.Name, &format!("[MOD] Missing or changed in the game folder: {f}"));
+                                }
+                                if d.hotfix.is_empty() {
+                                    ModStatus::Repair { files: d.damaged, entry: entry() }
+                                } else {
+                                    ModStatus::Hotfix { files: d.hotfix.into_iter().chain(d.damaged).collect(), entry: entry() }
+                                }
                             }
                         }
                     }
@@ -483,8 +590,14 @@ pub fn check_updates() {
                 });
             }
         }
-        let n = results.values().filter(|s| matches!(s, ModStatus::Update { .. })).count();
-        crate::info!("Mod update check: {} installed, {n} updates", installed.len());
+        let count = |f: fn(&ModStatus) -> bool| results.values().filter(|s| f(s)).count();
+        crate::info!(
+            "Mod update check: {} installed, {} updates, {} hotfixes, {} to repair",
+            installed.len(),
+            count(|s| matches!(s, ModStatus::Update { .. })),
+            count(|s| matches!(s, ModStatus::Hotfix { .. })),
+            count(|s| matches!(s, ModStatus::Repair { .. }))
+        );
         let mut u = lock(&MOD_UPDATES);
         u.results = results;
         u.running = false;

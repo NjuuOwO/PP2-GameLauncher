@@ -86,6 +86,11 @@ modification time changed.
   (in the background), shows "update available x -> y" / "up to date" / "not found" and has
   "Update" per mod and "Update all". Mods installed by this launcher remember their project;
   older installs are matched by name once and then remembered in the profile.
+  When the version number is the same, the check also compares every file of the mod (size and
+  MD5) with the server and the game folder: files changed on the server without a new version
+  show as "Hotfix available: n file(s) changed" (Update), files missing or changed in the game
+  folder as "n file(s) missing or damaged" (Repair). The hover lists the files; only those are
+  downloaded. Hashes are cached by size and modification time, so later checks are quick.
 * **Mod browser:** all mods in one scrolling list (no pages). Each mod's `Modpack.json` (the
   server embeds the picture as a base64 PNG, up to ~4 MB) is cached in
   `%LOCALAPPDATA%\PP2\ModCache` without the picture plus a ≤512 px thumbnail and the ETag.
