@@ -232,6 +232,11 @@ pub fn load_all() {
         // Slots of mods that failed to load stay empty (indices must not shift: an open
         // detail page refers to its slot); the browser hides them once loading is done.
         finish(None);
+        if alive() {
+            // The installed mods are checked against the manifests just loaded (no extra requests).
+            let loaded: Vec<(ModInfo, GameMod)> = lock(&BROWSER).entries.iter().flatten().map(|e| (e.info.clone(), e.data.clone())).collect();
+            start_check(Some(loaded));
+        }
     });
 }
 
@@ -492,6 +497,39 @@ fn fetch_manifest(info: &ModInfo) -> Option<GameMod> {
 /// Mods installed by this launcher know their project; older installs are matched by name
 /// once and then remembered in the profile.
 pub fn check_updates() {
+    start_check(None);
+}
+
+/// Installed mods with a file problem (hotfix on the server or damaged files) after the last check.
+pub fn file_problems() -> Vec<String> {
+    let u = lock(&MOD_UPDATES);
+    let mut v: Vec<String> =
+        u.results.iter().filter(|(_, s)| matches!(s, ModStatus::Hotfix { .. } | ModStatus::Repair { .. })).map(|(n, _)| n.clone()).collect();
+    v.sort();
+    v
+}
+
+/// The manifests the installed mods are compared with: fetched from the server.
+fn fetch_for(installed: &[crate::profile::Gamemod]) -> Vec<(ModInfo, GameMod)> {
+    let infos: Vec<ModInfo> = fetch_all_infos().unwrap_or_else(|e| {
+        crate::error!("Mod update check: {e}");
+        Vec::new()
+    });
+    // Known projects first; scan all manifests only if some install has no project info.
+    let known: Vec<&ModInfo> = infos
+        .iter()
+        .filter(|i| installed.iter().any(|m| !m.ProjectName.is_empty() && m.ProjectName == i.ModPath && m.ModCreator.eq_ignore_ascii_case(&i.Publisher)))
+        .collect();
+    let need_scan = installed.iter().any(|m| m.ProjectName.is_empty());
+    let to_fetch: Vec<&ModInfo> = if need_scan { infos.iter().collect() } else { known };
+    std::thread::scope(|s| {
+        let hs: Vec<_> = to_fetch.iter().map(|i| s.spawn(move || fetch_manifest(i).map(|m| ((*i).clone(), m)))).collect();
+        hs.into_iter().filter_map(|h| h.join().ok().flatten()).collect()
+    })
+}
+
+/// `known`: manifests the mod browser has just loaded (no extra requests); `None` fetches them.
+fn start_check(known: Option<Vec<(ModInfo, GameMod)>>) {
     {
         let mut u = lock(&MOD_UPDATES);
         if u.running || u.updating_all {
@@ -501,25 +539,11 @@ pub fn check_updates() {
         u.results.clear();
     }
     state::repaint();
-    std::thread::spawn(|| {
+    std::thread::spawn(move || {
         let installed = state::current_profile().map(|p| p.Usermods).unwrap_or_default();
         let mut results = std::collections::HashMap::new();
         if !installed.is_empty() {
-            let infos: Vec<ModInfo> = fetch_all_infos().unwrap_or_else(|e| {
-                crate::error!("Mod update check: {e}");
-                Vec::new()
-            });
-            // Known projects first; scan all manifests only if some install has no project info.
-            let known: Vec<&ModInfo> = infos
-                .iter()
-                .filter(|i| installed.iter().any(|m| !m.ProjectName.is_empty() && m.ProjectName == i.ModPath && m.ModCreator.eq_ignore_ascii_case(&i.Publisher)))
-                .collect();
-            let need_scan = installed.iter().any(|m| m.ProjectName.is_empty());
-            let to_fetch: Vec<&ModInfo> = if need_scan { infos.iter().collect() } else { known };
-            let manifests: Vec<(ModInfo, GameMod)> = std::thread::scope(|s| {
-                let hs: Vec<_> = to_fetch.iter().map(|i| s.spawn(move || fetch_manifest(i).map(|m| ((*i).clone(), m)))).collect();
-                hs.into_iter().filter_map(|h| h.join().ok().flatten()).collect()
-            });
+            let manifests = known.unwrap_or_else(|| fetch_for(&installed));
             let mut backfill = Vec::new();
             // Files of the mods whose version is current are checked in one go (parallel hashing).
             let gamedir = crate::db::get(|d| d.Usersettings.Gamedirectory.clone());

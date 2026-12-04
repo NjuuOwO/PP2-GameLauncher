@@ -316,8 +316,10 @@
     "Ganze Adresse anzeigen",
     "Adresse verbergen",
     "Hotfix verfügbar: {0} Datei(en) geändert",
-    "{0} Datei(en) fehlen oder sind beschädigt",
-    "Reparieren"
+    "Dateiabweichung: {0}",
+    "Reparieren",
+    "Dateiabweichung in {0} installierten Mod(s)",
+    "Fehlt oder beschädigt im Spielordner:"
    ],
    "tooltip": [
     "Discord-Spielintegration\nDeaktiv | Aktiv – Zeigt oder versteckt den Status",
@@ -667,8 +669,10 @@
     "Show the full address",
     "Hide the address",
     "Hotfix available: {0} file(s) changed",
-    "{0} file(s) missing or damaged",
-    "Repair"
+    "File mismatch: {0}",
+    "Repair",
+    "File mismatch in {0} installed mod(s)",
+    "Missing or damaged in the game folder:"
    ],
    "tooltip": [
     "Discord game integration\nOff | On – Shows or hides the status",
@@ -1018,8 +1022,10 @@
     "Zobrazit celou adresu",
     "Skrýt adresu",
     "K dispozici hotfix: změněno souborů: {0}",
-    "Chybějící nebo poškozené soubory: {0}",
-    "Opravit"
+    "Neshoda souborů: {0}",
+    "Opravit",
+    "Neshoda souborů v nainstalovaných modech: {0}",
+    "Chybí nebo je poškozeno ve složce hry:"
    ],
    "tooltip": [
     "Integrace hry s Discordem\nVypnuto | Zapnuto – Zobrazuje nebo skrývá stav",
@@ -1369,8 +1375,10 @@
     "Mostrar la dirección completa",
     "Ocultar la dirección",
     "Hotfix disponible: {0} archivo(s) cambiado(s)",
-    "{0} archivo(s) faltante(s) o dañado(s)",
-    "Reparar"
+    "Discrepancia de archivos: {0}",
+    "Reparar",
+    "Discrepancia de archivos en {0} mod(s) instalado(s)",
+    "Falta o está dañado en la carpeta del juego:"
    ],
    "tooltip": [
     "Integración del juego con Discord\nOff | On – Muestra u oculta el estado",
@@ -1720,8 +1728,10 @@
     "Afficher l'adresse complète",
     "Masquer l'adresse",
     "Correctif disponible : {0} fichier(s) modifié(s)",
-    "{0} fichier(s) manquant(s) ou endommagé(s)",
-    "Réparer"
+    "Fichiers non conformes : {0}",
+    "Réparer",
+    "Fichiers non conformes dans {0} mod(s) installé(s)",
+    "Manquant ou endommagé dans le dossier du jeu :"
    ],
    "tooltip": [
     "Intégration du jeu avec Discord\nOff | On – Affiche ou masque le statut",
@@ -2071,8 +2081,10 @@
     "Tampilkan alamat lengkap",
     "Sembunyikan alamat",
     "Hotfix tersedia: {0} file berubah",
-    "{0} file hilang atau rusak",
-    "Perbaiki"
+    "File tidak cocok: {0}",
+    "Perbaiki",
+    "File tidak cocok di {0} mod terpasang",
+    "Hilang atau rusak di folder game:"
    ],
    "tooltip": [
     "Integrasi game dengan Discord\nOff | On – Menampilkan atau menyembunyikan status",
@@ -2422,8 +2434,10 @@
     "Mostra l'indirizzo completo",
     "Nascondi l'indirizzo",
     "Hotfix disponibile: {0} file modificati",
-    "{0} file mancanti o danneggiati",
-    "Ripara"
+    "File non corrispondenti: {0}",
+    "Ripara",
+    "File non corrispondenti in {0} mod installate",
+    "Mancante o danneggiato nella cartella del gioco:"
    ],
    "tooltip": [
     "Integrazione del gioco con Discord\nOff | On – Mostra o nasconde lo stato",
@@ -2773,8 +2787,10 @@
     "Rodyti visą adresą",
     "Slėpti adresą",
     "Yra pataisa: pakeista failų: {0}",
-    "Trūksta arba sugadinta failų: {0}",
-    "Taisyti"
+    "Failų neatitikimas: {0}",
+    "Taisyti",
+    "Failų neatitikimas įdiegtuose moduose: {0}",
+    "Trūksta arba sugadinta žaidimo aplanke:"
    ],
    "tooltip": [
     "Discord žaidimo integracija\nOff | On – Rodo arba slepia būseną",
@@ -3124,8 +3140,10 @@
     "Pokaż pełny adres",
     "Ukryj adres",
     "Dostępny hotfix: zmienione pliki: {0}",
-    "Brakujące lub uszkodzone pliki: {0}",
-    "Napraw"
+    "Niezgodność plików: {0}",
+    "Napraw",
+    "Niezgodność plików w zainstalowanych modach: {0}",
+    "Brakujące lub uszkodzone w folderze gry:"
    ],
    "tooltip": [
     "Integracja gry z Discordem\nWyłączone | Włączone – Pokazuje lub ukrywa status",
@@ -3475,8 +3493,10 @@
     "Показать полный адрес",
     "Скрыть адрес",
     "Доступен хотфикс: изменено файлов: {0}",
-    "Отсутствует или повреждено файлов: {0}",
-    "Исправить"
+    "Несоответствие файлов: {0}",
+    "Исправить",
+    "Несоответствие файлов в установленных модах: {0}",
+    "Отсутствует или повреждено в папке игры:"
    ],
    "tooltip": [
     "Интеграция игры с Discord\nВыкл | Вкл – Показывает или скрывает статус",
@@ -3826,8 +3846,10 @@
     "Mostrar o endereço completo",
     "Ocultar o endereço",
     "Hotfix disponível: {0} arquivo(s) alterado(s)",
-    "{0} arquivo(s) ausente(s) ou danificado(s)",
-    "Reparar"
+    "Arquivos divergentes: {0}",
+    "Reparar",
+    "Arquivos divergentes em {0} mod(s) instalado(s)",
+    "Ausente ou danificado na pasta do jogo:"
    ],
    "tooltip": [
     "Integração do jogo com Discord\nOff | On – Mostra ou oculta o status",
@@ -4177,8 +4199,10 @@
     "Show the full address",
     "Hide the address",
     "Hotfix available: {0} file(s) changed",
-    "{0} file(s) missing or damaged",
-    "Repair"
+    "File mismatch: {0}",
+    "Repair",
+    "File mismatch in {0} installed mod(s)",
+    "Missing or damaged in the game folder:"
    ],
    "tooltip": [
     "Discord game integration\nOff | On – Shows or hides the status",
@@ -4528,8 +4552,10 @@
     "Volledig adres tonen",
     "Adres verbergen",
     "Hotfix beschikbaar: {0} bestand(en) gewijzigd",
-    "{0} bestand(en) ontbreken of zijn beschadigd",
-    "Herstellen"
+    "Bestanden wijken af: {0}",
+    "Herstellen",
+    "Afwijkende bestanden in {0} geïnstalleerde mod(s)",
+    "Ontbreekt of beschadigd in de spelmap:"
    ],
    "tooltip": [
     "Discord-game-integratie\nUit | Aan – Toont of verbergt de status",
@@ -4879,8 +4905,10 @@
     "Afișează adresa completă",
     "Ascunde adresa",
     "Hotfix disponibil: {0} fișier(e) modificat(e)",
-    "{0} fișier(e) lipsă sau deteriorat(e)",
-    "Repară"
+    "Nepotrivire fișiere: {0}",
+    "Repară",
+    "Nepotrivire fișiere în {0} mod(uri) instalat(e)",
+    "Lipsă sau deteriorat în folderul jocului:"
    ],
    "tooltip": [
     "Integrare joc cu Discord\nOff | On – Afișează sau ascunde statusul",
@@ -5230,8 +5258,10 @@
     "Tam adresi göster",
     "Adresi gizle",
     "Düzeltme mevcut: {0} dosya değişti",
-    "{0} dosya eksik veya hasarlı",
-    "Onar"
+    "Dosya uyuşmazlığı: {0}",
+    "Onar",
+    "{0} yüklü modda dosya uyuşmazlığı",
+    "Oyun klasöründe eksik veya hasarlı:"
    ],
    "tooltip": [
     "Discord oyun entegrasyonu\nKapalı | Açık – Durumu gösterir veya gizler",
@@ -5581,8 +5611,10 @@
     "显示完整地址",
     "隐藏地址",
     "有可用热修复：{0} 个文件已更改",
-    "{0} 个文件缺失或损坏",
-    "修复"
+    "文件不一致：{0}",
+    "修复",
+    "{0} 个已安装模组的文件不一致",
+    "游戏文件夹中缺失或损坏："
    ],
    "tooltip": [
     "Discord 游戏集成\n关闭 | 开启 – 显示或隐藏状态",

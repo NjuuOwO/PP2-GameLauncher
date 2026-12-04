@@ -2026,11 +2026,12 @@ impl App {
             (b.entries.clone(), b.status.clone(), b.generation, b.loading)
         };
         let profile = state::current_profile();
+        let problems = if loading { Vec::new() } else { mods::file_problems() };
         ui.horizontal(|ui| {
             if ui.button(t(9)).clicked() {
                 self.go(View::ProfileEdit);
             }
-            if ui.button(t(131)).clicked() {
+            if breathing_button(ui, t(131), pal().orange, !problems.is_empty(), true).clicked() {
                 self.installed_page = 0;
                 self.go(View::InstalledMods);
             }
@@ -2039,6 +2040,9 @@ impl App {
                 ui.spinner();
             } else if ui.button("⟳").on_hover_text(t(8)).clicked() {
                 mods::load_all();
+            }
+            if !problems.is_empty() {
+                ui.label(RichText::new(format!("⚠ {}", fmt(&t(315), &[&problems.len()]))).color(pal().orange)).on_hover_text(problems.join("\n"));
             }
         });
         ui.add_space(6.0);
@@ -2319,9 +2323,10 @@ impl App {
                                 if ui.add_enabled(!busy, egui::Button::new(t(if hotfix { 189 } else { 314 }))).clicked() {
                                     update_one = Some(entry.clone());
                                 }
-                                let (text, color) = if hotfix { (fmt(&t(312), &[&files.len()]), pal().orange) } else { (fmt(&t(313), &[&files.len()]), pal().red) };
+                                let (text, color) = if hotfix { (fmt(&t(312), &[&files.len()]), pal().orange) } else { (format!("⚠ {}", fmt(&t(313), &[&files.len()])), pal().red) };
                                 let shown: Vec<&str> = files.iter().take(15).map(String::as_str).collect();
-                                let mut tip = shown.join("\n");
+                                let mut tip = if hotfix { String::new() } else { format!("{}\n", t(316)) };
+                                tip.push_str(&shown.join("\n"));
                                 if files.len() > shown.len() {
                                     tip.push_str(&format!("\n… (+{})", files.len() - shown.len()));
                                 }
