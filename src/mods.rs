@@ -384,8 +384,7 @@ pub fn uninstall(index: usize) -> Result<String, String> {
         return Ok(t(136));
     }
     for f in &m.Files {
-        let rel = if f.FilePath.is_empty() { &f.FileName } else { &f.FilePath };
-        let path = join_game(&gamedir, rel);
+        let path = join_game(&gamedir, rel_path(f));
         if path.is_file() && std::fs::remove_file(&path).is_ok() {
             crate::logger::mod_log(&m.Name, &format!("[MOD] Removed Mod File: {}", f.FileName));
         } else {
@@ -429,9 +428,22 @@ pub struct FileDiff {
     pub damaged: Vec<String>,
 }
 
+/// Path of a mod file relative to the game folder (some manifests only give the name).
+fn rel_path(f: &ModFile) -> &str {
+    if f.FilePath.is_empty() {
+        &f.FileName
+    } else {
+        &f.FilePath
+    }
+}
+
+/// The server manifest of an installed mod: by project, or by name for installs without one.
+fn find_manifest<'a>(m: &crate::profile::Gamemod, manifests: &'a [(ModInfo, GameMod)]) -> Option<&'a (ModInfo, GameMod)> {
+    manifests.iter().find(|(i, d)| if m.ProjectName.is_empty() { d.Modname == m.Name } else { i.ModPath == m.ProjectName && i.Publisher.eq_ignore_ascii_case(&m.ModCreator) })
+}
+
 fn norm_path(f: &ModFile) -> String {
-    let p = if f.FilePath.is_empty() { &f.FileName } else { &f.FilePath };
-    p.trim_start_matches(['/', '\\']).replace('\\', "/").to_lowercase()
+    rel_path(f).trim_start_matches(['/', '\\']).replace('\\', "/").to_lowercase()
 }
 
 /// Same content: equal size and (when the server gives one) equal MD5.
@@ -460,8 +472,7 @@ fn local_files_ok(gamedir: &str, files: &[&ModFile]) -> Vec<bool> {
     let mut ok = vec![false; files.len()];
     let mut to_hash = Vec::new();
     for (i, f) in files.iter().enumerate() {
-        let rel = if f.FilePath.is_empty() { &f.FileName } else { &f.FilePath };
-        let path = join_game(gamedir, rel);
+        let path = join_game(gamedir, rel_path(f));
         let size = std::fs::metadata(&path).ok().filter(|m| m.is_file()).map(|m| m.len() as i64);
         if size != Some(f.FileSize) {
             continue;
@@ -550,13 +561,7 @@ fn start_check(known: Option<Vec<(ModInfo, GameMod)>>) {
             let check_local = !gamedir.is_empty() && std::path::Path::new(&gamedir).is_dir();
             let same_version: Vec<(&crate::profile::Gamemod, &GameMod)> = installed
                 .iter()
-                .filter_map(|m| {
-                    manifests
-                        .iter()
-                        .find(|(i, d)| if m.ProjectName.is_empty() { d.Modname == m.Name } else { i.ModPath == m.ProjectName && i.Publisher.eq_ignore_ascii_case(&m.ModCreator) })
-                        .filter(|(_, d)| d.Modversion.trim() == m.Version.trim())
-                        .map(|(_, d)| (m, d))
-                })
+                .filter_map(|m| find_manifest(m, &manifests).filter(|(_, d)| d.Modversion.trim() == m.Version.trim()).map(|(_, d)| (m, d)))
                 .collect();
             let all: Vec<&ModFile> = same_version.iter().flat_map(|(_, d)| d.File.iter()).collect();
             let all_ok = if check_local { local_files_ok(&gamedir, &all) } else { vec![true; all.len()] };
@@ -568,14 +573,7 @@ fn start_check(known: Option<Vec<(ModInfo, GameMod)>>) {
                 at += n;
             }
             for m in &installed {
-                let found = manifests.iter().find(|(i, d)| {
-                    if m.ProjectName.is_empty() {
-                        d.Modname == m.Name
-                    } else {
-                        i.ModPath == m.ProjectName && i.Publisher.eq_ignore_ascii_case(&m.ModCreator)
-                    }
-                });
-                let status = match found {
+                let status = match find_manifest(m, &manifests) {
                     None => ModStatus::NotFound,
                     Some((info, data)) => {
                         if m.ProjectName.is_empty() {
