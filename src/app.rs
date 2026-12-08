@@ -2692,8 +2692,8 @@ fn select_box(ui: &mut egui::Ui, id: &str, width: f32, height: f32, selected: im
 }
 
 /// Name, colour and explanation of a backup kind.
-/// Microsoft's DirectX End-User Runtime web installer (dxwebsetup.exe, official download).
-const DX_WEB_INSTALLER: &str = "https://download.microsoft.com/download/1/7/1/1718CCC4-6315-4D8E-9543-8E28A4E18C4C/dxwebsetup.exe";
+/// Microsoft's download page of the DirectX End-User Runtime web installer.
+const DX_WEB_INSTALLER: &str = "https://www.microsoft.com/download/details.aspx?id=35";
 /// All Visual C++ runtimes (2005 – 2022, x86 and x64) in one installer.
 const VC_ALL_IN_ONE: &str = "https://www.techpowerup.com/download/visual-c-redistributable-runtime-package-all-in-one/";
 
