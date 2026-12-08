@@ -33,6 +33,21 @@ pub struct HwInfo {
     pub monitors: Vec<String>,
     /// (year, x64, installed)
     pub vc_list: Vec<(&'static str, bool, bool)>,
+    /// DirectX 9.0c End-User Runtime (32-bit D3DX9 libraries) installed.
+    pub directx9: bool,
+}
+
+/// The newest 32-bit D3DX9 library of the DirectX 9.0c End-User Runtime (June 2010). Windows
+/// itself ships only `d3d9.dll`; the D3DX9 helper libraries TDU2 uses come with the runtime.
+pub const D3DX9_FILE: &str = "d3dx9_43.dll";
+
+/// Whether the 32-bit DirectX 9.0c runtime is installed: `SysWOW64` on 64-bit Windows,
+/// `System32` on 32-bit Windows.
+pub fn directx9_installed() -> bool {
+    let win = std::env::var_os("WINDIR").map(std::path::PathBuf::from).unwrap_or_else(|| r"C:\Windows".into());
+    let wow = win.join("SysWOW64");
+    let dir = if wow.is_dir() { wow } else { win.join("System32") };
+    dir.join(D3DX9_FILE).is_file()
 }
 
 pub static INFO: LazyLock<Mutex<Option<HwInfo>>> = LazyLock::new(|| Mutex::new(None));
@@ -144,13 +159,14 @@ fn gather() -> HwInfo {
         ("VC2013  (x64)", Redist::Vc2013x64),
     ];
     let states: Vec<bool> = vc.iter().map(|(_, r)| redist_installed(*r)).collect();
+    info.directx9 = directx9_installed();
     for (i, ok) in states.iter().enumerate() {
         info.vc_list.push((["2005", "2008", "2010", "2012", "2013"][i % 5], i >= 5, *ok));
     }
     info.vc = vc.iter().zip(&states).map(|((n, _), s)| format!("{n}: {}\n", yes(*s))).collect();
     info.vc_short = format!(
-        "\nSoftware:\n -VC2005x86:{}, VC2005x64:{}\n -VC2008x86:{}, VC2008x64:{}\n",
-        states[0], states[5], states[1], states[6]
+        "\nSoftware:\n -VC2005x86:{}, VC2005x64:{}\n -VC2008x86:{}, VC2008x64:{}\n -DirectX 9.0c ({D3DX9_FILE}):{}\n",
+        states[0], states[5], states[1], states[6], info.directx9
     );
 
     let Ok(com) = COMLibrary::new() else { return info };

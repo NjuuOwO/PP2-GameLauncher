@@ -5,7 +5,7 @@
 
 use eframe::egui::Color32;
 use serde::{Deserialize, Serialize};
-use std::sync::atomic::{AtomicBool, Ordering};
+use std::sync::atomic::{AtomicBool, AtomicU8, Ordering};
 use std::sync::RwLock;
 
 #[derive(Clone, Copy)]
@@ -27,6 +27,7 @@ pub struct Palette {
     pub orange: Color32,
     pub wheat: Color32,
     pub olive: Color32,
+    pub blue: Color32,
     pub console: Color32,
     pub selection: Color32,
 }
@@ -35,7 +36,7 @@ const fn rgb(r: u8, g: u8, b: u8) -> Color32 {
     Color32::from_rgb(r, g, b)
 }
 
-pub static DARK: Palette = Palette {
+pub const DARK: Palette = Palette {
     bg: rgb(0x20, 0x23, 0x2B),
     sidebar: rgb(0x19, 0x1B, 0x22),
     panel: rgb(0x2A, 0x2E, 0x38),
@@ -51,11 +52,37 @@ pub static DARK: Palette = Palette {
     orange: rgb(0xFF, 0xA5, 0x00),
     wheat: rgb(0xF5, 0xDE, 0xB3),
     olive: rgb(0x8F, 0xB0, 0x4A),
+    blue: rgb(0x6A, 0xB4, 0xFF),
     console: rgb(0x12, 0x14, 0x19),
     selection: rgb(0x1E, 0x7F, 0x76),
 };
 
-pub static LIGHT: Palette = Palette {
+/// Near-black dark theme (good on OLED screens).
+pub const MIDNIGHT: Palette = Palette {
+    bg: rgb(0x0B, 0x0C, 0x10),
+    sidebar: rgb(0x06, 0x07, 0x09),
+    panel: rgb(0x16, 0x18, 0x1E),
+    hover: rgb(0x22, 0x25, 0x2E),
+    field: rgb(0x04, 0x05, 0x07),
+    console: rgb(0x04, 0x05, 0x07),
+    muted: rgb(0xAE, 0xA8, 0xA8),
+    ..DARK
+};
+
+/// Blue-grey dark theme.
+pub const GRAPHITE: Palette = Palette {
+    bg: rgb(0x26, 0x32, 0x38),
+    sidebar: rgb(0x1E, 0x28, 0x2D),
+    panel: rgb(0x30, 0x3E, 0x45),
+    hover: rgb(0x3C, 0x4C, 0x54),
+    field: rgb(0x19, 0x22, 0x26),
+    border: rgb(0x90, 0xA4, 0xAE),
+    muted: rgb(0xB0, 0xBE, 0xC5),
+    console: rgb(0x16, 0x1F, 0x23),
+    ..DARK
+};
+
+pub const LIGHT: Palette = Palette {
     bg: rgb(0xF2, 0xF4, 0xF7),
     sidebar: rgb(0xE3, 0xE7, 0xED),
     panel: rgb(0xFF, 0xFF, 0xFF),
@@ -71,14 +98,25 @@ pub static LIGHT: Palette = Palette {
     orange: rgb(0xB8, 0x5C, 0x00),
     wheat: rgb(0x6B, 0x4F, 0x1D),
     olive: rgb(0x4E, 0x6E, 0x12),
+    blue: rgb(0x1F, 0x5F, 0xBF),
     console: rgb(0x1E, 0x22, 0x2B),
     selection: rgb(0xA6, 0xE3, 0xDC),
 };
 
 static LIGHT_ACTIVE: AtomicBool = AtomicBool::new(false);
-
-/// Dark and light palettes with a user accent colour applied (None = built-in accent).
+/// Which dark palette is used: 0 = dark, 1 = midnight, 2 = graphite.
+static DARK_VARIANT: AtomicU8 = AtomicU8::new(0);
+/// The user accent (None = built-in) and the dark / light palettes with it applied.
+static ACCENT: RwLock<Option<[u8; 3]>> = RwLock::new(None);
 static CUSTOM: RwLock<Option<(Palette, Palette)>> = RwLock::new(None);
+
+fn dark_base() -> Palette {
+    match DARK_VARIANT.load(Ordering::Relaxed) {
+        1 => MIDNIGHT,
+        2 => GRAPHITE,
+        _ => DARK,
+    }
+}
 
 /// The active palette.
 pub fn p() -> Palette {
@@ -89,7 +127,7 @@ pub fn p() -> Palette {
     if light {
         LIGHT
     } else {
-        DARK
+        dark_base()
     }
 }
 
@@ -97,7 +135,7 @@ pub fn p() -> Palette {
 
 /// Accent presets (name text id, colour as shown on the dark theme). The first one is the
 /// built-in accent and is stored as "no custom accent".
-pub const ACCENTS: [(usize, [u8; 3]); 8] = [
+pub const ACCENTS: [(usize, [u8; 3]); 14] = [
     (267, [0x27, 0xF5, 0xE0]),
     (268, [0x4D, 0xA3, 0xFF]),
     (269, [0xA7, 0x8B, 0xFA]),
@@ -106,6 +144,12 @@ pub const ACCENTS: [(usize, [u8; 3]); 8] = [
     (272, [0xFF, 0x9F, 0x43]),
     (273, [0xF5, 0xC5, 0x42]),
     (274, [0x4A, 0xDE, 0x80]),
+    (332, [0x81, 0x8C, 0xF8]),
+    (333, [0x38, 0xBD, 0xF8]),
+    (334, [0xE8, 0x79, 0xF9]),
+    (335, [0xA3, 0xE6, 0x35]),
+    (336, [0x6E, 0xE7, 0xB7]),
+    (337, [0xC0, 0xC8, 0xD4]),
 ];
 
 fn lin(c: u8) -> f32 {
@@ -136,7 +180,7 @@ fn mix(a: Color32, b: Color32, t: f32) -> Color32 {
 /// the dark theme, darkened on the light one (contrast ≥ 4.5 : 1).
 pub fn adjust_accent(base: [u8; 3], light: bool) -> Color32 {
     let base = rgb(base[0], base[1], base[2]);
-    let (bg, toward) = if light { (LIGHT.bg, Color32::BLACK) } else { (DARK.bg, Color32::WHITE) };
+    let (bg, toward) = if light { (LIGHT.bg, Color32::BLACK) } else { (dark_base().bg, Color32::WHITE) };
     let mut t = 0.0;
     let mut c = base;
     while contrast(c, bg) < 4.5 && t < 1.0 {
@@ -150,13 +194,14 @@ fn with_accent(mut pal: Palette, base: [u8; 3], light: bool) -> Palette {
     let a = adjust_accent(base, light);
     pal.accent = a;
     pal.on_accent = if contrast(a, Color32::BLACK) >= contrast(a, Color32::WHITE) { Color32::BLACK } else { Color32::WHITE };
-    pal.selection = if light { mix(a, Color32::WHITE, 0.68) } else { mix(a, DARK.bg, 0.45) };
+    pal.selection = if light { mix(a, Color32::WHITE, 0.68) } else { mix(a, pal.bg, 0.45) };
     pal
 }
 
 /// Use `accent` (None = the built-in accent) for both themes.
 pub fn set_accent(accent: Option<[u8; 3]>) {
-    let v = accent.map(|a| (with_accent(DARK, a, false), with_accent(LIGHT, a, true)));
+    *ACCENT.write().unwrap_or_else(|e| e.into_inner()) = accent;
+    let v = accent.map(|a| (with_accent(dark_base(), a, false), with_accent(LIGHT, a, true)));
     *CUSTOM.write().unwrap_or_else(|e| e.into_inner()) = v;
 }
 
@@ -173,6 +218,10 @@ pub fn set_light(light: bool) {
 pub const THEME_SYSTEM: u8 = 0;
 pub const THEME_DARK: u8 = 1;
 pub const THEME_LIGHT: u8 = 2;
+pub const THEME_MIDNIGHT: u8 = 3;
+pub const THEME_GRAPHITE: u8 = 4;
+/// Theme names in the settings (text ids), indexed by theme number.
+pub const THEME_NAMES: [usize; 5] = [247, 248, 249, 330, 331];
 
 /// Text size steps offered in the settings.
 pub const TEXT_SCALES: [f32; 5] = [0.9, 1.0, 1.1, 1.25, 1.5];
@@ -202,7 +251,7 @@ pub fn load() -> UiPrefs {
     if !TEXT_SCALES.iter().any(|s| (s - p.text_scale).abs() < 0.001) {
         p.text_scale = 1.0;
     }
-    if p.theme > THEME_LIGHT {
+    if p.theme > THEME_GRAPHITE {
         p.theme = THEME_SYSTEM;
     }
     if p.accent == Some(ACCENTS[0].1) {
@@ -231,7 +280,21 @@ pub fn system_prefers_light() -> bool {
 pub fn resolve_light(theme: u8) -> bool {
     match theme {
         THEME_LIGHT => true,
-        THEME_DARK => false,
+        THEME_DARK | THEME_MIDNIGHT | THEME_GRAPHITE => false,
         _ => system_prefers_light(),
     }
+}
+
+/// Makes `theme` the active one (light / dark and which dark palette).
+pub fn apply(theme: u8) {
+    let variant = match theme {
+        THEME_MIDNIGHT => 1,
+        THEME_GRAPHITE => 2,
+        _ => 0,
+    };
+    if DARK_VARIANT.swap(variant, Ordering::Relaxed) != variant {
+        let accent = *ACCENT.read().unwrap_or_else(|e| e.into_inner());
+        set_accent(accent);
+    }
+    set_light(resolve_light(theme));
 }

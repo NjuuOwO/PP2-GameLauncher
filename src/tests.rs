@@ -699,3 +699,39 @@ fn mod_hotfix_diff() {
     assert_eq!(crate::mods::diff_files(&remote, &[], &[false, true, true, true]).hotfix, vec!["a.bnk"]);
 }
 
+
+#[test]
+fn backup_kind_from_file_name() {
+    use crate::backup::{backup_kind, BackupKind};
+    assert_eq!(backup_kind("Backup_03.zip"), BackupKind::Auto);
+    assert_eq!(backup_kind("Manual_2026-12-08_10-00-00.zip"), BackupKind::Manual);
+    assert_eq!(backup_kind("SaveBeforeRestore_2026.zip"), BackupKind::BeforeRestore);
+    assert_eq!(backup_kind("SaveBeforeCloudDownload_2026.zip"), BackupKind::BeforeCloud);
+    assert_eq!(backup_kind("whatever.zip"), BackupKind::Other);
+}
+
+#[test]
+fn pending_upload_prompt() {
+    use crate::cloud::{pending_prompt, Compare, SyncPrompt};
+    let s = |a: &str| a.to_string();
+    assert_eq!(pending_prompt("x", &Compare::Same { local: s("a"), cloud: s("a") }), None);
+    assert_eq!(
+        pending_prompt("x", &Compare::Conflict { local: s("a"), cloud: s("b") }),
+        Some(SyncPrompt::PendingConflict { since: s("x") })
+    );
+    assert_eq!(
+        pending_prompt("x", &Compare::LocalNewer { local: s("a"), cloud: s("b") }),
+        Some(SyncPrompt::Pending { since: s("x") })
+    );
+}
+
+#[test]
+fn lang_texts_complete() {
+    let v: serde_json::Value = serde_json::from_str(include_str!("../assets/lang.json")).unwrap();
+    let langs = v["languages"].as_array().unwrap();
+    let n = langs[0]["text"].as_array().unwrap().len();
+    assert!(n >= 416);
+    for l in langs {
+        assert_eq!(l["text"].as_array().unwrap().len(), n, "{}", l["name"]);
+    }
+}

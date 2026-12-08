@@ -1,6 +1,7 @@
 //! The launcher window (egui). Replaces the WPF views (`MainWindow`, `Views/*`).
 //! The UI thread never blocks on the network: workers update shared state and request repaints.
 
+use crate::backup::BackupKind;
 use crate::constants::{backups_dir, DOCUMENTS_FOLDER, LAUNCHER_VERSION, LOGO_PNG, SAVE_FOLDER};
 use crate::lang::{fmt, t, tip};
 use crate::mods::{self, ModEntry, BROWSER, INSTALL};
@@ -121,6 +122,16 @@ pub struct App {
     _tray: Option<tray_icon::TrayIcon>,
     backups: Option<(std::time::Instant, Vec<crate::backup::BackupEntry>)>,
     confirm_delete: Option<(PathBuf, std::time::Instant)>,
+    /// Out-of-sync cloud dialog being shown.
+    sync_prompt: Option<crate::cloud::SyncPrompt>,
+    /// Cloud reachability check started by "Play" (result: reachable).
+    play_check: Option<Arc<Mutex<Option<bool>>>>,
+    /// "Cloud not reachable" dialog before the game starts; with its "don't show again" box.
+    offline_dialog: Option<bool>,
+    /// White social-media icons (GitHub, Facebook, YouTube, X), loaded on first use.
+    social: Option<Vec<TextureHandle>>,
+    /// A manual backup is being written.
+    creating_backup: Arc<std::sync::atomic::AtomicBool>,
     audio: Option<AudioMode>,
     /// Font set currently loaded (None until the first call): Some(true) = with the CJK font.
     cjk_loaded: Option<bool>,
@@ -140,7 +151,7 @@ impl App {
         let ctx = &cc.egui_ctx;
         state::set_ctx(ctx.clone());
         let prefs = crate::theme::load();
-        crate::theme::set_light(crate::theme::resolve_light(prefs.theme));
+        crate::theme::apply(prefs.theme);
         crate::theme::set_accent(prefs.accent);
         style(ctx);
         ctx.set_zoom_factor(prefs.text_scale);
@@ -167,6 +178,11 @@ impl App {
             _tray: crate::tray::create(),
             backups: None,
             confirm_delete: None,
+            creating_backup: Default::default(),
+            social: None,
+            sync_prompt: None,
+            play_check: None,
+            offline_dialog: None,
             audio: None,
             cjk_loaded: None,
             prefs,
@@ -344,6 +360,9 @@ fn style(ctx: &egui::Context) {
     ctx.set_visuals(v);
     ctx.style_mut(|s| {
         s.spacing.button_padding = Vec2::new(12.0, 6.0);
+        // Labels are not selectable (no I-beam over captions); values that are useful to copy
+        // opt in with `.selectable(true)`.
+        s.interaction.selectable_labels = false;
         s.spacing.item_spacing = Vec2::new(10.0, 8.0);
         s.text_styles.insert(egui::TextStyle::Body, FontId::proportional(15.0));
         s.text_styles.insert(egui::TextStyle::Button, FontId::proportional(15.0));
@@ -411,14 +430,15 @@ fn info_card(ui: &mut egui::Ui, icon: &str, title: &str, badge: Option<(String, 
 }
 
 /// Small rounded label tinted with `color`.
-fn chip(ui: &mut egui::Ui, text: &str, color: Color32) {
+fn chip(ui: &mut egui::Ui, text: &str, color: Color32) -> egui::Response {
     egui::Frame::none()
         .fill(lerp_color(pal().panel, color, 0.18))
         .rounding(6.0)
         .inner_margin(Margin::symmetric(8.0, 3.0))
         .show(ui, |ui| {
             ui.label(RichText::new(text).size(12.5).color(color));
-        });
+        })
+        .response
 }
 
 /// Row: muted icon, muted label column, value (and an optional muted second line).
@@ -444,9 +464,9 @@ fn info_row_ext(ui: &mut egui::Ui, icon: &str, label: &str, value: RichText, det
         });
         ui.vertical(|ui| {
             ui.spacing_mut().item_spacing.y = 1.0;
-            ui.add(egui::Label::new(value.size(14.5)).wrap());
+            ui.add(egui::Label::new(value.size(14.5)).wrap().selectable(true));
             if let Some(d) = detail.filter(|d| !d.is_empty()) {
-                ui.add(egui::Label::new(RichText::new(d).size(12.5).color(pal().muted)).wrap());
+                ui.add(egui::Label::new(RichText::new(d).size(12.5).color(pal().muted)).wrap().selectable(true));
             }
         });
         extra(ui);
@@ -534,6 +554,7 @@ impl eframe::App for App {
             });
         self.toast(ctx);
         self.first_run_dialog(ctx);
+        self.cloud_dialogs(ctx);
         resize_edges(ctx);
         if self.prefs_dirty && !ctx.input(|i| i.pointer.any_down()) {
             self.prefs_dirty = false;
@@ -625,6 +646,94 @@ impl App {
                 self.edit = e;
                 self.go(View::ProfileEdit);
             }
+            _ => {}
+        }
+    }
+
+    /// Cloud dialogs: a save that was not uploaded (no connection) and the "cloud not
+    /// reachable" warning before the game starts.
+    fn cloud_dialogs(&mut self, ctx: &egui::Context) {
+        if let Some(slot) = &self.play_check {
+            let result = *lock(slot);
+            if let Some(reachable) = result {
+                self.play_check = None;
+                if reachable {
+                    crate::game::run_game();
+                } else {
+                    self.offline_dialog = Some(false);
+                }
+            } else {
+                ctx.request_repaint_after(std::time::Duration::from_millis(200));
+            }
+        }
+        if let Some(mut dont_show) = self.offline_dialog {
+            let mut action = 0; // 1 play, 2 cancel
+            modal(ctx, "offline_play", &format!("☁  {}", t(371)), pal().orange, |ui| {
+                ui.add(egui::Label::new(t(372)).wrap());
+                ui.add_space(8.0);
+                check_box(ui, &mut dont_show, t(373));
+                ui.add_space(10.0);
+                ui.horizontal_wrapped(|ui| {
+                    if ui.add(egui::Button::new(RichText::new(t(374)).strong().color(pal().on_accent)).fill(pal().accent).min_size(Vec2::new(150.0, 34.0))).clicked() {
+                        action = 1;
+                    }
+                    if ui.add(egui::Button::new(t(375)).min_size(Vec2::new(0.0, 34.0))).clicked() {
+                        action = 2;
+                    }
+                });
+            });
+            self.offline_dialog = Some(dont_show);
+            if action != 0 {
+                if dont_show {
+                    crate::cloud::set_offline_warning(false);
+                }
+                self.offline_dialog = None;
+                if action == 1 {
+                    crate::game::run_game();
+                }
+            }
+        }
+        if self.sync_prompt.is_none() {
+            self.sync_prompt = lock(&crate::cloud::CLOUD).prompt.take();
+        }
+        let Some(prompt) = self.sync_prompt.clone() else { return };
+        let (conflict, since) = match &prompt {
+            crate::cloud::SyncPrompt::Pending { since } => (false, since.clone()),
+            crate::cloud::SyncPrompt::PendingConflict { since } => (true, since.clone()),
+        };
+        let mut action = 0; // 1 upload, 2 open cloud page, 3 later
+        modal(ctx, "cloud_pending", &format!("☁  {}", t(366)), if conflict { pal().red } else { pal().orange }, |ui| {
+            ui.add(egui::Label::new(fmt(&t(if conflict { 370 } else { 367 }), &[&since])).wrap());
+            ui.add_space(12.0);
+            ui.horizontal_wrapped(|ui| {
+                let primary = |text: String| egui::Button::new(RichText::new(text).strong().color(pal().on_accent)).fill(pal().accent).min_size(Vec2::new(150.0, 34.0));
+                if !conflict && ui.add(primary(t(368))).on_hover_text(t(379)).clicked() {
+                    action = 1;
+                }
+                let open = if conflict { ui.add(primary(t(369))) } else { ui.add(egui::Button::new(t(369)).min_size(Vec2::new(0.0, 34.0))) };
+                if open.clicked() {
+                    action = 2;
+                }
+                if ui.add(egui::Button::new(t(281)).min_size(Vec2::new(0.0, 34.0))).clicked() {
+                    action = 3;
+                }
+            });
+        });
+        match action {
+            1 => {
+                self.sync_prompt = None;
+                if lock(&crate::cloud::CLOUD).logged_in {
+                    crate::cloud::upload();
+                } else {
+                    // Log in first (auto-login), then upload from the Service page.
+                    self.go(View::Service);
+                }
+            }
+            2 => {
+                self.sync_prompt = None;
+                self.go(View::Service);
+            }
+            3 => self.sync_prompt = None,
             _ => {}
         }
     }
@@ -727,6 +836,7 @@ impl App {
                     (s.discord_name.clone(), s.discord_avatar_rev, s.working)
                 };
                 let footer_h = 8.0
+                    + 50.0 // Exit
                     + if compact { 18.0 } else { 40.0 }
                     + if working { 30.0 } else { 0.0 }
                     + if name.is_empty() { 0.0 } else { 70.0 };
@@ -754,9 +864,6 @@ impl App {
                                 self.go(v);
                             }
                         }
-                        if nav_item(ui, "🚪", &t(7), false, k, pal().red).clicked() {
-                            crate::game::close_launcher();
-                        }
                     });
                 });
 
@@ -764,12 +871,20 @@ impl App {
                     ui.set_clip_rect(foot_rect.intersect(ui.clip_rect()));
                     let year = winutil::local_time().year;
                     if compact {
-                        ui.label(RichText::new(format!("v{LAUNCHER_VERSION}")).size(10.0).color(pal().muted));
+                        ui.label(RichText::new(format!("v{LAUNCHER_VERSION}")).size(10.0).color(pal().muted)).on_hover_text(fmt(&t(338), &[&crate::constants::BUILD_DATE]));
                     } else {
-                        ui.add(egui::Label::new(RichText::new(format!("v{LAUNCHER_VERSION} (Rust)")).size(11.0).color(pal().muted)).truncate());
+                        ui.add(egui::Label::new(RichText::new(format!("v{LAUNCHER_VERSION} (Rust) · {}", crate::constants::BUILD_DATE)).size(11.0).color(pal().muted)).truncate())
+                            .on_hover_text(fmt(&t(338), &[&crate::constants::BUILD_DATE]));
                         ui.add(egui::Label::new(RichText::new(format!("© 2022 - {year} Project Paradise 2")).size(11.0).color(pal().muted)).truncate());
                     }
-                    ui.add_space(8.0);
+                    ui.add_space(4.0);
+                    // Exit stays at the bottom of the panel, outside the scrolling categories.
+                    ui.allocate_ui_with_layout(Vec2::new(ui.available_width(), 42.0), egui::Layout::top_down(egui::Align::Min), |ui| {
+                        if nav_item(ui, "🚪", &t(7), false, k, pal().red).on_hover_text(t(339)).clicked() {
+                            crate::game::close_launcher();
+                        }
+                    });
+                    ui.add_space(4.0);
                     if working {
                         ui.spinner();
                     }
@@ -921,7 +1036,7 @@ impl App {
         card(ui, |ui| {
             if profiles.is_empty() {
                 ui.label(t(140));
-                if ui.button(t(18)).clicked() {
+                if ui.button(t(18)).on_hover_text(t(398)).clicked() {
                     self.edit = ProfileEdit::new();
                     self.go(View::ProfileEdit);
                 }
@@ -937,11 +1052,12 @@ impl App {
                     ui.label(RichText::new(t(3)).size(12.0).color(pal().muted));
                     let before = sel;
                     ui.add_enabled_ui(!running, |ui| {
-                        egui::ComboBox::from_id_salt("profile").width(300.0).selected_text(&profiles[sel].Profilename).show_ui(ui, |ui| {
+                        select_box(ui, "profile", 300.0, 320.0, profiles[sel].Profilename.as_str(), |ui| {
                             for (i, p) in profiles.iter().enumerate() {
                                 ui.selectable_value(&mut sel, i, &p.Profilename);
                             }
-                        });
+                        })
+                        .on_hover_text(t(356));
                     });
                     if sel != before || crate::db::get(|d| d.Usersettings.SelectedProfile) as usize != sel {
                         crate::db::update(|d| d.Usersettings.SelectedProfile = sel as i32);
@@ -979,9 +1095,22 @@ impl App {
                         if ui.add(quit).on_hover_text(t(285)).clicked() && winutil::ask(&t(285), "Project Paradise 2") {
                             crate::game::kill_game();
                         }
+                    } else if self.play_check.is_some() {
+                        ui.spinner();
+                        ui.label(RichText::new(t(376)).color(pal().muted));
                     } else if can_run {
                         if primary_button(ui, t(0), Vec2::new(200.0, 48.0)).clicked() {
-                            crate::game::run_game();
+                            if crate::cloud::has_account() && crate::cloud::offline_warning_enabled() {
+                                let slot = Arc::new(Mutex::new(None));
+                                let out = slot.clone();
+                                std::thread::spawn(move || {
+                                    *lock(&out) = Some(crate::cloud::check_reachable_blocking().unwrap_or(true));
+                                    state::repaint();
+                                });
+                                self.play_check = Some(slot);
+                            } else {
+                                crate::game::run_game();
+                            }
                         }
                     } else {
                         ui.spinner();
@@ -1043,9 +1172,11 @@ impl App {
 
     fn settings(&mut self, ui: &mut egui::Ui, ctx: &egui::Context) {
         heading(ui, t(2));
-        card(ui, |ui| {
-            egui::Grid::new("settings").num_columns(2).spacing([40.0, 14.0]).show(ui, |ui| {
-                let mut s = crate::db::get(|d| d.Usersettings.clone());
+        let mut s = crate::db::get(|d| d.Usersettings.clone());
+        let label_w = 190.0;
+
+        section(ui, "⚙", &t(340), &t(341), |ui| {
+            settings_grid(ui, "set_general", label_w, |ui| {
                 ui.label(t(13));
                 if check_box(ui, &mut s.DiscordRPC, "").on_hover_text(tip(0)).changed() {
                     crate::db::update(|d| d.Usersettings.DiscordRPC = s.DiscordRPC);
@@ -1057,29 +1188,16 @@ impl App {
                     }
                 }
                 ui.end_row();
-                ui.label(t(14));
-                if check_box(ui, &mut s.Autoupdatecheck, "").on_hover_text(tip(1)).changed() {
-                    crate::db::update(|d| d.Usersettings.Autoupdatecheck = s.Autoupdatecheck);
-                }
-                ui.end_row();
-                ui.label(t(15));
-                if check_box(ui, &mut s.UpnpWorker, "").on_hover_text(tip(2)).changed() {
-                    crate::db::update(|d| d.Usersettings.UpnpWorker = s.UpnpWorker);
-                    if !s.UpnpWorker {
-                        std::thread::spawn(crate::nat::remove_mapping);
-                    }
-                }
-                ui.end_row();
                 ui.label(t(16));
                 let mut lid = s.LangId.clamp(0, crate::lang::DISPLAY_NAMES.len() as i32 - 1) as usize;
                 let before = lid;
                 let name = |i: usize| if i == 15 { "Chinese" } else { crate::lang::DISPLAY_NAMES[i] };
-                egui::ComboBox::from_id_salt("lang").width(220.0).selected_text(name(lid)).show_ui(ui, |ui| {
+                // Tall enough for every language without scrolling.
+                select_box(ui, "lang", 240.0, 460.0, name(lid), |ui| {
                     for i in 0..crate::lang::DISPLAY_NAMES.len() {
                         ui.selectable_value(&mut lid, i, name(i));
                     }
                 })
-                .response
                 .on_hover_text(tip(3));
                 if lid != before {
                     crate::db::update(|d| d.Usersettings.LangId = lid as i32);
@@ -1093,59 +1211,65 @@ impl App {
                     AudioMode::DirectSound => t(223),
                     AudioMode::XAudio2 => t(224),
                 };
-                egui::ComboBox::from_id_salt("audio").width(220.0).selected_text(aname(audio)).show_ui(ui, |ui| {
+                select_box(ui, "audio", 240.0, 200.0, aname(audio), |ui| {
                     ui.selectable_value(&mut audio, AudioMode::DirectSound, aname(AudioMode::DirectSound));
                     ui.selectable_value(&mut audio, AudioMode::XAudio2, aname(AudioMode::XAudio2));
                 })
-                .response
                 .on_hover_text(tip(4));
                 if audio != before {
                     registry::set_audio_mode(audio);
                     self.audio = Some(registry::audio_mode());
                 }
                 ui.end_row();
-                ui.label(t(205));
-                ui.horizontal(|ui| {
-                    if check_box(ui, &mut s.Launcherlogging, "").changed() {
-                        crate::db::update(|d| d.Usersettings.Launcherlogging = s.Launcherlogging);
-                    }
-                    ui.add_space(8.0);
-                    if ui.button(format!("📂 {}", t(30))).on_hover_text(t(207)).clicked() {
-                        open_dir_or_warn(&DOCUMENTS_FOLDER.join("Log"));
-                    }
-                });
-                ui.end_row();
+            });
+        });
 
-                // Appearance
+        section(ui, "🌐", &t(342), &t(343), |ui| {
+            settings_grid(ui, "set_network", label_w, |ui| {
+                ui.label(t(15));
+                if check_box(ui, &mut s.UpnpWorker, "").on_hover_text(tip(2)).changed() {
+                    crate::db::update(|d| d.Usersettings.UpnpWorker = s.UpnpWorker);
+                    if !s.UpnpWorker {
+                        std::thread::spawn(crate::nat::remove_mapping);
+                    }
+                }
+                ui.end_row();
+            });
+        });
+
+        section(ui, "🎨", &t(344), &t(345), |ui| {
+            settings_grid(ui, "set_look", label_w, |ui| {
                 ui.label(t(246));
                 let mut theme = self.prefs.theme;
-                let names = [t(247), t(248), t(249)];
-                egui::ComboBox::from_id_salt("theme").width(220.0).selected_text(names[theme as usize].clone()).show_ui(ui, |ui| {
+                let names: Vec<String> = crate::theme::THEME_NAMES.iter().map(|&id| t(id)).collect();
+                select_box(ui, "theme", 240.0, 260.0, names[theme as usize].clone(), |ui| {
                     for (i, n) in names.iter().enumerate() {
                         ui.selectable_value(&mut theme, i as u8, n.clone());
                     }
-                });
+                })
+                .on_hover_text(t(350));
                 if theme != self.prefs.theme {
                     self.prefs.theme = theme;
                     crate::theme::save(&self.prefs);
-                    crate::theme::set_light(crate::theme::resolve_light(theme));
+                    crate::theme::apply(theme);
                     style(ctx);
                 }
                 ui.end_row();
                 ui.label(t(253));
                 let mut scale = self.prefs.text_scale;
-                egui::ComboBox::from_id_salt("text_scale").width(220.0).selected_text(format!("{:.0} %", scale * 100.0)).show_ui(ui, |ui| {
+                select_box(ui, "text_scale", 240.0, 260.0, format!("{:.0} %", scale * 100.0), |ui| {
                     for s in crate::theme::TEXT_SCALES {
                         ui.selectable_value(&mut scale, s, format!("{:.0} %", s * 100.0));
                     }
-                });
+                })
+                .on_hover_text(t(351));
                 if (scale - self.prefs.text_scale).abs() > 0.001 {
                     self.prefs.text_scale = scale;
                     crate::theme::save(&self.prefs);
                     ctx.set_zoom_factor(scale);
                 }
                 ui.end_row();
-                ui.label(t(265));
+                ui.label(t(265)).on_hover_text(t(354));
                 ui.horizontal_wrapped(|ui| {
                     use crate::theme::ACCENTS;
                     let current = self.prefs.accent.unwrap_or(ACCENTS[0].1);
@@ -1186,16 +1310,38 @@ impl App {
                 ui.end_row();
             });
         });
-        ui.add_space(8.0);
-        ui.horizontal_wrapped(|ui| {
-            let checking = matches!(lock(&crate::selfupdate::STATE).check, crate::selfupdate::Check::Checking);
-            if ui.add_enabled(!checking, egui::Button::new(format!("⟳ {}", t(254)))).clicked() {
-                crate::selfupdate::check(true, true);
-            }
-            if checking {
-                ui.spinner();
-            }
-            ui.label(RichText::new(fmt(&t(262), &[&LAUNCHER_VERSION])).color(pal().muted));
+
+        section(ui, "📝", &t(346), &t(347), |ui| {
+            settings_grid(ui, "set_diag", label_w, |ui| {
+                ui.label(t(205));
+                ui.horizontal(|ui| {
+                    if check_box(ui, &mut s.Launcherlogging, "").on_hover_text(t(353)).changed() {
+                        crate::db::update(|d| d.Usersettings.Launcherlogging = s.Launcherlogging);
+                    }
+                    ui.add_space(8.0);
+                    if ui.button(format!("📂 {}", t(30))).on_hover_text(t(207)).clicked() {
+                        open_dir_or_warn(&DOCUMENTS_FOLDER.join("Log"));
+                    }
+                });
+                ui.end_row();
+            });
+        });
+
+        section(ui, "🚀", &t(348), &t(349), |ui| {
+            ui.horizontal_wrapped(|ui| {
+                let checking = matches!(lock(&crate::selfupdate::STATE).check, crate::selfupdate::Check::Checking);
+                if ui.add_enabled(!checking, egui::Button::new(format!("⟳ {}", t(254)))).on_hover_text(t(355)).clicked() {
+                    crate::selfupdate::check(true, true);
+                }
+                if checking {
+                    ui.spinner();
+                }
+                ui.add_space(12.0);
+                if check_box(ui, &mut s.Autoupdatecheck, t(352)).on_hover_text(tip(1)).changed() {
+                    crate::db::update(|d| d.Usersettings.Autoupdatecheck = s.Autoupdatecheck);
+                }
+            });
+            ui.label(RichText::new(format!("{} · {}", fmt(&t(262), &[&LAUNCHER_VERSION]), fmt(&t(338), &[&crate::constants::BUILD_DATE]))).color(pal().muted));
         });
     }
 
@@ -1257,15 +1403,19 @@ impl App {
         };
         heading(ui, title);
         let gt = e.gametype();
-        card(ui, |ui| {
-            egui::Grid::new("pe").num_columns(2).spacing([20.0, 10.0]).show(ui, |ui| {
+        let is_tdu2 = gt == GT_TDU2 || gt == GT_TDU2DEV;
+        let label_w = 150.0;
+
+        // 1) Game: profile name, exe, start arguments
+        section(ui, "🎮", &t(404), &t(405), |ui| {
+            settings_grid(ui, "pe_game", label_w, |ui| {
                 ui.label(t(21));
                 ui.add(egui::TextEdit::singleline(&mut e.name).desired_width(380.0));
                 ui.end_row();
                 ui.label(t(29));
                 ui.horizontal(|ui| {
                     ui.add(egui::TextEdit::singleline(&mut e.path).desired_width(380.0).interactive(false));
-                    if ui.button("…").on_hover_text(tip(12)).clicked() {
+                    if ui.button("📂 …").on_hover_text(tip(12)).clicked() {
                         let dir = registry::get_path();
                         let picked = rfd::FileDialog::new()
                             .set_title(t(41))
@@ -1286,89 +1436,99 @@ impl App {
                 }
             });
         });
-        ui.add_space(8.0);
 
+        let mut next = None;
         if !e.path.is_empty() {
-            card(ui, |ui| {
+            // 2) What was read from the exe
+            section(ui, "🔍", &t(406), &t(407), |ui| {
                 let expected = if gt == GT_TDU1 { "MC 1.66 A" } else { "TDU2 DLC2 v034" };
                 match &e.version {
                     Some(v) => {
-                        ui.horizontal(|ui| {
-                            ui.label(t(35).trim_end());
-                            let ok = v.product_version == expected;
-                            ui.label(RichText::new(&v.product_version).color(if ok { pal().green } else { pal().red }));
-                            if !ok {
-                                ui.label(t(40));
-                            }
-                        });
-                        ui.label(fmt(&t(36), &[&v.file_version]));
+                        let ok = v.product_version == expected;
+                        let value = RichText::new(&v.product_version).color(if ok { pal().green } else { pal().red });
+                        let note = (!ok).then(|| t(40).trim().to_string());
+                        info_row_inner(ui, "🏷", &t(399), value, note.as_deref());
+                        info_row(ui, "🔧", &t(400), &v.file_version, None);
                     }
                     None => {
-                        ui.label(RichText::new(t(210)).color(pal().red));
+                        ui.label(RichText::new(format!("✖ {}", t(210))).color(pal().red));
                     }
                 }
-                ui.label(fmt(&t(37), &[&e.base_dir()]));
+                info_row(ui, "📁", &t(401), &e.base_dir(), None);
                 let size = *lock(&e.size);
-                ui.label(fmt(&t(38), &[&size.map(|s| crate::net::format_file_size(s as i64)).unwrap_or_else(|| "…".into())]));
+                info_row(ui, "💾", &t(402), &size.map(|s| crate::net::format_file_size(s as i64)).unwrap_or_else(|| "…".into()), None);
                 let kind = match gt {
-                    GT_TDU1 => fmt(&t(39), &[&"TDU1", &"Packed", &"Standalone"]),
-                    GT_TDU2 | GT_TDU2DEV => fmt(
-                        &t(39),
-                        &[&"TDU2", &profile::build_name(e.build), &if e.steam { "Steamspiel" } else { "Standalone" }],
-                    ),
-                    _ => fmt(&t(39), &[&"?", &"?", &"?"]),
+                    GT_TDU1 => "TDU1 · Packed · Standalone".to_string(),
+                    GT_TDU2 | GT_TDU2DEV => format!("TDU2 · {} · {}", profile::build_name(e.build), if e.steam { "Steam" } else { "Standalone" }),
+                    _ => "?".to_string(),
                 };
-                ui.label(kind);
+                info_row(ui, "🧩", &t(403), &kind, None);
             });
-            ui.add_space(8.0);
-            card(ui, |ui| {
+
+            // 3) Options applied at game start
+            section(ui, "⚡", &t(408), &t(409), |ui| {
+                ui.horizontal_top(|ui| {
+                    ui.vertical(|ui| {
+                        ui.label(RichText::new(t(410)).strong().color(pal().muted));
+                        check_box(ui, &mut e.laa, t(23)).on_hover_text(tip(6));
+                        check_box(ui, &mut e.cores, t(24)).on_hover_text(tip(7));
+                        check_box(ui, &mut e.prio, t(25)).on_hover_text(tip(8));
+                    });
+                    if is_tdu2 {
+                        ui.add_space(48.0);
+                        ui.vertical(|ui| {
+                            ui.label(RichText::new(t(411)).strong().color(pal().muted));
+                            check_box(ui, &mut e.dirt, t(26)).on_hover_text(tip(9));
+                            check_box(ui, &mut e.damage, t(27)).on_hover_text(tip(10));
+                            check_box(ui, &mut e.online, t(28)).on_hover_text(tip(11));
+                        });
+                    }
+                });
+            });
+
+            // 4) Tools
+            section(ui, "🛠", &t(412), &t(413), |ui| {
                 ui.horizontal_wrapped(|ui| {
-                    check_box(ui, &mut e.laa, t(23)).on_hover_text(tip(6));
-                    check_box(ui, &mut e.cores, t(24)).on_hover_text(tip(7));
-                    check_box(ui, &mut e.prio, t(25)).on_hover_text(tip(8));
-                    if gt == GT_TDU2 || gt == GT_TDU2DEV {
-                        check_box(ui, &mut e.dirt, t(26)).on_hover_text(tip(9));
-                        check_box(ui, &mut e.damage, t(27)).on_hover_text(tip(10));
-                        check_box(ui, &mut e.online, t(28)).on_hover_text(tip(11));
+                    let base = PathBuf::from(e.base_dir());
+                    if ui.button(format!("📂 {}", t(30))).on_hover_text(tip(13)).clicked() {
+                        open_dir_or_warn(&base);
+                    }
+                    let tdu2_packed = is_tdu2 && e.build == BUILD_PACKED && e.original_name.is_some();
+                    if tdu2_packed {
+                        if ui.button(format!("⟳ {}", t(33))).on_hover_text(tip(14)).clicked() {
+                            crate::db::update(|d| {
+                                d.Usersettings.Gamedirectory = base.to_string_lossy().to_string();
+                                d.Usersettings.ExePath = e.path.clone();
+                            });
+                            next = Some(View::GameUpdate);
+                        }
+                        if ui.button(format!("🔌 {}", t(31))).on_hover_text(tip(15)).clicked() {
+                            if base.is_dir() {
+                                let _ = std::fs::write(base.join("GamePC.cpr"), crate::constants::GAMEPC_CPR);
+                                winutil::message_async(t(42), "Project Paradise 2 - Server Connection", Icon::Info);
+                            } else {
+                                winutil::message_async(t(43), "Project Paradise 2 - Server Connection", Icon::Error);
+                            }
+                        }
+                        if ui.button(format!("🧩 {}", t(32))).on_hover_text(tip(16)).clicked() {
+                            crate::db::update(|d| d.Usersettings.Gamedirectory = base.to_string_lossy().to_string());
+                            next = Some(View::ModBrowser);
+                        }
+                    } else {
+                        ui.label(RichText::new(t(414)).size(13.0).color(pal().muted));
                     }
                 });
             });
         }
-        ui.add_space(10.0);
-        let mut next = None;
-        ui.horizontal_wrapped(|ui| {
-            let base = PathBuf::from(e.base_dir());
-            if !e.path.is_empty() {
-                if ui.button(t(30)).on_hover_text(tip(13)).clicked() {
-                    open_dir_or_warn(&base);
-                }
-            }
-            let tdu2_packed = (gt == GT_TDU2 || gt == GT_TDU2DEV) && e.build == BUILD_PACKED && e.original_name.is_some();
-            if tdu2_packed {
-                if ui.button(t(33)).on_hover_text(tip(14)).clicked() {
-                    crate::db::update(|d| {
-                        d.Usersettings.Gamedirectory = base.to_string_lossy().to_string();
-                        d.Usersettings.ExePath = e.path.clone();
-                    });
-                    next = Some(View::GameUpdate);
-                }
-                if ui.button(t(31)).on_hover_text(tip(15)).clicked() {
-                    if base.is_dir() {
-                        let _ = std::fs::write(base.join("GamePC.cpr"), crate::constants::GAMEPC_CPR);
-                        winutil::message_async(t(42), "Project Paradise 2 - Server Connection", Icon::Info);
-                    } else {
-                        winutil::message_async(t(43), "Project Paradise 2 - Server Connection", Icon::Error);
-                    }
-                }
-                if ui.button(t(32)).on_hover_text(tip(16)).clicked() {
-                    crate::db::update(|d| d.Usersettings.Gamedirectory = base.to_string_lossy().to_string());
-                    next = Some(View::ModBrowser);
-                }
-            }
-            if primary_button(ui, t(34), Vec2::new(140.0, 34.0)).on_hover_text(tip(17)).clicked() && save_profile(e) {
+
+        // 5) Action bar
+        ui.separator();
+        ui.add_space(4.0);
+        ui.horizontal(|ui| {
+            if primary_button(ui, t(34), Vec2::new(160.0, 36.0)).on_hover_text(tip(17)).clicked() && save_profile(e) {
                 next = Some(View::Profiles);
             }
-            if ui.button(t(9)).clicked() {
+            if ui.add(egui::Button::new(t(9)).min_size(Vec2::new(0.0, 36.0))).on_hover_text(t(415)).clicked() {
                 next = Some(View::Profiles);
             }
         });
@@ -1379,6 +1539,20 @@ impl App {
 
     fn service(&mut self, ui: &mut egui::Ui) {
         heading(ui, t(4));
+        let pending = lock(&crate::cloud::CLOUD).pending.clone();
+        if let Some(since) = pending {
+            egui::Frame::none()
+                .fill(pal().orange.linear_multiply(0.18))
+                .stroke(Stroke::new(1.5_f32, pal().orange))
+                .rounding(8.0)
+                .inner_margin(Margin::symmetric(12.0, 8.0))
+                .show(ui, |ui| {
+                    ui.set_width(ui.available_width());
+                    ui.label(RichText::new(format!("⚠ {}", t(378))).strong().color(pal().orange));
+                    ui.add(egui::Label::new(fmt(&t(377), &[&since])).wrap());
+                });
+            ui.add_space(8.0);
+        }
         let (logged_in, busy, info, compare, progress, last_auto) = {
             let c = lock(&crate::cloud::CLOUD);
             (c.logged_in, c.busy, c.info.clone(), c.compare.clone(), c.progress.clone(), c.last_auto.clone())
@@ -1447,7 +1621,7 @@ impl App {
             }
             ui.add_space(6.0);
             let mut auto = *self.auto_sync.get_or_insert_with(crate::cloud::auto_sync_enabled);
-            if check_box(ui, &mut auto, t(165)).changed() {
+            if check_box(ui, &mut auto, t(165)).on_hover_text(t(397)).changed() {
                 crate::cloud::set_auto_sync(auto);
                 self.auto_sync = Some(auto);
             }
@@ -1469,11 +1643,10 @@ impl App {
                     let names = [t(226), t(227)];
                     let mut bt = s.BackupType.min(1) as usize;
                     let before = bt;
-                    egui::ComboBox::from_id_salt("bt").selected_text(names[bt].clone()).show_ui(ui, |ui| {
+                    select_box(ui, "bt", 200.0, 200.0, names[bt].clone(), |ui| {
                         ui.selectable_value(&mut bt, 0, names[0].clone());
                         ui.selectable_value(&mut bt, 1, names[1].clone());
                     })
-                    .response
                     .on_hover_text(tip(23));
                     if bt != before {
                         crate::db::update(|d| d.Usersettings.BackupType = bt as u8);
@@ -1516,20 +1689,48 @@ impl App {
             self.confirm_delete = None;
         }
         let confirming = self.confirm_delete.as_ref().map(|(p, _)| p.clone());
+        let mut create = false;
         card(ui, |ui| {
-            ui.label(RichText::new(t(171)).size(18.0).strong().color(pal().accent));
+            ui.horizontal(|ui| {
+                ui.label(RichText::new(t(171)).size(18.0).strong().color(pal().accent));
+                ui.with_layout(egui::Layout::right_to_left(egui::Align::Center), |ui| {
+                    let running = self.creating_backup.load(std::sync::atomic::Ordering::Relaxed);
+                    if running {
+                        ui.spinner();
+                    }
+                    if ui.add_enabled(!busy && !running, egui::Button::new(format!("💾 {}", t(317)))).on_hover_text(t(328)).clicked() {
+                        create = true;
+                    }
+                });
+            });
             if list.is_empty() {
                 ui.label(RichText::new(t(176)).color(pal().muted));
                 return;
             }
+            // Legend: one chip per kind present in the list.
+            ui.horizontal_wrapped(|ui| {
+                for k in [BackupKind::Auto, BackupKind::Manual, BackupKind::BeforeRestore, BackupKind::BeforeCloud] {
+                    if list.iter().any(|b| b.kind == k) {
+                        let (name, color, hint) = backup_kind_style(k);
+                        chip(ui, &name, color).on_hover_text(hint);
+                    }
+                }
+            });
+            ui.add_space(4.0);
             egui::ScrollArea::vertical().id_salt("backups").max_height(230.0).show(ui, |ui| {
                 egui::Grid::new("backups_grid").num_columns(5).spacing([18.0, 6.0]).striped(true).show(ui, |ui| {
                     for b in &list {
-                        let color = if b.name.starts_with("SaveBefore") { pal().wheat } else { pal().text };
-                        ui.label(RichText::new(&b.name).monospace().size(13.0).color(color));
+                        let (kind_name, color, hint) = backup_kind_style(b.kind);
+                        ui.horizontal(|ui| {
+                            let (dot, _) = ui.allocate_exact_size(Vec2::splat(10.0), Sense::hover());
+                            ui.painter().circle_filled(dot.center(), 4.5, color);
+                            ui.label(RichText::new(&b.name).monospace().size(13.0).color(color));
+                        })
+                        .response
+                        .on_hover_text(format!("{kind_name}: {hint}"));
                         ui.label(RichText::new(&b.modified).size(13.0));
                         ui.label(RichText::new(crate::net::format_bytes(b.size as i64)).size(13.0).color(pal().muted));
-                        if ui.add_enabled(!busy, egui::Button::new(t(172))).clicked() {
+                        if ui.add_enabled(!busy, egui::Button::new(t(172))).on_hover_text(t(329)).clicked() {
                             restore = Some(b.clone());
                         }
                         // Trash icon; the first click turns it into a red "confirm delete" button.
@@ -1547,6 +1748,20 @@ impl App {
                 });
             });
         });
+        if create {
+            let flag = self.creating_backup.clone();
+            flag.store(true, std::sync::atomic::Ordering::Relaxed);
+            std::thread::spawn(move || {
+                match crate::backup::create_manual() {
+                    Ok(Some(p)) => state::toast(fmt(&t(318), &[&p.file_name().map(|n| n.to_string_lossy().to_string()).unwrap_or_default()]), true),
+                    Ok(None) => state::toast(t(319), false),
+                    Err(e) => winutil::message_async(format!("Error: {e}"), "Project Paradise 2", Icon::Error),
+                }
+                flag.store(false, std::sync::atomic::Ordering::Relaxed);
+                state::repaint();
+            });
+            self.backups = None;
+        }
         if let Some(b) = delete {
             self.confirm_delete = None;
             match std::fs::remove_file(&b.path) {
@@ -1579,15 +1794,10 @@ impl App {
     }
 
     fn info(&mut self, ui: &mut egui::Ui, ctx: &egui::Context) {
-        let build = std::env::current_exe().ok().and_then(|p| std::fs::metadata(p).ok()).and_then(|m| m.modified().ok());
-        let days = build
-            .and_then(|b| b.duration_since(std::time::UNIX_EPOCH).ok())
-            .map(|d| format!("{}", (std::time::SystemTime::now().duration_since(std::time::UNIX_EPOCH).unwrap_or_default().as_secs().saturating_sub(d.as_secs())) / 86400))
-            .unwrap_or_default();
         ui.horizontal_wrapped(|ui| {
             ui.label(RichText::new(t(5)).size(24.0).strong().color(pal().text));
             ui.add_space(6.0);
-            ui.label(RichText::new(fmt(&t(236), &[&LAUNCHER_VERSION, &days])).size(13.0).color(pal().muted));
+            ui.label(RichText::new(format!("Launcher {LAUNCHER_VERSION} (Rust) · {}", fmt(&t(338), &[&crate::constants::BUILD_DATE]))).size(13.0).color(pal().muted));
         });
         ui.add_space(6.0);
         let hw = lock(&crate::hwinfo::INFO).clone();
@@ -1612,6 +1822,10 @@ impl App {
             left(self, ui);
             ui.add_space(12.0);
             right(self, ui, ctx);
+        }
+        ui.add_space(12.0);
+        for (mark, id) in [("¹", 362), ("²", 363), ("³", 364)] {
+            ui.add(egui::Label::new(RichText::new(format!("{mark} {}", t(id))).size(12.5).color(pal().orange)).wrap());
         }
         // The network test result arrives in the background.
         if !lock(&crate::nat::RESULT).done || hw.is_none() {
@@ -1656,7 +1870,7 @@ impl App {
                 NatStatus::DsLite => ("DS-Lite".to_string(), pal().orange),
                 NatStatus::Unknown => ("?".to_string(), pal().muted),
             };
-            Some((text, color))
+            Some((format!("{text} ³"), color))
         } else {
             None
         };
@@ -1714,8 +1928,16 @@ impl App {
                 ui.spinner();
                 return;
             };
+            ui.label(RichText::new("DirectX ¹").size(12.5).color(pal().muted));
+            ui.horizontal_wrapped(|ui| {
+                let ok = hw.directx9;
+                chip(ui, &format!("{} 9.0c", if ok { "✔" } else { "✖" }), if ok { pal().green } else { pal().red })
+                    .on_hover_text(fmt(&t(360), &[&crate::hwinfo::D3DX9_FILE]));
+            });
+            ui.add_space(4.0);
             for x64 in [false, true] {
-                ui.label(RichText::new(format!("Visual C++ ({})", if x64 { "x64" } else { "x86" })).size(12.5).color(pal().muted));
+                let mark = if x64 { "" } else { " ²" };
+                ui.label(RichText::new(format!("Visual C++ ({}){mark}", if x64 { "x64" } else { "x86" })).size(12.5).color(pal().muted));
                 ui.horizontal_wrapped(|ui| {
                     for (year, _, ok) in hw.vc_list.iter().filter(|(_, a, _)| *a == x64) {
                         chip(ui, &format!("{} {year}", if *ok { "✔" } else { "✖" }), if *ok { pal().green } else { pal().red });
@@ -1726,10 +1948,17 @@ impl App {
             // TDU2 needs the 32-bit 2005 and 2008 runtimes.
             let needed_ok = hw.vc_list.iter().filter(|(y, x64, _)| !x64 && (*y == "2005" || *y == "2008")).all(|(_, _, ok)| *ok);
             ui.add_space(2.0);
-            if needed_ok {
+            if needed_ok && hw.directx9 {
                 ui.label(RichText::new(format!("✔ {}", t(298))).color(pal().green));
-            } else {
-                ui.add(egui::Label::new(RichText::new(format!("⚠ {}", t(299))).color(pal().orange)).wrap());
+            }
+            if !hw.directx9 {
+                ui.add(egui::Label::new(RichText::new(format!("⚠ {} ¹", t(361))).color(pal().orange)).wrap());
+                if ui.button(format!("⬇ {}", t(365))).on_hover_text("https://www.microsoft.com/download/details.aspx?id=35").clicked() {
+                    winutil::shell_open("https://www.microsoft.com/download/details.aspx?id=35");
+                }
+            }
+            if !needed_ok {
+                ui.add(egui::Label::new(RichText::new(format!("⚠ {} ²", t(299))).color(pal().orange)).wrap());
             }
         });
     }
@@ -1743,6 +1972,7 @@ impl App {
         let update_available = matches!(badge.as_ref(), Some((_, c)) if *c == pal().accent);
         info_card(ui, "🚀", &t(291), badge, |ui| {
             info_row(ui, "🏷", &t(308), &format!("{LAUNCHER_VERSION} (Rust)"), None);
+            info_row(ui, "📅", &t(359), crate::constants::BUILD_DATE, None);
             let logs = DOCUMENTS_FOLDER.join("Log");
             // Shown relative to "Documents" (shorter, and no user name in screenshots).
             let shown = dirs::document_dir()
@@ -1754,11 +1984,11 @@ impl App {
                 if update_available && ui.button(format!("⟳ {}", t(301))).clicked() {
                     self.go(View::LauncherUpdate);
                 }
-                if ui.button(format!("📋 {}", t(211))).clicked() {
+                if ui.button(format!("📋 {}", t(211))).on_hover_text(t(386)).clicked() {
                     ctx.output_mut(|o| o.copied_text = crate::hwinfo::clipboard_report());
                     winutil::message_async(t(212), "Project Paradise 2 - Infocreator", Icon::Info);
                 }
-                if ui.button(format!("📝 {}", t(180))).clicked() {
+                if ui.button(format!("📝 {}", t(180))).on_hover_text(t(387)).clicked() {
                     let (text, lines) = crate::logger::report_text();
                     ctx.output_mut(|o| o.copied_text = text);
                     winutil::message_async(fmt(&t(181), &[&lines]), "Project Paradise 2 - Infocreator", Icon::Info);
@@ -1781,16 +2011,42 @@ impl App {
             }
         }
         ui.add_space(6.0);
+        let icons = self
+            .social
+            .get_or_insert_with(|| {
+                const PNGS: [(&str, &[u8]); 4] = [
+                    ("github", include_bytes!("../assets/social/github.png")),
+                    ("facebook", include_bytes!("../assets/social/facebook.png")),
+                    ("youtube", include_bytes!("../assets/social/youtube.png")),
+                    ("x", include_bytes!("../assets/social/x.png")),
+                ];
+                PNGS.iter()
+                    .map(|(n, b)| {
+                        let img = state::decode_image(b, 64).unwrap_or_else(|| egui::ColorImage::new([1, 1], Color32::TRANSPARENT));
+                        ui.ctx().load_texture(format!("social_{n}"), img, egui::TextureOptions::LINEAR)
+                    })
+                    .collect()
+            })
+            .clone();
         ui.horizontal_wrapped(|ui| {
-            for (label, url) in [
-                ("GitHub", "https://github.com/Project-Paradise-2"),
-                ("Website", "https://project-paradise2.de/"),
-                ("Facebook", "https://www.facebook.com/tdupp2"),
-                ("YouTube", "https://www.youtube.com/@ProjectParadise2"),
-                ("X", "https://x.com/ProjParadise2"),
-                ("Bug Tracker", "https://bug.project-paradise2.de/"),
-            ] {
-                if ui.button(label).clicked() {
+            // (icon texture index or emoji, label, url)
+            let links: [(Result<usize, &str>, &str, &str); 6] = [
+                (Ok(0), "GitHub", "https://github.com/Project-Paradise-2"),
+                (Err("🌐"), "Website", "https://project-paradise2.de/"),
+                (Ok(1), "Facebook", "https://www.facebook.com/tdupp2"),
+                (Ok(2), "YouTube", "https://www.youtube.com/@ProjectParadise2"),
+                (Ok(3), "X", "https://x.com/ProjParadise2"),
+                (Err("🐞"), "Bug Tracker", "https://bug.project-paradise2.de/"),
+            ];
+            for (icon, label, url) in links {
+                let button = match icon {
+                    Ok(i) => egui::Button::image_and_text(
+                        egui::Image::from_texture(egui::load::SizedTexture::from_handle(&icons[i])).fit_to_exact_size(Vec2::splat(18.0)).tint(pal().text),
+                        label,
+                    ),
+                    Err(emoji) => egui::Button::new(format!("{emoji} {label}")),
+                };
+                if ui.add(button).on_hover_text(fmt(&t(357), &[&url])).on_hover_cursor(egui::CursorIcon::PointingHand).clicked() {
                     winutil::shell_open(url);
                 }
             }
@@ -1874,10 +2130,10 @@ impl App {
             if ui.add_enabled(!running, egui::Button::new(t(9))).clicked() {
                 self.go(View::ProfileEdit);
             }
-            if ui.add_enabled(!running, egui::Button::new(t(159))).clicked() {
+            if ui.add_enabled(!running, egui::Button::new(t(159))).on_hover_text(t(388)).clicked() {
                 update::start(false);
             }
-            if !running && primary_button(ui, t(153), Vec2::new(240.0, 32.0)).clicked() {
+            if !running && primary_button(ui, t(153), Vec2::new(240.0, 32.0)).on_hover_text(t(389)).clicked() {
                 update::start(true);
             }
             if running {
@@ -1929,7 +2185,7 @@ impl App {
                 ui.label(RichText::new(t(158)).strong());
                 for f in offer {
                     ui.horizontal(|ui| {
-                        if ui.button(t(154)).clicked() {
+                        if ui.button(t(154)).on_hover_text(t(390)).clicked() {
                             crate::exclusions::add(&gamedir, f);
                         }
                         ui.label(RichText::new(f).monospace().color(pal().orange));
@@ -1992,13 +2248,13 @@ impl App {
         }
         ui.horizontal_wrapped(|ui| {
             let busy = progress.is_some() || state::status().game_running;
-            if has_exe && ui.add_enabled(!busy, egui::Button::new(RichText::new(t(256)).size(17.0).strong().color(pal().on_accent)).fill(pal().accent).min_size(Vec2::new(220.0, 36.0))).clicked() {
+            if has_exe && ui.add_enabled(!busy, egui::Button::new(RichText::new(t(256)).size(17.0).strong().color(pal().on_accent)).fill(pal().accent).min_size(Vec2::new(220.0, 36.0))).on_hover_text(t(391)).clicked() {
                 crate::selfupdate::install(release.clone());
             }
             if ui.button(t(257)).clicked() {
                 winutil::shell_open(&release.html_url);
             }
-            if ui.add_enabled(progress.is_none(), egui::Button::new(t(219))).clicked() {
+            if ui.add_enabled(progress.is_none(), egui::Button::new(t(219))).on_hover_text(t(392)).clicked() {
                 self.go(View::Home);
             }
         });
@@ -2031,7 +2287,7 @@ impl App {
             if ui.button(t(9)).clicked() {
                 self.go(View::ProfileEdit);
             }
-            if breathing_button(ui, t(131), pal().orange, !problems.is_empty(), true).clicked() {
+            if breathing_button(ui, t(131), pal().orange, !problems.is_empty(), true).on_hover_text(t(385)).clicked() {
                 self.installed_page = 0;
                 self.go(View::InstalledMods);
             }
@@ -2129,10 +2385,10 @@ impl App {
                     return;
                 }
                 ui.with_layout(egui::Layout::right_to_left(egui::Align::Center), |ui| {
-                    if ui.add_enabled(!busy, egui::Button::new(t(195))).clicked() {
+                    if ui.add_enabled(!busy, egui::Button::new(t(195))).on_hover_text(t(394)).clicked() {
                         mods::queue_clear();
                     }
-                    if breathing_button(ui, t(194), pal().accent, !busy, !busy).clicked() {
+                    if breathing_button(ui, t(194), pal().accent, !busy, !busy).on_hover_text(t(393)).clicked() {
                         if state::current_profile().is_none() {
                             winutil::message_async(t(140), "Project Paradise 2 - Mod Manager", Icon::Warning);
                         } else {
@@ -2234,7 +2490,7 @@ impl App {
             (i.running, i.finished, i.title.clone(), i.status.clone(), i.progress, i.mod_name.clone())
         };
         ui.horizontal(|ui| {
-            if primary_button(ui, t(126), Vec2::new(220.0, 40.0)).clicked() && !running {
+            if primary_button(ui, t(126), Vec2::new(220.0, 40.0)).on_hover_text(t(395)).clicked() && !running {
                 if state::current_profile().is_none() {
                     winutil::message_async(t(140), "Project Paradise 2 - Mod Manager", Icon::Warning);
                 } else {
@@ -2242,7 +2498,7 @@ impl App {
                 }
             }
             let label = if mods::queued(&m.Modname) { format!("✔ {}", t(197)) } else { format!("+ {}", t(196)) };
-            if ui.add_sized([200.0, 40.0], egui::Button::new(label)).clicked() {
+            if ui.add_sized([200.0, 40.0], egui::Button::new(label)).on_hover_text(t(396)).clicked() {
                 mods::queue_toggle(&entry);
             }
         });
@@ -2271,10 +2527,10 @@ impl App {
             if ui.add_enabled(!busy, egui::Button::new(t(9))).clicked() {
                 self.go(View::ModBrowser);
             }
-            if ui.add_enabled(!busy, egui::Button::new(t(69))).clicked() {
+            if ui.add_enabled(!busy, egui::Button::new(t(69))).on_hover_text(t(380)).clicked() {
                 mods::check_updates();
             }
-            if !updates.is_empty() && breathing_button(ui, fmt(&t(185), &[&updates.len()]), pal().orange, !busy, !busy).clicked() {
+            if !updates.is_empty() && breathing_button(ui, fmt(&t(185), &[&updates.len()]), pal().orange, !busy, !busy).on_hover_text(t(381)).clicked() {
                 mods::update_all(updates.clone());
             }
             if checking {
@@ -2308,19 +2564,19 @@ impl App {
                         ui.label(RichText::new(format!("[{}] {}", m.Version, fmt(&t(230), &[&m.Installed]))).size(13.0).color(pal().muted));
                     });
                     ui.with_layout(egui::Layout::right_to_left(egui::Align::Center), |ui| {
-                        if ui.add_enabled(!busy, egui::Button::new(RichText::new("🗑").color(pal().red))).clicked() {
+                        if ui.add_enabled(!busy, egui::Button::new(RichText::new("🗑").color(pal().red))).on_hover_text(t(384)).clicked() {
                             remove = Some(i);
                         }
                         match results.get(&m.Name) {
                             Some(mods::ModStatus::Update { remote, entry }) => {
-                                if ui.add_enabled(!busy, egui::Button::new(t(189))).clicked() {
+                                if ui.add_enabled(!busy, egui::Button::new(t(189))).on_hover_text(t(383)).clicked() {
                                     update_one = Some(entry.clone());
                                 }
                                 ui.label(RichText::new(fmt(&t(183), &[&m.Version, remote])).color(pal().orange));
                             }
                             Some(mods::ModStatus::Hotfix { files, entry }) | Some(mods::ModStatus::Repair { files, entry }) => {
                                 let hotfix = matches!(results.get(&m.Name), Some(mods::ModStatus::Hotfix { .. }));
-                                if ui.add_enabled(!busy, egui::Button::new(t(if hotfix { 189 } else { 314 }))).clicked() {
+                                if ui.add_enabled(!busy, egui::Button::new(t(if hotfix { 189 } else { 314 }))).on_hover_text(t(if hotfix { 383 } else { 382 })).clicked() {
                                     update_one = Some(entry.clone());
                                 }
                                 let (text, color) = if hotfix { (fmt(&t(312), &[&files.len()]), pal().orange) } else { (format!("⚠ {}", fmt(&t(313), &[&files.len()])), pal().red) };
@@ -2366,6 +2622,82 @@ impl App {
                 Err(msg) => winutil::message_async(msg, "Project Paradise 2 - Mod Manager", Icon::Error),
             }
         }
+    }
+}
+
+/// Centered dialog over a dimmed window (blocks clicks behind it).
+fn modal(ctx: &egui::Context, id: &str, title: &str, color: Color32, body: impl FnOnce(&mut egui::Ui)) {
+    let screen = ctx.screen_rect();
+    egui::Area::new(egui::Id::new((id, "dim"))).order(egui::Order::Foreground).fixed_pos(screen.min).show(ctx, |ui| {
+        ui.allocate_rect(screen, Sense::click_and_drag());
+        ui.painter().rect_filled(screen, 0.0, Color32::from_black_alpha(150));
+    });
+    egui::Area::new(egui::Id::new(id)).order(egui::Order::Tooltip).anchor(egui::Align2::CENTER_CENTER, [0.0, 0.0]).show(ctx, |ui| {
+        egui::Frame::none()
+            .fill(pal().panel)
+            .stroke(Stroke::new(1.5_f32, color))
+            .rounding(12.0)
+            .inner_margin(Margin::same(22.0))
+            .show(ui, |ui| {
+                ui.set_width((screen.width() - 120.0).clamp(320.0, 560.0));
+                ui.label(RichText::new(title).size(22.0).strong().color(color));
+                ui.add_space(6.0);
+                body(ui);
+            });
+    });
+}
+
+/// Settings section: a card with an icon + title and a one-line description of what it holds.
+fn section(ui: &mut egui::Ui, icon: &str, title: &str, desc: &str, add: impl FnOnce(&mut egui::Ui)) {
+    card(ui, |ui| {
+        ui.horizontal(|ui| {
+            ui.label(RichText::new(icon).size(18.0).color(pal().accent));
+            ui.label(RichText::new(title).size(18.0).strong().color(pal().accent));
+        });
+        ui.label(RichText::new(desc).size(13.0).color(pal().muted));
+        ui.add_space(6.0);
+        add(ui);
+    });
+    ui.add_space(8.0);
+}
+
+/// Two-column grid of a settings section; the label column has the same width everywhere.
+fn settings_grid(ui: &mut egui::Ui, id: &str, label_w: f32, add: impl FnOnce(&mut egui::Ui)) {
+    egui::Grid::new(id).num_columns(2).min_col_width(label_w).spacing([24.0, 12.0]).show(ui, add);
+}
+
+/// Drop-down list that stands out from buttons: accent-tinted field and outline, ▾ arrow
+/// (egui's own), and a popup up to `height` tall.
+fn select_box(ui: &mut egui::Ui, id: &str, width: f32, height: f32, selected: impl Into<egui::WidgetText>, add: impl FnOnce(&mut egui::Ui)) -> egui::Response {
+    ui.scope(|ui| {
+        let c = pal();
+        let w = &mut ui.visuals_mut().widgets;
+        let fill = lerp_color(c.field, c.accent, 0.10);
+        w.inactive.weak_bg_fill = fill;
+        w.inactive.bg_fill = fill;
+        w.inactive.bg_stroke = Stroke::new(1.0_f32, lerp_color(c.border, c.accent, 0.6));
+        w.hovered.weak_bg_fill = lerp_color(c.field, c.accent, 0.18);
+        w.hovered.bg_stroke = Stroke::new(1.5_f32, c.accent);
+        w.open.weak_bg_fill = lerp_color(c.field, c.accent, 0.18);
+        w.open.bg_stroke = Stroke::new(1.5_f32, c.accent);
+        egui::ComboBox::from_id_salt(id).width(width).height(height).selected_text(selected).show_ui(ui, add).response
+    })
+    .inner
+}
+
+/// Name, colour and explanation of a backup kind.
+fn backup_kind_style(k: BackupKind) -> (String, Color32, String) {
+    match k {
+        BackupKind::Auto => (t(320), pal().green, t(324)),
+        // Fixed violet: never equal to any palette colour, so manual backups stay distinct with every accent.
+        BackupKind::Manual => (
+            t(321),
+            if crate::theme::is_light() { Color32::from_rgb(124, 58, 237) } else { Color32::from_rgb(183, 148, 246) },
+            t(325),
+        ),
+        BackupKind::BeforeRestore => (t(322), pal().wheat, t(326)),
+        BackupKind::BeforeCloud => (t(323), pal().blue, t(327)),
+        BackupKind::Other => ("–".into(), pal().muted, String::new()),
     }
 }
 

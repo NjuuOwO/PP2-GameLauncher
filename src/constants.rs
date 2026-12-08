@@ -8,6 +8,8 @@ pub const MODLOADER: &str = "https://mods.project-paradise2.de/TDU2Mods";
 pub const SERVER: &str = "proxy.project-paradise2.de";
 /// Version of this (Rust) launcher: shown in the UI and compared with GitHub release tags.
 pub const LAUNCHER_VERSION: &str = env!("CARGO_PKG_VERSION");
+/// Date the launcher was built (UTC, YYYY-MM-DD; set by `build.rs`).
+pub const BUILD_DATE: &str = env!("PP2_BUILD_DATE");
 /// Version of the C# launcher this one replaces. Still written where the game, the server or
 /// the C# launcher read a launcher version (TDU2 registry key, `dbData.db`), so nothing that
 /// checks it sees a "1.0" launcher as outdated.

@@ -113,6 +113,44 @@ pub struct BackupEntry {
     pub name: String,
     pub modified: String,
     pub size: u64,
+    pub kind: BackupKind,
+}
+
+/// Prefix of backups made with the "Create backup now" button (never rotated away).
+pub const MANUAL_PREFIX: &str = "Manual";
+
+/// Where a backup came from, told by its file name.
+#[derive(Clone, Copy, PartialEq, Eq, Debug)]
+pub enum BackupKind {
+    /// `Backup_NN.zip`: made when the game closes, oldest deleted over the limit.
+    Auto,
+    /// `Manual_<date>.zip`: made by the user.
+    Manual,
+    /// `SaveBeforeRestore_<date>.zip`: the save just before a backup was restored.
+    BeforeRestore,
+    /// `SaveBeforeCloudDownload_<date>.zip`: the save just before the cloud save replaced it.
+    BeforeCloud,
+    Other,
+}
+
+pub fn backup_kind(name: &str) -> BackupKind {
+    let n = name.to_ascii_lowercase();
+    if n.starts_with("backup_") {
+        BackupKind::Auto
+    } else if n.starts_with(&format!("{}_", MANUAL_PREFIX.to_ascii_lowercase())) {
+        BackupKind::Manual
+    } else if n.starts_with("savebeforerestore") {
+        BackupKind::BeforeRestore
+    } else if n.starts_with("savebeforeclouddownload") {
+        BackupKind::BeforeCloud
+    } else {
+        BackupKind::Other
+    }
+}
+
+/// "Create backup now": zips the current save (None when the save folder is empty).
+pub fn create_manual() -> Result<Option<std::path::PathBuf>, String> {
+    archive_save(MANUAL_PREFIX)
 }
 
 /// All `*.zip` in `Local_Backups`, newest first.
@@ -129,6 +167,7 @@ pub fn list_backups() -> Vec<BackupEntry> {
                         BackupEntry {
                             path: e.path(),
                             name: e.file_name().to_string_lossy().to_string(),
+                            kind: backup_kind(&e.file_name().to_string_lossy()),
                             modified: crate::winutil::to_local(t).map(|l| l.display()).unwrap_or_default(),
                             size: m.len(),
                         },

@@ -160,8 +160,9 @@ fn run_game_blocking() -> bool {
     if crate::args::get().hide_on_start {
         state::set_minimized(false);
     }
-    // Automatic cloud save sync after the game closed (if enabled).
-    crate::cloud::auto_sync("game closed");
+    // Automatic cloud save sync after the game closed (if enabled); a save that cannot be
+    // uploaded (no connection) is remembered as out of sync.
+    crate::cloud::after_game_closed();
     true
 }
 

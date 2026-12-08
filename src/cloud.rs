@@ -61,6 +61,21 @@ pub struct Cloud {
     pub progress: String,
     /// Last automatic sync result shown in the account panel.
     pub last_auto: String,
+    /// The local save could not be uploaded (since this display time): cloud out of date.
+    pub pending: Option<String>,
+    /// Dialog the UI should show (taken by the UI).
+    pub prompt: Option<SyncPrompt>,
+    /// Last cloud server check: reachable or not (None = not checked yet).
+    pub reachable: Option<bool>,
+}
+
+/// Out-of-sync situations the UI explains in a dialog.
+#[derive(Clone, Debug, PartialEq)]
+pub enum SyncPrompt {
+    /// The save of `since` was not uploaded (no connection then); the cloud is reachable now.
+    Pending { since: String },
+    /// As `Pending`, but the cloud save changed meanwhile too (played on another PC).
+    PendingConflict { since: String },
 }
 
 pub static CLOUD: LazyLock<Mutex<Cloud>> = LazyLock::new(|| {
@@ -71,6 +86,9 @@ pub static CLOUD: LazyLock<Mutex<Cloud>> = LazyLock::new(|| {
         compare: Compare::Unknown,
         progress: String::new(),
         last_auto: String::new(),
+        pending: None,
+        prompt: None,
+        reachable: None,
     })
 });
 
@@ -94,6 +112,10 @@ struct SyncFile {
     auto_sync: bool,
     /// key: account name (lower case)
     records: BTreeMap<String, SyncRecord>,
+    /// Account name (lower case) -> when an upload could not be done (display time).
+    pending_upload: BTreeMap<String, String>,
+    /// "Cloud not reachable" warning before starting the game turned off.
+    no_offline_warning: bool,
 }
 
 static SYNC_LOCK: Mutex<()> = Mutex::new(());
@@ -136,7 +158,122 @@ pub(crate) fn store_record(user: &str, rec: SyncRecord) {
     crate::info!("Cloud sync recorded: cloud {} / DATA {} {}", rec.cloud_time, rec.data_rel, rec.data_md5);
     update_sync(|s| {
         s.records.insert(user.to_lowercase(), rec);
+        // In sync again.
+        s.pending_upload.remove(&user.to_lowercase());
     });
+    let mut c = lock(&CLOUD);
+    c.pending = None;
+    c.prompt = None;
+}
+
+// ---------------------------------------------------------------- out of sync
+
+/// Remembers that the save of now could not be uploaded (kept until the next sync).
+pub(crate) fn mark_pending(user: &str, why: &str) {
+    let since = winutil::now_string();
+    crate::warn!("Cloud save not uploaded ({why}); marked as out of sync since {since}");
+    update_sync(|s| {
+        s.pending_upload.entry(user.to_lowercase()).or_insert_with(|| since.clone());
+    });
+    lock(&CLOUD).pending = pending_for(user);
+    state::repaint();
+}
+
+pub fn pending_for(user: &str) -> Option<String> {
+    load_sync().pending_upload.get(&user.to_lowercase()).cloned()
+}
+
+pub fn offline_warning_enabled() -> bool {
+    !load_sync().no_offline_warning
+}
+
+pub fn set_offline_warning(on: bool) {
+    update_sync(|s| s.no_offline_warning = !on);
+}
+
+/// What to tell the user about a pending upload once the cloud answers (pure, unit tested).
+pub fn pending_prompt(since: &str, compare: &Compare) -> Option<SyncPrompt> {
+    match compare {
+        Compare::Same { .. } => None,
+        Compare::CloudNewer { .. } | Compare::Conflict { .. } => Some(SyncPrompt::PendingConflict { since: since.to_string() }),
+        _ => Some(SyncPrompt::Pending { since: since.to_string() }),
+    }
+}
+
+/// After the game closed: automatic sync when enabled; otherwise only checks that the cloud
+/// is reachable, so a save played offline is remembered as "not uploaded".
+pub fn after_game_closed() {
+    if auto_sync_enabled() {
+        auto_sync("game closed");
+        return;
+    }
+    let Some((user, pass)) = creds() else { return };
+    std::thread::spawn(move || match fetch_info(&user, &pass) {
+        Ok(info) => {
+            lock(&CLOUD).reachable = Some(true);
+            // Played online: if the save changed, the Service page shows "local newer" as before.
+            let _ = info;
+        }
+        Err(e) => {
+            lock(&CLOUD).reachable = Some(false);
+            mark_pending(&user, &e);
+            watch_pending();
+        }
+    });
+}
+
+static WATCHING: std::sync::atomic::AtomicBool = std::sync::atomic::AtomicBool::new(false);
+
+/// While an upload is pending, checks every minute whether the cloud is reachable again and
+/// then asks the UI to show the out-of-sync dialog (once per launcher start).
+pub fn watch_pending() {
+    let Some((user, pass)) = creds() else { return };
+    let Some(since) = pending_for(&user) else { return };
+    lock(&CLOUD).pending = Some(since);
+    if WATCHING.swap(true, std::sync::atomic::Ordering::SeqCst) {
+        return;
+    }
+    std::thread::spawn(move || {
+        loop {
+            // Let an automatic sync (which may upload and clear the flag) go first.
+            while lock(&CLOUD).busy {
+                std::thread::sleep(std::time::Duration::from_millis(500));
+            }
+            let Some(since) = pending_for(&user) else { break };
+            match fetch_info(&user, &pass) {
+                Ok(info) => {
+                    lock(&CLOUD).reachable = Some(true);
+                    let compare = if info.exists { compare_saves(&user, &info.last_upload) } else { Compare::LocalNewer { local: String::new(), cloud: String::new() } };
+                    crate::info!("Pending cloud upload since {since}, cloud reachable again: {compare:?}");
+                    match pending_prompt(&since, &compare) {
+                        Some(p) => lock(&CLOUD).prompt = Some(p),
+                        // Nothing changed locally after all.
+                        None => update_sync(|s| {
+                            s.pending_upload.remove(&user.to_lowercase());
+                        }),
+                    }
+                    state::repaint();
+                    break;
+                }
+                Err(_) => lock(&CLOUD).reachable = Some(false),
+            }
+            std::thread::sleep(std::time::Duration::from_secs(60));
+        }
+        WATCHING.store(false, std::sync::atomic::Ordering::SeqCst);
+    });
+}
+
+/// Quick reachability check before the game starts (account saved only). `None` = no account.
+pub fn check_reachable_blocking() -> Option<bool> {
+    let (user, pass) = creds()?;
+    let ok = fetch_info(&user, &pass).is_ok();
+    lock(&CLOUD).reachable = Some(ok);
+    Some(ok)
+}
+
+/// An account is saved in the launcher.
+pub fn has_account() -> bool {
+    creds().is_some()
 }
 
 /// Newest `<profile>/PLAYERSAVE/DATA`: (relative path, absolute path, modification time).
@@ -521,7 +658,12 @@ pub fn auto_sync(trigger: &'static str) {
         let (msg, ok) = match outcome {
             Ok(Some((m, ok))) => (Some(m), ok),
             Ok(None) => (None, true),
-            Err(e) => (Some(fmt(&t(170), &[&e])), false),
+            Err(e) => {
+                if trigger == "game closed" {
+                    mark_pending(&user, &e);
+                }
+                (Some(fmt(&t(170), &[&e])), false)
+            }
         };
         if let Some(m) = &msg {
             crate::info!("Auto sync ({trigger}): {m}");
@@ -530,6 +672,7 @@ pub fn auto_sync(trigger: &'static str) {
             state::toast(m.clone(), ok);
         }
         finish_transfer();
+        watch_pending();
     });
 }
 

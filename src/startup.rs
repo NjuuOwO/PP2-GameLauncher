@@ -38,6 +38,8 @@ pub fn start() {
 
     // Automatic cloud save sync on launcher start (if enabled).
     crate::cloud::auto_sync("launcher start");
+    // A save left "not uploaded" earlier: ask once the cloud is reachable.
+    crate::cloud::watch_pending();
 
     std::thread::spawn(|| {
         convert_legacy_settings();

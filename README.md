@@ -67,6 +67,15 @@ modification time changed.
   one-click "Restore" and delete. The backup is validated first, the current save is archived as
   `SaveBeforeRestore_<date>.zip`, then the savegame folder is replaced (files that are not in
   the backup are removed). Not possible while the game runs.
+  "Create backup now" zips the current save at once as `Manual_<date>.zip` (never deleted
+  automatically). Each backup is coloured by its type, told by its file name: automatic
+  (`Backup_NN`), manual, before restore, before cloud download; a legend explains them.
+* **Cloud out of sync:** when the upload after the game closes fails (no connection), the
+  launcher remembers it in `cloud_sync.json`, rechecks every minute and, once the cloud is
+  reachable, asks to upload it – or, if the cloud save changed meanwhile (another PC), sends
+  you to the cloud page to choose. The Service page shows a "Not synchronised" banner until
+  then. With a cloud account, Play first checks that the cloud is reachable and otherwise warns
+  that playing may create a conflict ("Play anyway" / "Cancel", can be turned off).
 * **Tray icon:** show the launcher, play, upload / download the save, exit. Closing the window
   (X, Alt+F4) while the game runs only hides the launcher to the tray, with a Windows
   notification; exiting the launcher never closes the game (the UPnP port mapping is kept).
@@ -74,9 +83,11 @@ modification time changed.
   running time. While the game runs the launcher is hidden completely (no taskbar button) and
   comes back when the game closes. Alt+F4 closes the borderless window.
 * **Information page:** cards for system, network (status badge, server / player reachability,
-  port forwarding, half-masked address with an eye button to show it in full), game requirements (Visual C++ runtimes as labels, with
-  a warning when the x86 2005 / 2008 runtimes TDU2 needs are missing) and the launcher (version,
-  update state, log folder, copy buttons). Two columns in a wide window, one in a narrow one.
+  port forwarding, half-masked address with an eye button to show it in full), game requirements (DirectX 9.0c,
+  detected by `d3dx9_43.dll` in SysWOW64 / System32, with a link to Microsoft's web installer
+  when missing; Visual C++ runtimes as labels, with a warning when the x86 2005 / 2008 runtimes
+  TDU2 needs are missing) and the launcher (version, build date, update state, log folder, copy
+  buttons), with footnotes ¹ ² ³ on DirectX, Visual C++ and the NAT type. Two columns in a wide window, one in a narrow one.
 * **Log files:** every start writes its own dated log (`launcher_2026-12-04_14-05-33.log`); the
   newest 20 are kept, older ones are deleted at start. A `last.log` from older versions is kept,
   renamed after its date. Settings has "Open folder" next to "Launcher logging".
@@ -126,9 +137,19 @@ modification time changed.
 * **Collapsible sidebar:** the « / » button folds the sidebar to icons with an animation
   (names show on hover); the choice is remembered.
 * **Appearance** (settings, stored in `Documents/Project-Paradise 2/launcher_ui.json`):
-  theme System / Dark / Light (System follows the Windows app theme live), text size
-  90 – 150 % and accent colour (8 presets or any colour; it is lightened or darkened
-  automatically so it stays readable on the theme).
+  theme System / Dark / Light / Midnight / Graphite (System follows the Windows app theme
+  live), text size 90 – 150 % and accent colour (14 presets or any colour; it is lightened or
+  darkened automatically so it stays readable on the theme).
+* **Settings sections** (General, Network, Appearance, Diagnostics, Launcher updates), each
+  with a short description; "Check for updates when the launcher starts" sits next to the
+  "Check for updates" button. Select boxes are outlined in the accent colour; the language
+  list is taller. Items that may be unclear explain themselves on hover. Only values worth
+  copying (Information page) can be selected as text.
+* **Build date** of the launcher in the sidebar footer and on the Information page.
+* **Exit** stays at the bottom of the sidebar. The About links have their brand icons
+  (Simple Icons, CC0).
+* **Edit game instance** is grouped into Game, Detected game (version, build, folder, size,
+  type), Options (performance / gameplay) and Tools.
 * Sidebar categories have icons and a hover highlight; checkboxes are larger, filled with
   the accent colour and ticked when on.
 
