@@ -158,8 +158,13 @@ fn gather() -> HwInfo {
         ("VC2012  (x64)", Redist::Vc2012x64),
         ("VC2013  (x64)", Redist::Vc2013x64),
     ];
-    let states: Vec<bool> = vc.iter().map(|(_, r)| redist_installed(*r)).collect();
+    let mut states: Vec<bool> = vc.iter().map(|(_, r)| redist_installed(*r)).collect();
     info.directx9 = directx9_installed();
+    // Debug builds only: pretend DirectX and the x86 2005 runtime are missing (UI screenshots).
+    if cfg!(debug_assertions) && std::env::var_os("PP2_MISSING").is_some() {
+        info.directx9 = false;
+        states[0] = false;
+    }
     for (i, ok) in states.iter().enumerate() {
         info.vc_list.push((["2005", "2008", "2010", "2012", "2013"][i % 5], i >= 5, *ok));
     }

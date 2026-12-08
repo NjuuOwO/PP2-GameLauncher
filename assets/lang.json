@@ -418,7 +418,8 @@
     "Werkzeuge",
     "Spielordner, Spielupdate, Serververbindung und Mods.",
     "Spielupdate, Verbindungspatch und Mod-Browser sind für gespeicherte TDU2-Profile (gepackt) verfügbar.",
-    "Zurück zur Profilliste, ohne zu speichern."
+    "Zurück zur Profilliste, ohne zu speichern.",
+    "Visual C++ Runtimes (All-in-One)"
    ],
    "tooltip": [
     "Discord-Spielintegration\nDeaktiv | Aktiv – Zeigt oder versteckt den Status",
@@ -870,7 +871,8 @@
     "Tools",
     "Game folder, game update, server connection and mods.",
     "Game update, connection patch and the mod browser are available for saved TDU2 (packed) profiles.",
-    "Back to the profile list without saving."
+    "Back to the profile list without saving.",
+    "Visual C++ runtimes (all-in-one)"
    ],
    "tooltip": [
     "Discord game integration\nOff | On – Shows or hides the status",
@@ -1322,7 +1324,8 @@
     "Nástroje",
     "Složka hry, aktualizace hry, připojení k serveru a mody.",
     "Aktualizace hry, patch připojení a prohlížeč modů jsou dostupné pro uložené profily TDU2 (zabalené).",
-    "Zpět na seznam profilů bez uložení."
+    "Zpět na seznam profilů bez uložení.",
+    "Visual C++ Runtime (vše v jednom)"
    ],
    "tooltip": [
     "Integrace hry s Discordem\nVypnuto | Zapnuto – Zobrazuje nebo skrývá stav",
@@ -1774,7 +1777,8 @@
     "Herramientas",
     "Carpeta del juego, actualización, conexión al servidor y mods.",
     "La actualización del juego, el parche de conexión y el navegador de mods están disponibles para perfiles TDU2 (empaquetados) guardados.",
-    "Volver a la lista de perfiles sin guardar."
+    "Volver a la lista de perfiles sin guardar.",
+    "Runtimes de Visual C++ (todo en uno)"
    ],
    "tooltip": [
     "Integración del juego con Discord\nOff | On – Muestra u oculta el estado",
@@ -2226,7 +2230,8 @@
     "Outils",
     "Dossier du jeu, mise à jour, connexion au serveur et mods.",
     "La mise à jour du jeu, le patch de connexion et le navigateur de mods sont disponibles pour les profils TDU2 (empaquetés) enregistrés.",
-    "Retour à la liste des profils sans enregistrer."
+    "Retour à la liste des profils sans enregistrer.",
+    "Runtimes Visual C++ (tout-en-un)"
    ],
    "tooltip": [
     "Intégration du jeu avec Discord\nOff | On – Affiche ou masque le statut",
@@ -2678,7 +2683,8 @@
     "Alat",
     "Folder game, pembaruan game, koneksi server, dan mod.",
     "Pembaruan game, patch koneksi, dan peramban mod tersedia untuk profil TDU2 (terkemas) yang disimpan.",
-    "Kembali ke daftar profil tanpa menyimpan."
+    "Kembali ke daftar profil tanpa menyimpan.",
+    "Runtime Visual C++ (semua dalam satu)"
    ],
    "tooltip": [
     "Integrasi game dengan Discord\nOff | On – Menampilkan atau menyembunyikan status",
@@ -3130,7 +3136,8 @@
     "Strumenti",
     "Cartella del gioco, aggiornamento, connessione al server e mod.",
     "Aggiornamento del gioco, patch di connessione e browser delle mod sono disponibili per i profili TDU2 (impacchettati) salvati.",
-    "Torna all'elenco dei profili senza salvare."
+    "Torna all'elenco dei profili senza salvare.",
+    "Runtime Visual C++ (tutto in uno)"
    ],
    "tooltip": [
     "Integrazione del gioco con Discord\nOff | On – Mostra o nasconde lo stato",
@@ -3582,7 +3589,8 @@
     "Įrankiai",
     "Žaidimo aplankas, atnaujinimas, ryšys su serveriu ir modai.",
     "Žaidimo atnaujinimas, ryšio pataisa ir modų naršyklė prieinami išsaugotiems TDU2 (supakuotiems) profiliams.",
-    "Grįžti į profilių sąrašą neišsaugojus."
+    "Grįžti į profilių sąrašą neišsaugojus.",
+    "Visual C++ vykdymo aplinkos (viskas viename)"
    ],
    "tooltip": [
     "Discord žaidimo integracija\nOff | On – Rodo arba slepia būseną",
@@ -4034,7 +4042,8 @@
     "Narzędzia",
     "Folder gry, aktualizacja gry, połączenie z serwerem i mody.",
     "Aktualizacja gry, patch połączenia i przeglądarka modów są dostępne dla zapisanych profili TDU2 (spakowanych).",
-    "Powrót do listy profili bez zapisywania."
+    "Powrót do listy profili bez zapisywania.",
+    "Środowiska Visual C++ (wszystko w jednym)"
    ],
    "tooltip": [
     "Integracja gry z Discordem\nWyłączone | Włączone – Pokazuje lub ukrywa status",
@@ -4486,7 +4495,8 @@
     "Инструменты",
     "Папка игры, обновление игры, подключение к серверу и моды.",
     "Обновление игры, патч подключения и браузер модов доступны для сохранённых профилей TDU2 (упакованных).",
-    "Назад к списку профилей без сохранения."
+    "Назад к списку профилей без сохранения.",
+    "Среды Visual C++ (всё в одном)"
    ],
    "tooltip": [
     "Интеграция игры с Discord\nВыкл | Вкл – Показывает или скрывает статус",
@@ -4938,7 +4948,8 @@
     "Ferramentas",
     "Pasta do jogo, atualização, conexão com o servidor e mods.",
     "Atualização do jogo, patch de conexão e navegador de mods estão disponíveis para perfis TDU2 (empacotados) salvos.",
-    "Voltar à lista de perfis sem salvar."
+    "Voltar à lista de perfis sem salvar.",
+    "Runtimes do Visual C++ (tudo em um)"
    ],
    "tooltip": [
     "Integração do jogo com Discord\nOff | On – Mostra ou oculta o status",
@@ -5390,7 +5401,8 @@
     "Tools",
     "Game folder, game update, server connection and mods.",
     "Game update, connection patch and the mod browser are available for saved TDU2 (packed) profiles.",
-    "Back to the profile list without saving."
+    "Back to the profile list without saving.",
+    "Visual C++ runtimes (all-in-one)"
    ],
    "tooltip": [
     "Discord game integration\nOff | On – Shows or hides the status",
@@ -5842,7 +5854,8 @@
     "Hulpmiddelen",
     "Spelmap, spelupdate, serververbinding en mods.",
     "Spelupdate, verbindingspatch en modbrowser zijn beschikbaar voor opgeslagen TDU2-profielen (verpakt).",
-    "Terug naar de profielenlijst zonder op te slaan."
+    "Terug naar de profielenlijst zonder op te slaan.",
+    "Visual C++-runtimes (alles-in-één)"
    ],
    "tooltip": [
     "Discord-game-integratie\nUit | Aan – Toont of verbergt de status",
@@ -6294,7 +6307,8 @@
     "Unelte",
     "Folderul jocului, actualizare, conexiune la server și moduri.",
     "Actualizarea jocului, patch-ul de conexiune și browserul de moduri sunt disponibile pentru profilurile TDU2 (împachetate) salvate.",
-    "Înapoi la lista de profiluri fără salvare."
+    "Înapoi la lista de profiluri fără salvare.",
+    "Runtime-uri Visual C++ (toate într-unul)"
    ],
    "tooltip": [
     "Integrare joc cu Discord\nOff | On – Afișează sau ascunde statusul",
@@ -6746,7 +6760,8 @@
     "Araçlar",
     "Oyun klasörü, oyun güncellemesi, sunucu bağlantısı ve modlar.",
     "Oyun güncellemesi, bağlantı yaması ve mod tarayıcısı kayıtlı TDU2 (paketli) profilleri için kullanılabilir.",
-    "Kaydetmeden profil listesine dön."
+    "Kaydetmeden profil listesine dön.",
+    "Visual C++ çalışma zamanları (hepsi bir arada)"
    ],
    "tooltip": [
     "Discord oyun entegrasyonu\nKapalı | Açık – Durumu gösterir veya gizler",
@@ -7198,7 +7213,8 @@
     "工具",
     "游戏文件夹、游戏更新、服务器连接和模组。",
     "游戏更新、连接补丁和模组浏览器适用于已保存的 TDU2（打包版）配置。",
-    "不保存并返回配置列表。"
+    "不保存并返回配置列表。",
+    "Visual C++ 运行库（全合一）"
    ],
    "tooltip": [
     "Discord 游戏集成\n关闭 | 开启 – 显示或隐藏状态",

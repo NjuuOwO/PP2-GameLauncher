@@ -1952,12 +1952,19 @@ impl App {
             }
             if !hw.directx9 {
                 ui.add(egui::Label::new(RichText::new(format!("⚠ {} ¹", t(361))).color(pal().orange)).wrap());
-                if ui.button(format!("⬇ {}", t(365))).on_hover_text("https://www.microsoft.com/download/details.aspx?id=35").clicked() {
-                    winutil::shell_open("https://www.microsoft.com/download/details.aspx?id=35");
-                }
+                ui.horizontal(|ui| {
+                    if ui.button(format!("⬇ {}", t(365))).on_hover_text(DX_WEB_INSTALLER).clicked() {
+                        winutil::shell_open(DX_WEB_INSTALLER);
+                    }
+                });
             }
             if !needed_ok {
                 ui.add(egui::Label::new(RichText::new(format!("⚠ {} ²", t(299))).color(pal().orange)).wrap());
+                ui.horizontal(|ui| {
+                    if ui.button(format!("⬇ {}", t(416))).on_hover_text(VC_ALL_IN_ONE).clicked() {
+                        winutil::shell_open(VC_ALL_IN_ONE);
+                    }
+                });
             }
         });
     }
@@ -2685,6 +2692,11 @@ fn select_box(ui: &mut egui::Ui, id: &str, width: f32, height: f32, selected: im
 }
 
 /// Name, colour and explanation of a backup kind.
+/// Microsoft's DirectX End-User Runtime web installer (dxwebsetup.exe, official download).
+const DX_WEB_INSTALLER: &str = "https://download.microsoft.com/download/1/7/1/1718CCC4-6315-4D8E-9543-8E28A4E18C4C/dxwebsetup.exe";
+/// All Visual C++ runtimes (2005 – 2022, x86 and x64) in one installer.
+const VC_ALL_IN_ONE: &str = "https://www.techpowerup.com/download/visual-c-redistributable-runtime-package-all-in-one/";
+
 fn backup_kind_style(k: BackupKind) -> (String, Color32, String) {
     match k {
         BackupKind::Auto => (t(320), pal().green, t(324)),

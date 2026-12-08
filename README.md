@@ -84,9 +84,9 @@ modification time changed.
   comes back when the game closes. Alt+F4 closes the borderless window.
 * **Information page:** cards for system, network (status badge, server / player reachability,
   port forwarding, half-masked address with an eye button to show it in full), game requirements (DirectX 9.0c,
-  detected by `d3dx9_43.dll` in SysWOW64 / System32, with a link to Microsoft's web installer
-  when missing; Visual C++ runtimes as labels, with a warning when the x86 2005 / 2008 runtimes
-  TDU2 needs are missing) and the launcher (version, build date, update state, log folder, copy
+  detected by `d3dx9_43.dll` in SysWOW64 / System32, with a button that downloads Microsoft's
+  `dxwebsetup.exe` when missing; Visual C++ runtimes as labels, with a warning and a link to the
+  TechPowerUp all-in-one runtime package when the x86 2005 / 2008 runtimes TDU2 needs are missing) and the launcher (version, build date, update state, log folder, copy
   buttons), with footnotes ¹ ² ³ on DirectX, Visual C++ and the NAT type. Two columns in a wide window, one in a narrow one.
 * **Log files:** every start writes its own dated log (`launcher_2026-12-04_14-05-33.log`); the
   newest 20 are kept, older ones are deleted at start. A `last.log` from older versions is kept,
