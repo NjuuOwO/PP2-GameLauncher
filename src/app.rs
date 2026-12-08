@@ -836,7 +836,7 @@ impl App {
                     (s.discord_name.clone(), s.discord_avatar_rev, s.working)
                 };
                 let footer_h = 8.0
-                    + 50.0 // Exit
+                    + 58.0 // Exit + line
                     + if compact { 18.0 } else { 40.0 }
                     + if working { 30.0 } else { 0.0 }
                     + if name.is_empty() { 0.0 } else { 70.0 };
@@ -878,13 +878,6 @@ impl App {
                         ui.add(egui::Label::new(RichText::new(format!("© 2022 - {year} Project Paradise 2")).size(11.0).color(pal().muted)).truncate());
                     }
                     ui.add_space(4.0);
-                    // Exit stays at the bottom of the panel, outside the scrolling categories.
-                    ui.allocate_ui_with_layout(Vec2::new(ui.available_width(), 42.0), egui::Layout::top_down(egui::Align::Min), |ui| {
-                        if nav_item(ui, "🚪", &t(7), false, k, pal().red).on_hover_text(t(339)).clicked() {
-                            crate::game::close_launcher();
-                        }
-                    });
-                    ui.add_space(4.0);
                     if working {
                         ui.spinner();
                     }
@@ -911,8 +904,14 @@ impl App {
                             }
                         });
                         ui.add_space(4.0);
-                        ui.separator();
                     }
+                    ui.separator();
+                    // Exit stays fixed above the footer line, outside the scrolling categories.
+                    ui.allocate_ui_with_layout(Vec2::new(ui.available_width(), 42.0), egui::Layout::top_down(egui::Align::Min), |ui| {
+                        if nav_item(ui, "🚪", &t(7), false, k, pal().red).on_hover_text(t(339)).clicked() {
+                            crate::game::close_launcher();
+                        }
+                    });
                 });
             });
     }
