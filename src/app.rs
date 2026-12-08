@@ -871,10 +871,9 @@ impl App {
                     ui.set_clip_rect(foot_rect.intersect(ui.clip_rect()));
                     let year = winutil::local_time().year;
                     if compact {
-                        ui.label(RichText::new(format!("v{LAUNCHER_VERSION}")).size(10.0).color(pal().muted)).on_hover_text(fmt(&t(338), &[&crate::constants::BUILD_DATE]));
+                        ui.label(RichText::new(format!("v{LAUNCHER_VERSION}")).size(10.0).color(pal().muted));
                     } else {
-                        ui.add(egui::Label::new(RichText::new(format!("v{LAUNCHER_VERSION} (Rust) · {}", crate::constants::BUILD_DATE)).size(11.0).color(pal().muted)).truncate())
-                            .on_hover_text(fmt(&t(338), &[&crate::constants::BUILD_DATE]));
+                        ui.add(egui::Label::new(RichText::new(format!("v{LAUNCHER_VERSION} (Rust)")).size(11.0).color(pal().muted)).truncate());
                         ui.add(egui::Label::new(RichText::new(format!("© 2022 - {year} Project Paradise 2")).size(11.0).color(pal().muted)).truncate());
                     }
                     ui.add_space(4.0);
@@ -1340,7 +1339,7 @@ impl App {
                     crate::db::update(|d| d.Usersettings.Autoupdatecheck = s.Autoupdatecheck);
                 }
             });
-            ui.label(RichText::new(format!("{} · {}", fmt(&t(262), &[&LAUNCHER_VERSION]), fmt(&t(338), &[&crate::constants::BUILD_DATE]))).color(pal().muted));
+            ui.label(RichText::new(format!("{} · {}", fmt(&t(262), &[&LAUNCHER_VERSION]), fmt(&t(338), &[&crate::constants::build_time()]))).color(pal().muted));
         });
     }
 
@@ -1796,7 +1795,7 @@ impl App {
         ui.horizontal_wrapped(|ui| {
             ui.label(RichText::new(t(5)).size(24.0).strong().color(pal().text));
             ui.add_space(6.0);
-            ui.label(RichText::new(format!("Launcher {LAUNCHER_VERSION} (Rust) · {}", fmt(&t(338), &[&crate::constants::BUILD_DATE]))).size(13.0).color(pal().muted));
+            ui.label(RichText::new(format!("Launcher {LAUNCHER_VERSION} (Rust) · {}", fmt(&t(338), &[&crate::constants::build_time()]))).size(13.0).color(pal().muted));
         });
         ui.add_space(6.0);
         let hw = lock(&crate::hwinfo::INFO).clone();
@@ -1978,7 +1977,7 @@ impl App {
         let update_available = matches!(badge.as_ref(), Some((_, c)) if *c == pal().accent);
         info_card(ui, "🚀", &t(291), badge, |ui| {
             info_row(ui, "🏷", &t(308), &format!("{LAUNCHER_VERSION} (Rust)"), None);
-            info_row(ui, "📅", &t(359), crate::constants::BUILD_DATE, None);
+            info_row(ui, "📅", &t(359), &crate::constants::build_time(), None);
             let logs = DOCUMENTS_FOLDER.join("Log");
             // Shown relative to "Documents" (shorter, and no user name in screenshots).
             let shown = dirs::document_dir()

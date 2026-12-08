@@ -8,8 +8,17 @@ pub const MODLOADER: &str = "https://mods.project-paradise2.de/TDU2Mods";
 pub const SERVER: &str = "proxy.project-paradise2.de";
 /// Version of this (Rust) launcher: shown in the UI and compared with GitHub release tags.
 pub const LAUNCHER_VERSION: &str = env!("CARGO_PKG_VERSION");
-/// Date the launcher was built (UTC, YYYY-MM-DD; set by `build.rs`).
-pub const BUILD_DATE: &str = env!("PP2_BUILD_DATE");
+/// When the launcher was built (Unix seconds, UTC; set by `build.rs`).
+const BUILD_EPOCH: &str = env!("PP2_BUILD_EPOCH");
+
+/// Build time in the PC's local time zone, `YYYY-MM-DD HH:MM:SS` (24 h).
+pub fn build_time() -> String {
+    let secs: u64 = BUILD_EPOCH.parse().unwrap_or(0);
+    let t = std::time::UNIX_EPOCH + std::time::Duration::from_secs(secs);
+    crate::winutil::to_local(t)
+        .map(|l| format!("{:04}-{:02}-{:02} {:02}:{:02}:{:02}", l.year, l.month, l.day, l.hour, l.minute, l.second))
+        .unwrap_or_default()
+}
 /// Version of the C# launcher this one replaces. Still written where the game, the server or
 /// the C# launcher read a launcher version (TDU2 registry key, `dbData.db`), so nothing that
 /// checks it sees a "1.0" launcher as outdated.

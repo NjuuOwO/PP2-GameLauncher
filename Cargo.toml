@@ -1,6 +1,6 @@
 [package]
 name = "uplauncher"
-version = "1.0.6"
+version = "1.1.0"
 edition = "2021"
 description = "Project Paradise 2 Game Launcher (Rust port) - custom game server launcher for Test Drive Unlimited 2"
 publish = false
